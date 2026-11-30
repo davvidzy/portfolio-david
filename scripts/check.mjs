@@ -522,7 +522,7 @@ const visibleCards = (page) =>
   await ctxM.close();
 }
 
-// 10. about page: intro video from another page, last frame, split stage, dots that react to the pointer
+// 10. "Sobre" page: project page model (name, description + LinkedIn line link, photo placeholder, summary, values)
 {
   const ctxA = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const pa = await ctxA.newPage();
@@ -531,36 +531,26 @@ const visibleCards = (page) =>
   pa.on('pageerror', (e) => errsA.push(e.message));
   await pa.goto(url, { waitUntil: 'domcontentloaded' });
   await pa.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
-  await pa.waitForTimeout(1500);
-  await pa.click('.main-nav a[href="/about"]');
-  await pa.waitForSelector('video.about-video', { timeout: 4000 });
-  ok(await pa.evaluate(() => getComputedStyle(document.querySelector('video.about-video')).position === 'fixed'), 'about: the intro video covers the page');
-  await pa.waitForURL('**/about', { timeout: 12000 });
-  ok(await pa.evaluate(() => getComputedStyle(document.querySelector('#curtain')).display === 'none'), 'about: no tile curtain on this page');
-  await pa.waitForFunction(() => document.querySelector('#about-photo')?.dataset.done === '1', null, { timeout: 8000 });
-  await pa.waitForTimeout(1500);
-  const clip = await pa.$eval('#about-photo', (p) => getComputedStyle(p).clipPath);
-  ok(/inset\(0(px)? 50%/.test(clip), `about: the photo keeps the left half (${clip})`);
-  const lit = (page) => page.$eval('#about-dots', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
-  const dotsLit = await lit(pa);
-  ok(dotsLit > 5000, `about: the right half is drawn with dots (${dotsLit} pixels)`);
-  const before = await pa.$eval('#about-dots', (c) => c.getContext('2d').getImageData(150, 350, 160, 160).data.join(',').length);
-  await pa.mouse.move(900, 300);
-  await pa.mouse.move(980, 430, { steps: 8 });
-  await pa.waitForTimeout(250);
-  const snap = (page) => page.$eval('#about-dots', (c) => Array.from(c.getContext('2d').getImageData(150, 350, 160, 160).data).join(','));
-  const during = await snap(pa);
-  await pa.mouse.move(200, 100);
-  await pa.waitForTimeout(2500);
-  const after = await snap(pa);
-  ok(before > 0 && during !== after, 'about: dots move with the pointer and settle back');
-  const col = await pa.$eval('.ab-col', (c) => { const r = c.getBoundingClientRect(); return { x: r.x, w: r.width }; });
-  ok(col.x >= 700 && col.w <= 740, `about: the content column is the right half (${Math.round(col.x)} + ${Math.round(col.w)})`);
-  const photoY = await pa.$eval('#about-photo', (p) => p.getBoundingClientRect().top);
-  await pa.mouse.wheel(0, 1200);
-  await pa.waitForTimeout(1500);
-  ok((await pa.$eval('#about-photo', (p) => p.getBoundingClientRect().top)) === photoY && (await pa.evaluate(() => scrollY)) > 400, 'about: the image stays fixed while the content scrolls');
-  ok(errsA.length === 0, `about: no console errors ${errsA.join(' | ')}`);
+  await pa.waitForTimeout(1200);
+  await pa.click('.main-nav a[href="/sobre"]');
+  await pa.waitForURL('**/sobre', { timeout: 8000 });
+  await pa.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await pa.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await pa.waitForTimeout(2200);
+  ok((await pa.$eval('h1', (h) => h.innerText.replace(/\s+/g, ' ').trim())) === 'David Anchieta', 'sobre: the title is my name');
+  const lk = await pa.$eval('.sb-desc .line-link', (a) => ({ href: a.href, target: a.target, line: !!a.querySelector('.ll-top'), arrow: !!a.querySelector('.ll-arrow') }));
+  ok(lk.href.includes('linkedin.com/in/davidanchieta') && lk.target === '_blank' && lk.line && lk.arrow, 'sobre: LinkedIn button is the line link with an arrow');
+  const lay = await pa.evaluate(() => {
+    const h = document.querySelector('.sb-top h1').getBoundingClientRect();
+    const d = document.querySelector('.sb-desc').getBoundingClientRect();
+    const cover = document.querySelector('.pj-cover').getBoundingClientRect();
+    return { hRight: h.right, dLeft: d.left, coverTop: cover.top + scrollY, descBottom: d.bottom + scrollY };
+  });
+  ok(lay.hRight < lay.dLeft, 'sobre: name on the left, description on the right');
+  ok(lay.coverTop > lay.descBottom - 140, 'sobre: the photo placeholder is below the description');
+  ok((await pa.$$eval('.sb-stat', (e) => e.length)) === 2 && (await pa.$$eval('.sb-values article', (e) => e.length)) === 4, 'sobre: 2 summary cells and 4 value cells');
+  ok(await pa.$eval('.sb-head span', (e) => e.textContent) === 'Em resumo', 'sobre: section labels in Portuguese');
+  ok(errsA.length === 0, `sobre: no console errors ${errsA.join(' | ')}`);
   await ctxA.close();
 }
 

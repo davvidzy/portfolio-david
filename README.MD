@@ -19,7 +19,7 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 ```
 index.html            home shell; markers like <!--CARDS--> are filled at build time (vite.config.js)
 portfolio/index.html   all projects with filters
-about/index.html       About page (intro video, split photo + dots, content on the right)
+sobre/index.html       About page ("Sobre")
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
 src/data/             projects.js, services.js, testimonials.js  <- edit content here
@@ -91,12 +91,11 @@ com quebra', text: ['Parágrafo 1', 'Parágrafo 2'] }],
 
 As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, seção 1, galeria 1, seção 2, galeria 2, e o link para o próximo projeto.
 
-## Página Sobre (`/about`)
+## Página Sobre (`/sobre`)
 
-- **Entrada:** ao clicar em "Sobre", o vídeo `public/about/intro.mp4` aparece com fade sobre a página atual (sem o curtain de quadrados), toca até o fim e a página `/about` abre já no último frame (`public/about/frame.jpg`). Sem movimento reduzido e com o vídeo carregado; senão, vale o curtain normal. O vídeo começa a carregar quando o mouse passa no link ou depois de 3,5 s parado (`src/js/about-intro.js`).
-- **Palco fixo** (`src/js/about/`): o frame vira a metade esquerda do rosto, e a metade direita se desfaz em pontos (gerados pelo brilho da foto, `src/js/lib/dots.js`) que fogem do mouse e voltam (`dots-canvas.js`). O conteúdo rola só na coluna da direita. No celular o rosto de pontos fica de fundo da página toda e a foto aparece no fluxo, abaixo do texto.
-- **Trocar a foto/vídeo:** substitua `public/about/frame.jpg` (último frame do vídeo, mesmo enquadramento) e `public/about/intro.mp4`.
-- **Textos:** estão em `about/index.html` (nome, resumo, botão do LinkedIn e as seções "a preencher").
+- Segue o modelo da página de projeto (`src/styles/project.css` + `src/styles/sobre.css`): nome à esquerda, descrição à direita com o botão em linha (traço no topo e seta) que leva ao LinkedIn, e a foto retangular logo abaixo (hoje um placeholder, `/ph.svg`).
+- Abaixo: "Em resumo" (2 células: 3 roles em uma pessoa, estudante de engenharia de software) e "O que importa pra mim" (4 células numeradas).
+- Todo o texto está em `sobre/index.html`. Para pôr a sua foto, troque o `src` da imagem em `.pj-cover` (ex.: `/eu.jpg`, com o arquivo em `public/`) e tire o "(imagem provisória)" do `alt`.
 
 ## Transições
 

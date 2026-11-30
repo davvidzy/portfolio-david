@@ -1,0 +1,29 @@
+/* About page ("Sobre"): same model as a project page (see project.css), plus the summary and values blocks */
+.sb-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s-6);align-items:end;margin-top:var(--s-5)}
+.sb-top h1{font-size:var(--fs-display);color:var(--cream);margin:0}
+.sb-desc{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-5)}
+.sb-desc .line-link{align-self:stretch}
+
+/* dividers: a thin top line with the label on the left and the index on the right */
+.sb-head{display:flex;justify-content:space-between;gap:var(--s-4);border-top:1px solid var(--line);padding-top:var(--s-3);margin-bottom:var(--s-6);color:var(--mut);font-size:var(--fs-lead)}
+.sb-block{padding-block:clamp(56px,7vw,110px)}
+
+/* 01 · summary: two cells */
+.sb-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-6)}
+.sb-stat{display:flex;flex-direction:column;gap:var(--s-3)}
+.sb-big{font:700 var(--fs-display)/1 var(--sans);letter-spacing:-.04em;color:var(--ac)}
+.sb-big--word{font-size:var(--fs-h2);line-height:1.2;padding-top:.18em}
+.sb-cap{font-size:clamp(1.05rem,1rem + .4vw,1.25rem);line-height:1.45;color:var(--soft)}
+
+/* 02 · what matters to me: four cells */
+.sb-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-7) var(--s-6)}
+.sb-values article{display:flex;flex-direction:column;gap:var(--s-3)}
+.sb-num{color:var(--ac);font-size:var(--fs-lead)}
+.sb-values h2{font-size:clamp(1.7rem,1.1rem + 1.7vw,2.5rem);line-height:1.1;color:var(--ac)}
+.sb-values p:last-child{font-size:clamp(1.05rem,1rem + .4vw,1.25rem);line-height:1.5;color:var(--soft);max-width:34rem}
+
+@media(max-width:1000px){
+  .sb-top{grid-template-columns:1fr;gap:var(--s-5)}
+  .sb-stats,.sb-values{grid-template-columns:1fr;gap:var(--s-6)}
+  .sb-values{gap:var(--s-6)}
+}

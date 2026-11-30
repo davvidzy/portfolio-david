@@ -15,7 +15,7 @@ let projects = await loadProjects();
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
-const CLEAN_PAGES = ['/portfolio', '/about'];
+const CLEAN_PAGES = ['/portfolio', '/sobre'];
 const TEMPLATE = resolve('src/templates/projeto.html');
 const pageFile = (p) => resolve(p.slug, 'index.html');
 const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects);
@@ -109,7 +109,7 @@ export default defineConfig({
       input: {
         main: resolve('index.html'),
         portfolio: resolve('portfolio/index.html'),
-        about: resolve('about/index.html'),
+        sobre: resolve('sobre/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },
     },
