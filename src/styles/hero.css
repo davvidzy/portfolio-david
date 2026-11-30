@@ -1,6 +1,6 @@
 .hero{position:relative;z-index:1;background:var(--teal-xdk)}
 .hero-stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 55% 75% at 0% 62%,#2f8582 0,#1F5C5A 30%,#123a39 58%,transparent 92%),linear-gradient(180deg,#123a39 0,#0a1f1f 45%,transparent 95%)}
-.hero-stage{position:relative;min-height:max(100svh,640px);display:flex;flex-direction:column;align-items:center;padding:clamp(120px,18vh,200px) var(--gutter) 120px;overflow:hidden}
+.hero-stage{position:relative;min-height:max(100svh,640px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px var(--gutter);overflow:hidden}
 .hero-intro{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s-4)}
 .hero-intro h1{font-size:var(--fs-display);color:var(--cream)}
 .hero-sub{max-width:34rem;font-size:var(--fs-lead);line-height:1.5;color:var(--cream)}
@@ -9,7 +9,7 @@
 .scene-fallback{display:none;position:relative;z-index:1;width:min(220px,50vw);margin-top:var(--s-6)}
 html:not(.js-motion) .scene-fallback,.hero-stage.no-3d .scene-fallback{display:block}
 .hero-stage.no-3d .scene-canvas{display:none}
-.orbit{position:absolute;left:50%;bottom:90px;width:min(320px,70vw);height:min(320px,45vh);transform:translateX(-50%);z-index:2;touch-action:pan-y;cursor:grab}
+.orbit{position:absolute;left:50%;top:50%;width:min(360px,60vw);height:min(440px,50vh);margin:calc(min(440px,50vh)/-2) 0 0 calc(min(360px,60vw)/-2);z-index:2;touch-action:pan-y;cursor:grab;pointer-events:none}
 .orbit:active{cursor:grabbing}
 html:not(.js-motion) .orbit{display:none}
 .chapter{max-width:44rem;margin-top:var(--s-6);text-align:center;position:relative;z-index:3}
@@ -17,10 +17,10 @@ html:not(.js-motion) .orbit{display:none}
 .chapter p{font-size:var(--fs-lead);line-height:1.5;color:var(--soft)}
 /* chapters sit opposite the object (as on the reference): 1 top centre, 2 right, 3 left, 4 lower centre */
 .js-motion .chapter{position:absolute;margin:0;width:min(30rem,calc(100% - var(--gutter)*2));opacity:0;pointer-events:none;will-change:opacity,transform,filter}
-.js-motion .chapter[data-i="0"]{left:0;right:0;margin-inline:auto;top:22%;width:min(44rem,calc(100% - var(--gutter)*2))}
-.js-motion .chapter[data-i="1"]{left:58%;top:44%;text-align:left}
-.js-motion .chapter[data-i="2"]{left:12%;top:44%;text-align:left}
-.js-motion .chapter[data-i="3"]{left:0;right:0;margin-inline:auto;top:64%;width:min(44rem,calc(100% - var(--gutter)*2))}
+.js-motion .chapter[data-i="0"]{left:0;right:0;margin-inline:auto;top:24%;width:min(44rem,calc(100% - var(--gutter)*2))}
+.js-motion .chapter[data-i="1"]{left:52%;top:42%;text-align:left;width:min(28rem,40%)}
+.js-motion .chapter[data-i="2"]{left:11%;top:38%;text-align:left;width:min(28rem,40%)}
+.js-motion .chapter[data-i="3"]{left:0;right:0;margin-inline:auto;top:58%;width:min(44rem,calc(100% - var(--gutter)*2))}
 .marquee{position:absolute;left:0;right:0;bottom:24px;z-index:3;height:48px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .marquee-track{display:flex;width:max-content}
 .marquee-list{display:flex;align-items:center;gap:var(--s-6);padding-right:var(--s-6);flex:none}

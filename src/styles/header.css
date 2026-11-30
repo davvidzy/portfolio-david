@@ -9,6 +9,7 @@
 .on-dark .main-nav a:hover{color:#E8A06B}
 .header-cta{justify-self:end}
 .on-dark .header-cta{background:var(--cream);color:var(--teal-dk)}
+.on-dark .header-cta:hover{background:var(--ac-base);color:var(--cream)}
 .burger{display:none;justify-self:end;width:44px;height:44px;align-items:center;justify-content:center}
 .burger rect{transform-origin:center;transform-box:fill-box}
 .social-rail{position:fixed;left:var(--gutter);top:50%;transform:translateY(-50%);z-index:50;display:none;flex-direction:column;gap:var(--s-3);color:var(--cream);transition:opacity .4s,visibility .4s}

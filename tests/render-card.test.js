@@ -27,3 +27,15 @@ test('extra tags become chips and tone class is applied', () => {
 test('escapes html in title', () => {
   expect(renderCard({ ...base, title: '<b>x</b>' })).toContain('&lt;b&gt;x&lt;/b&gt;');
 });
+
+test('link: placeholder by default, real page when the project has one', () => {
+  expect(renderCard(base)).toContain('href="#"');
+  const html = renderCard({ ...base, href: '/projeto-1.html' });
+  expect(html).toContain('href="/projeto-1.html"');
+  expect(html).toContain('data-page');
+});
+test('media is a glass-edge image with a fill layer', () => {
+  const html = renderCard(base);
+  expect(html).toContain('data-glass');
+  expect(html).toContain('class="glass-fill tone-sand"');
+});

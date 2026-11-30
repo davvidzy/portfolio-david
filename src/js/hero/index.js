@@ -8,9 +8,13 @@ export async function initHero() {
   let lastPose = null;
 
   initMarquee();
+  const orbit = $('#orbit');
   initHeroStory((pose) => {
     lastPose = pose;
     scene?.setPose(pose);
+    // the grab target follows the object so the hand cursor only shows over it
+    orbit.style.transform = `translate(${pose.x}px, ${pose.y}px) scale(${pose.scale})`;
+    orbit.style.pointerEvents = pose.opacity > 0.6 ? 'auto' : 'none';
   });
 
   const no3d = () => stage.classList.add('no-3d');

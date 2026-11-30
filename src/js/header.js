@@ -13,7 +13,7 @@ export function initHeader() {
 
   const syncAria = () => {
     burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   };
 
   function setOpen(next) {
@@ -94,7 +94,7 @@ export function initHeaderTheme() {
 
   // The social rail would overlap content below the hero, so it only shows over the hero.
   const rail = $('.social-rail');
-  ScrollTrigger.create({
+  if (rail && $('#work')) ScrollTrigger.create({
     trigger: '#work',
     start: 'top 75%',
     onEnter: () => rail.classList.add('is-hidden'),

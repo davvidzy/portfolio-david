@@ -26,7 +26,8 @@ export function attachMosaic(media) {
     cols = Math.ceil(W / ts);
     rows = Math.ceil(H / ts);
     alpha = new Float32Array(cols * rows);
-    const cs = getComputedStyle(media);
+    const fillEl = media.querySelector('.glass-fill') || media;
+    const cs = getComputedStyle(fillEl);
     const grad = cs.backgroundImage;
     bgCtx.fillStyle = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#E9DDC6' : cs.backgroundColor;
     bgCtx.fillRect(0, 0, W, H);
@@ -48,7 +49,7 @@ export function attachMosaic(media) {
   }
 
   function draw() {
-    const dt = gsap.ticker.deltaRatio() / 60;
+    const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05); // a slow frame must not wipe the tiles at once
     ctx.clearRect(0, 0, W, H);
     let any = false;
     for (let i = 0; i < alpha.length; i++) {

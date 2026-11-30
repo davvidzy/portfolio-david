@@ -30,7 +30,8 @@ async function open({ width = 1440, height = 900, reduced = false, noWebgl = fal
   }
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
-  await page.waitForTimeout(2500);
+  await page.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
   return { page, errors, ctx };
 }
 const visibleCards = (page) =>
@@ -145,6 +146,29 @@ const visibleCards = (page) =>
   await ctx.close();
 }
 
+// 6. button hover (reference): letters roll, fill changes, plays back on leave
+{
+  const { page, errors, ctx } = await open();
+  const btn = '.hero-actions .button--soft';
+  const bg = () => page.$eval(btn, (b) => getComputedStyle(b).backgroundColor);
+  const rolled = () => page.$eval(`${btn} .btn-char > span`, (s) => new DOMMatrix(getComputedStyle(s).transform).m42);
+  ok((await page.$$(`${btn} .btn-char`)).length === 'Iniciar um projeto'.length, 'buttons: label split into one cell per character');
+  ok((await page.$eval(`${btn} .sr-only`, (s) => s.textContent)) === 'Iniciar um projeto', 'buttons: full label kept for screen readers');
+  const idleBg = await bg();
+  await page.hover(btn);
+  await page.waitForTimeout(250);
+  await (await page.$(btn)).screenshot({ path: 'reference/shots/button-mid-roll.png' });
+  await page.waitForTimeout(900);
+  ok((await bg()) === 'rgb(168, 72, 14)', `buttons: fill becomes the principal on hover (${await bg()})`);
+  ok((await rolled()) < -5, `buttons: first letter rolled out (translateY ${(await rolled()).toFixed(1)}px)`);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(1000);
+  ok((await bg()) === idleBg, 'buttons: fill returns on leave');
+  ok(Math.abs(await rolled()) < 0.5, 'buttons: letters roll back on leave');
+  ok(errors.length === 0, `buttons: no console errors ${errors.join(' | ')}`);
+  await ctx.close();
+}
+
 // 5. reference-driven details: scattered grid, hover cursor + mosaic, header theme, services layout and tile wipe
 {
   const { page, errors, ctx } = await open();
@@ -203,6 +227,133 @@ const visibleCards = (page) =>
   await page.screenshot({ path: 'reference/shots/services.png' });
   ok(errors.length === 0, `details: no console errors ${errors.join(' | ')}`);
   await ctx.close();
+}
+
+// 7. round 3: translation, curtain, project page, glass edges, services hover preview, line link, auto spin
+{
+  // preloader: black screen with tiles on first paint, then it opens
+  const ctx0 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p0 = await ctx0.newPage();
+  const errs0 = [];
+  p0.on('console', (m) => m.type() === 'error' && errs0.push(m.text()));
+  p0.on('pageerror', (e) => errs0.push(e.message));
+  // record the curtain state from inside the page, so a slow machine cannot make the check miss it
+  await p0.addInitScript(() => {
+    const t = setInterval(() => {
+      const c = document.querySelector('#curtain');
+      if (c && getComputedStyle(c).display !== 'none' && c.classList.contains('is-ready')) {
+        window.__curtainUp = true;
+        clearInterval(t);
+      }
+    }, 10);
+  });
+  await p0.goto(url, { waitUntil: 'commit' });
+  await p0.waitForSelector('#curtain.is-ready', { timeout: 8000 });
+  ok(await p0.evaluate(() => window.__curtainUp === true), 'preloader: black screen is up on load');
+  ok((await p0.$$('#curtain .ct')).length >= 100, 'preloader: tile grid built');
+  await p0.screenshot({ path: 'reference/shots/preloader.png' });
+  await p0.waitForFunction(() => [...document.querySelectorAll('#curtain .ct')].some((t) => t.style.backgroundColor === 'rgb(168, 72, 14)'), null, { timeout: 8000 }).catch(() => {});
+  await p0.screenshot({ path: 'reference/shots/preloader-reveal.png' });
+  await p0.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 });
+  ok(true, 'preloader: opens and leaves the page visible');
+  await p0.waitForTimeout(1500);
+
+  // translation
+  ok((await p0.evaluate(() => document.documentElement.lang)) === 'pt-BR', 'i18n: html lang is pt-BR');
+  const english = await p0.evaluate(() => {
+    const t = document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' ');
+    return t.match(/Start a project|Selected work|What I do|Have a project|Reject all|Accept all|Skip to content|Open menu|Previous|Next review|Testimonials|Message me/g) || [];
+  });
+  ok(english.length === 0, `i18n: no English UI strings left (${english.join(', ')})`);
+
+  // automatic spin: the logo keeps turning on its own while the page is still
+  await p0.evaluate(() => window.scrollTo(0, 1800));
+  await p0.waitForTimeout(1800);
+  const shotA = await p0.screenshot({ clip: { x: 400, y: 150, width: 640, height: 600 } });
+  await p0.waitForTimeout(1500);
+  const shotB = await p0.screenshot({ clip: { x: 400, y: 150, width: 640, height: 600 } });
+  ok(!shotA.equals(shotB), '3D: keeps turning by itself while the page is still');
+  await p0.screenshot({ path: 'reference/shots/hero-bright.png' });
+
+  // services hover preview: hover shows what a click shows; click pins; leaving returns to the pinned one
+  await p0.evaluate(() => document.querySelector('#services').scrollIntoView());
+  await p0.waitForTimeout(1400);
+  const panelOpen = () => p0.$$eval('.svc-panel', (ps) => ps.map((x) => !x.hidden).indexOf(true));
+  const activeCard = () => p0.$eval('.svc-card[data-active] h3', (h) => h.textContent.trim());
+  await p0.hover('#svc-tab-2');
+  await p0.waitForTimeout(1500);
+  ok((await panelOpen()) === 2 && (await activeCard()) === 'Projeto Sete', 'services: hover previews the panel and the card');
+  ok((await p0.$eval('#svc-tab-0', (t) => t.getAttribute('aria-selected'))) === 'true', 'services: hover does not change the pinned tab');
+  await p0.mouse.move(700, 700);
+  await p0.waitForTimeout(1500);
+  ok((await panelOpen()) === 0, 'services: leaving the list returns to the pinned service');
+  await p0.click('#svc-tab-1');
+  await p0.mouse.move(700, 700);
+  await p0.waitForTimeout(1500);
+  ok((await panelOpen()) === 1 && (await activeCard()) === 'Projeto Dois', 'services: click pins and it stays after leaving');
+  for (const i of [0, 2, 1, 2, 0]) await p0.hover(`#svc-tab-${i}`);
+  await p0.mouse.move(700, 700);
+  await p0.waitForTimeout(1800);
+  ok((await panelOpen()) === 1 && (await p0.$$('.svc-tiles')).length === 0, 'services: rapid hovering settles on the pinned one, no stuck overlay');
+
+  // line link (reference "Learn More" button)
+  await p0.evaluate(() => document.querySelector('.work-more').scrollIntoView({ block: 'center' }));
+  await p0.waitForTimeout(1200);
+  await p0.hover('.work-more .line-link');
+  await p0.waitForTimeout(160);
+  const scaleDuring = await p0.$eval('.work-more .ll-top', (l) => new DOMMatrix(getComputedStyle(l).transform).a);
+  ok(scaleDuring < 0.95, `line link: line retracts on hover (scaleX ${scaleDuring.toFixed(2)})`);
+  await p0.waitForTimeout(1200);
+  ok(Math.abs((await p0.$eval('.work-more .ll-top', (l) => new DOMMatrix(getComputedStyle(l).transform).a)) - 1) < 0.02, 'line link: line draws itself back to full width');
+
+  // page transition to the project page
+  await p0.evaluate(() => document.querySelector('#work').scrollIntoView());
+  await p0.waitForTimeout(1500);
+  await p0.click('.project-card[data-page]');
+  await p0.waitForTimeout(500);
+  ok(await p0.$eval('#curtain', (c) => getComputedStyle(c).display !== 'none'), 'transition: curtain covers the page after clicking a project');
+  await p0.screenshot({ path: 'reference/shots/transition-cover.png' });
+  await p0.waitForURL('**/projeto-1.html', { timeout: 8000 });
+  ok(true, 'transition: navigates to the project page');
+  await p0.waitForTimeout(400);
+  await p0.screenshot({ path: 'reference/shots/transition-logo.png' });
+  await p0.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 });
+  await p0.waitForTimeout(1800);
+  ok((await p0.$eval('[data-pj-title]', (h) => +getComputedStyle(h).opacity)) === 1, 'project page: title visible after the curtain');
+  await p0.screenshot({ path: 'reference/shots/project-top.png' });
+
+  // glass edges: the cover flares near the bottom of the screen
+  await p0.evaluate(() => window.scrollTo(0, 420));
+  await p0.waitForTimeout(1500);
+  const glass = await p0.$eval('.pj-cover .glass-fill', (f) => ({ clip: f.style.clipPath, left: f.style.left }));
+  const polyBody = (glass.clip.match(/polygon\((.*)\)/) || [])[1] || '';
+  const pts = polyBody.split(',');
+  const xs = new Set(pts.slice(0, pts.length / 2).map((pt) => pt.trim().split(' ')[0]));
+  ok(glass.left.startsWith('-') && xs.size >= 2, `glass: image overshoots its box and the sides curve (${xs.size} distinct edge offsets, left ${glass.left})`);
+  await p0.screenshot({ path: 'reference/shots/glass.png' });
+  await p0.evaluate(() => window.scrollTo(0, 1500));
+  await p0.waitForTimeout(1200);
+  await p0.screenshot({ path: 'reference/shots/project-mid.png' });
+
+  // back to home through the curtain, landing on the work section
+  await p0.evaluate(() => window.scrollTo(0, 0));
+  await p0.waitForTimeout(800);
+  await p0.click('.back-link');
+  await p0.waitForURL('**/#work', { timeout: 8000 });
+  await p0.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 });
+  await p0.waitForTimeout(1500);
+  ok((await p0.evaluate(() => Math.abs(document.querySelector('#work').getBoundingClientRect().top))) < 200, 'transition: back link returns to the work section');
+  ok(errs0.length === 0, `round 3: no console errors ${errs0.join(' | ')}`);
+  await ctx0.close();
+
+  // reduced motion: no curtain at all, project page readable
+  const ctxR = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const pr = await ctxR.newPage();
+  await pr.goto(url + 'projeto-1.html', { waitUntil: 'networkidle' });
+  await pr.waitForTimeout(800);
+  ok((await pr.$('#curtain')) === null, 'reduced-motion: no preloader');
+  ok((await pr.$eval('[data-pj-title]', (h) => +getComputedStyle(h).opacity)) === 1, 'reduced-motion: project page readable');
+  await ctxR.close();
 }
 
 await browser.close();

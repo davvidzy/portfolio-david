@@ -1,15 +1,40 @@
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Mesh, MeshPhysicalMaterial, Group, PMREMGenerator,
-  ACESFilmicToneMapping, SRGBColorSpace, PointLight, MathUtils,
+  WebGLRenderer, Scene, PerspectiveCamera, Mesh, MeshPhysicalMaterial, MeshBasicMaterial, PlaneGeometry, Group,
+  PMREMGenerator, ACESFilmicToneMapping, SRGBColorSpace, PointLight, DirectionalLight, HemisphereLight, MathUtils, Color, DoubleSide,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { createMonogramGeometry } from './monogram.js';
 
 const BASE_SCALE = 0.7;
-const TILT = MathUtils.degToRad(12);
+const TILT = MathUtils.degToRad(4); // pointer tilt stays subtle
+const AUTO_SPIN = 0.32; // rad/s about its own vertical axis (~18 deg/s, a full turn in ~20s)
 const CAMERA_Z = 7;
 const FOV = 35;
+
+/**
+ * Dark studio with bright light panels. Reflected by the glossy body, the panels become the
+ * white/colour bands that sweep across the surface as the logo turns (as on the reference).
+ */
+function createStudio() {
+  const studio = new Scene();
+  studio.background = new Color(0x2c6f6b); // lit petroleum room: faces reflect light instead of going black
+  const panel = (w, h, color, power, pos) => {
+    const m = new Mesh(
+      new PlaneGeometry(w, h),
+      new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide })
+    );
+    m.position.set(...pos);
+    m.lookAt(0, 0, 0);
+    studio.add(m);
+  };
+  panel(14, 4, 0xf8eedc, 9, [0, 7, 3]); // top softbox, cream
+  panel(3, 11, 0xf8eedc, 7, [-7, 0, 2]); // tall strip, left
+  panel(4, 9, 0xe8a06b, 6, [7.5, 1, 3]); // warm panel, right (principal tint)
+  panel(10, 2.4, 0x7fc4bf, 6, [0, -5.5, 4]); // petroleum glow, below
+  panel(3, 7, 0xffffff, 10, [3, 3, -7]); // back rim
+  panel(8, 6, 0xf8eedc, 2.5, [0, 0, 8]); // soft front fill so faces facing the camera are never black
+  return studio;
+}
 
 /** Probe on a throwaway canvas so three.js never logs an error when WebGL is missing. */
 function webglAvailable() {
@@ -40,25 +65,32 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
   }
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.45;
+  renderer.toneMappingExposure = 1.3;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  const env = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(env, 0.04).texture;
-  env.dispose();
-  const rim = new PointLight(0xe8a06b, 40, 25);
+  const studio = createStudio();
+  scene.environment = pmrem.fromScene(studio, 0.02).texture;
+  studio.traverse((o) => {
+    o.geometry?.dispose();
+    o.material?.dispose();
+  });
+  const rim = new PointLight(0xe8a06b, 60, 25);
   rim.position.set(-3, 2, 3);
   scene.add(rim);
+  const key = new DirectionalLight(0xf8eedc, 2.6);
+  key.position.set(3, 4, 5);
+  scene.add(key);
+  scene.add(new HemisphereLight(0xf8eedc, 0x1f5c5a, 1.4));
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 50);
   camera.position.z = CAMERA_Z;
 
   const geometry = createMonogramGeometry();
   const material = new MeshPhysicalMaterial({
-    color: 0xf8eedc, metalness: 1, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1,
-    envMapIntensity: 1.9, transparent: true, opacity: 0,
+    color: 0xf3ede0, metalness: 0.85, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.08,
+    envMapIntensity: 1.6, transparent: true, opacity: 0,
   });
   const mesh = new Mesh(geometry, material);
   const tilt = new Group();
@@ -75,6 +107,8 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
   let unitsPerPx = 0.01;
   let active = true;
   let destroyed = false;
+  let dragging = false;
+  let spinVel = 0; // extra angular velocity (rad/s) left by a drag
 
   const tiltX = gsap.quickTo(tilt.rotation, 'x', { duration: 0.8, ease: 'power3.out' });
   const tiltY = gsap.quickTo(tilt.rotation, 'y', { duration: 0.8, ease: 'power3.out' });
@@ -100,6 +134,12 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
 
   function render() {
     if (!active || !root.visible) return;
+    const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05);
+    mesh.position.y = Math.sin(gsap.ticker.time * 1.1) * 0.02; // barely-there float
+    if (!dragging) {
+      drag.rotation.y += (AUTO_SPIN + spinVel) * dt; // slow automatic turn on its own axis
+      spinVel *= Math.pow(0.05, dt); // throw from a drag fades back to the calm spin
+    }
     applyPose();
     renderer.render(scene, camera);
   }
@@ -116,31 +156,28 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
   };
   addEventListener('pointermove', onMove, { passive: true });
 
-  // drag to rotate with inertia, then settle on the nearest full turn
+  // drag to spin it by hand; on release the throw fades back into the calm automatic spin
   const cleanups = [];
   if (dragEl) {
-    let down = false, lx = 0, ly = 0, vx = 0, vy = 0;
+    let lx = 0, lt = 0;
     const onDown = (e) => {
-      down = true; lx = e.clientX; ly = e.clientY; vx = vy = 0;
+      dragging = true; lx = e.clientX; lt = performance.now(); spinVel = 0;
       gsap.killTweensOf(drag.rotation);
       dragEl.setPointerCapture?.(e.pointerId);
     };
     const onDrag = (e) => {
-      if (!down) return;
-      vx = (e.clientX - lx) * 0.012;
-      vy = (e.clientY - ly) * 0.012;
-      lx = e.clientX; ly = e.clientY;
-      drag.rotation.y += vx;
-      drag.rotation.x = MathUtils.clamp(drag.rotation.x + vy, -0.9, 0.9);
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = (e.clientX - lx) * 0.012;
+      drag.rotation.y += dx;
+      spinVel = MathUtils.clamp(dx / Math.max((now - lt) / 1000, 0.008), -12, 12);
+      lx = e.clientX; lt = now;
     };
     const onUp = () => {
-      if (!down) return;
-      down = false;
-      const turn = Math.PI * 2;
-      const target = Math.round((drag.rotation.y + vx * 25) / turn) * turn;
-      gsap.to(drag.rotation, { y: target, x: 0, duration: 1.6, ease: 'power3.out' });
+      if (!dragging) return;
+      dragging = false;
     };
-    const enter = () => gsap.to(hover, { s: 1.04, duration: 0.5, ease: 'power3.out' });
+    const enter = () => gsap.to(hover, { s: 1.03, duration: 0.5, ease: 'power3.out' });
     const leave = () => gsap.to(hover, { s: 1, duration: 0.5, ease: 'power3.out' });
     dragEl.addEventListener('pointerdown', onDown);
     dragEl.addEventListener('pointermove', onDrag);

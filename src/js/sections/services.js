@@ -1,13 +1,18 @@
 import gsap from 'gsap';
 import { MQ, $, $$ } from '../lib/motion.js';
 
+/**
+ * Tabs with hover preview: hovering a tab shows exactly what clicking it shows (text panel and the
+ * image card, with the tile wipe); clicking pins it, and leaving the list returns to the pinned one.
+ */
 export function initServices() {
   const tabs = $$('.svc-tab');
   const panels = $$('.svc-panel');
   const cards = $$('.svc-card');
   const cardsBox = $('#svc-cards');
   const kids = (el) => [...el.children];
-  let selected = 0; // tab the user chose
+  let pinned = 0; // chosen by click (aria-selected)
+  let target = 0; // what we are showing or moving to
   let shown = 0; // panel currently visible
   let cardShown = 0; // card currently visible
   let tl = null;
@@ -37,7 +42,8 @@ export function initServices() {
     const tw = w / cols;
     const th = h / rows;
     const overlay = document.createElement('div');
-    overlay.className = `svc-tiles ${[...toMedia.classList].find((c) => c.startsWith('tone-')) ?? ''}`;
+    const tone = [...$('.glass-fill', toMedia).classList].find((c) => c.startsWith('tone-')) ?? '';
+    overlay.className = `svc-tiles ${tone}`;
     overlay.style.cssText = `width:${w}px;height:${h}px`;
     const frag = document.createDocumentFragment();
     for (let r = 0; r < rows; r++) {
@@ -62,50 +68,62 @@ export function initServices() {
     });
   }
 
-  function selectService(i) {
-    if (i === selected) return;
-    selected = i;
-    tabs.forEach((t, k) => {
-      t.setAttribute('aria-selected', String(k === i));
-      t.tabIndex = k === i ? 0 : -1;
-    });
+  /** Shows service `i` (panel + card). Used by hover preview, click and keyboard alike. */
+  function show(i) {
+    if (i === target) return;
+    target = i;
 
-    // Settle anything still running so rapid clicks never leave a blank panel or a stuck overlay.
+    // Settle anything still running so rapid moves never leave a blank panel or a stuck overlay.
     tl?.kill();
     if (tiles) {
       gsap.killTweensOf(tiles.children);
       tiles.remove();
       tiles = null;
     }
-    const target = selected;
     panels.forEach((p, k) => {
       p.hidden = k !== shown;
       gsap.set(kids(p), { clearProps: 'opacity,transform' });
     });
 
     if (!matchMedia(MQ.motion).matches) {
-      showPanel(target);
-      showCard(target);
+      showPanel(i);
+      showCard(i);
       return;
     }
-    tileWipe(target, () => showCard(target));
+    if (cardShown !== i) tileWipe(i, () => showCard(i));
     tl = gsap
       .timeline()
       .to(kids(panels[shown]), { opacity: 0, y: -12, duration: 0.2, stagger: 0.03, ease: 'power2.in' })
-      .add(() => showPanel(target))
-      .fromTo(kids(panels[target]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' });
+      .add(() => showPanel(i))
+      .fromTo(kids(panels[i]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' });
   }
 
-  tabs.forEach((t, i) => t.addEventListener('click', () => selectService(i)));
+  function pin(i) {
+    pinned = i;
+    tabs.forEach((t, k) => {
+      t.setAttribute('aria-selected', String(k === i));
+      t.tabIndex = k === i ? 0 : -1;
+    });
+    show(i);
+  }
+
+  const canHover = matchMedia('(hover: hover)').matches;
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pin(i));
+    if (canHover) t.addEventListener('pointerenter', () => show(i));
+  });
+  // leaving the list returns to the pinned service
+  if (canHover) $('#svc-tabs').addEventListener('pointerleave', () => show(pinned));
+
   $('#svc-tabs').addEventListener('keydown', (e) => {
     const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     let next = null;
-    if (e.key in keys) next = (selected + keys[e.key] + tabs.length) % tabs.length;
+    if (e.key in keys) next = (pinned + keys[e.key] + tabs.length) % tabs.length;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = tabs.length - 1;
     if (next === null) return;
     e.preventDefault();
-    selectService(next);
+    pin(next);
     tabs[next].focus();
   });
 }

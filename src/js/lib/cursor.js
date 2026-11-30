@@ -4,7 +4,7 @@ const ARROW =
   '<svg width="14" height="14" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 19L19 6M8 6h11v11"/></svg>';
 
 /** Square arrow + "View" label that trails the pointer over project cards. */
-export function createViewCursor(label = 'View') {
+export function createViewCursor(label = 'Ver') {
   const el = document.createElement('div');
   el.className = 'view-cursor';
   el.setAttribute('aria-hidden', 'true');

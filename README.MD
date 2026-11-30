@@ -43,3 +43,14 @@ Project titles, images and descriptions; testimonials; the About text; city and 
 - Hidden-until-animated states exist only under `html.js-motion`, which an inline script sets when `prefers-reduced-motion: no-preference`. If JS fails, `js-failed` shows everything after 4 s.
 - With reduced motion: no pin, no scrub, no marquee, static logo instead of 3D.
 - Three.js loads on demand (`dist/assets/scene-*.js`). Without WebGL the hero falls back to a static logo.
+
+## Idioma
+
+O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `projeto-1.html`, `src/partials/` (cabeçalho, rodapé, cookies) e `src/data/`.
+
+## Páginas de projeto e transições
+
+- `projeto-1.html` é a página do Projeto Um (estudo de caso provisório). Para ligar outro projeto, crie `projeto-N.html`, copie a estrutura do `projeto-1.html`, adicione a entrada em `vite.config.js` (`rollupOptions.input`) e coloque `href: '/projeto-N.html'` em `src/data/projects.js`.
+- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados, com o logo pulsando entre a entrada e a saída). Links internos para outra página passam por ele; links `#` não.
+- Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. As laterais abrem em curva perto do topo e do rodapé da tela.
+- Botão em linha ("Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.

@@ -5,7 +5,7 @@ import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCar
 
 test('filters show counts and All is pressed', () => {
   const html = renderFilters(projects);
-  expect(html).toContain('data-filter="all" aria-pressed="true">All<sup>8</sup>');
+  expect(html).toContain('data-filter="all" aria-pressed="true">Todos<sup>8</sup>');
   expect(html).toContain('data-filter="dashboards" aria-pressed="false">Dashboards<sup>2</sup>');
 });
 test('one tab and one panel per service, only first visible', () => {
@@ -22,4 +22,11 @@ test('one card per service, only the first active', () => {
   const html = renderServiceCards(services);
   expect(html.match(/class="svc-card/g)).toHaveLength(3);
   expect(html.match(/data-active/g)).toHaveLength(1);
+});
+
+test('portuguese service tab: last word in italic', () => {
+  expect(renderServiceTabs(services)).toContain('<i><span class="roll"><span>produto</span>');
+});
+test('service card media is a glass-edge image', () => {
+  expect(renderServiceCards(services)).toContain('data-glass');
 });

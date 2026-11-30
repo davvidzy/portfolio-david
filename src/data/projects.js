@@ -6,22 +6,22 @@ export const CATEGORIES = [
 
 const img = { type: 'image', src: '/ph.svg' };
 
-// Placeholder projects: replace with real work.
+// Projetos provisórios: troque pelos trabalhos reais. `href` é opcional (só o Projeto Um tem página).
 export const projects = [
-  { id: 'p1', tone: 'teal', tags: ['Web development'], title: 'Project One', year: '2026', category: 'websites', size: 'wide', media: img,
-    description: 'Placeholder: marketing website, from structure to launch.' },
-  { id: 'p2', tone: 'orange', tags: ['Product design'], title: 'Project Two', year: '2026', category: 'apps', size: 'tall', media: img,
-    description: 'Placeholder: mobile app, from research to interface.' },
-  { id: 'p3', tone: 'ink', tags: ['UX/UI design'], title: 'Project Three', year: '2025', category: 'dashboards', size: 'wide', media: img,
-    description: 'Placeholder: analytics dashboard for a product team.' },
-  { id: 'p4', tone: 'sand', tags: ['UX/UI design'], title: 'Project Four', year: '2025', category: 'websites', size: 'square', media: img,
-    description: 'Placeholder: portfolio website with a custom CMS.' },
-  { id: 'p5', tone: 'teal', tags: ['Product design','UX/UI design'], title: 'Project Five', year: '2025', category: 'apps', size: 'wide', media: img,
-    description: 'Placeholder: web app for managing daily operations.' },
-  { id: 'p6', tone: 'orange', tags: ['Web development'], title: 'Project Six', year: '2024', category: 'dashboards', size: 'square', media: img,
-    description: 'Placeholder: admin dashboard with reporting tools.' },
-  { id: 'p7', tone: 'ink', tags: ['UX/UI design'], title: 'Project Seven', year: '2024', category: 'websites', size: 'wide', media: img,
-    description: 'Placeholder: e-commerce website redesign.' },
-  { id: 'p8', tone: 'sand', tags: ['Product design'], title: 'Project Eight', year: '2023', category: 'apps', size: 'tall', media: img,
-    description: 'Placeholder: onboarding flow for a fintech app.' },
+  { id: 'p1', tone: 'teal', tags: ['Desenvolvimento web'], title: 'Projeto Um', year: '2026', category: 'websites', size: 'wide', media: img, href: '/projeto-1.html',
+    description: 'Provisório: website institucional, da estrutura ao lançamento.' },
+  { id: 'p2', tone: 'orange', tags: ['Design de produto'], title: 'Projeto Dois', year: '2026', category: 'apps', size: 'tall', media: img,
+    description: 'Provisório: aplicativo mobile, da pesquisa à interface.' },
+  { id: 'p3', tone: 'ink', tags: ['Design UX/UI'], title: 'Projeto Três', year: '2025', category: 'dashboards', size: 'wide', media: img,
+    description: 'Provisório: dashboard de análise para uma equipe de produto.' },
+  { id: 'p4', tone: 'sand', tags: ['Design UX/UI'], title: 'Projeto Quatro', year: '2025', category: 'websites', size: 'square', media: img,
+    description: 'Provisório: website de portfólio com CMS próprio.' },
+  { id: 'p5', tone: 'teal', tags: ['Design de produto', 'Design UX/UI'], title: 'Projeto Cinco', year: '2025', category: 'apps', size: 'wide', media: img,
+    description: 'Provisório: web app para gerenciar a operação do dia a dia.' },
+  { id: 'p6', tone: 'orange', tags: ['Desenvolvimento web'], title: 'Projeto Seis', year: '2024', category: 'dashboards', size: 'square', media: img,
+    description: 'Provisório: painel administrativo com relatórios.' },
+  { id: 'p7', tone: 'ink', tags: ['Design UX/UI'], title: 'Projeto Sete', year: '2024', category: 'websites', size: 'wide', media: img,
+    description: 'Provisório: redesenho de um e-commerce.' },
+  { id: 'p8', tone: 'sand', tags: ['Design de produto'], title: 'Projeto Oito', year: '2023', category: 'apps', size: 'tall', media: img,
+    description: 'Provisório: fluxo de onboarding para um app financeiro.' },
 ];

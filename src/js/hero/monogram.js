@@ -24,11 +24,11 @@ export function createMonogramGeometry() {
   outer.holes.push(hole);
 
   const geo = new ExtrudeGeometry(outer, {
-    depth: 0.26,
+    depth: 0.86, // fat body
     bevelEnabled: true,
-    bevelThickness: 0.04,
-    bevelSize: 0.03,
-    bevelSegments: 5,
+    bevelThickness: 0.14,
+    bevelSize: 0.11,
+    bevelSegments: 8,
     curveSegments: 32,
   });
   geo.center();

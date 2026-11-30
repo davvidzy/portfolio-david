@@ -6,6 +6,10 @@
 .svc-tab small{font-size:var(--fs-small);letter-spacing:0;color:var(--mut);width:24px}
 .svc-tab i{font-size:1.15em}
 .svc-tab:hover,.svc-tab[aria-selected="true"]{color:var(--cream)}
+/* hovering previews a service: the pinned one steps back while another is hovered */
+.svc-tabs:hover .svc-tab[aria-selected="true"]:not(:hover){color:#f8eedc99}
+.svc-tabs:hover .svc-tab[aria-selected="true"]:not(:hover) small{color:var(--mut)}
+.svc-tab:hover small{color:var(--ac)}
 .svc-tab[aria-selected="true"] small{color:var(--ac)}
 .svc-body{display:flex;flex-direction:column;gap:var(--s-5);align-items:flex-start;margin-top:var(--s-5);min-height:220px}
 .svc-summary{font-size:var(--fs-lead);line-height:1.55;color:var(--soft);max-width:34rem}
@@ -18,7 +22,7 @@
 .svc-cards{position:relative;display:grid}
 .svc-card{grid-area:1/1;display:block;visibility:hidden}
 .svc-card[data-active]{visibility:visible}
-.svc-media{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:var(--cover)}
+.svc-media{position:relative;display:block;aspect-ratio:4/3}
 .svc-card h3{display:flex;align-items:center;gap:12px;font-size:var(--fs-h3);font-weight:500;letter-spacing:-.02em;color:var(--ac)}
 .svc-card h3 svg{transition:transform .35s var(--ease)}
 .svc-card:hover h3 svg{transform:translate(4px,-4px)}

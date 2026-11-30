@@ -26,8 +26,8 @@ export function initHeroStory(onPose = () => {}) {
       },
     });
 
-    tl.to(proxy, { p: 1, duration: 1, ease: 'none', onUpdate: () => onPose(objectPose(proxy.p, innerWidth)) }, 0);
-    tl.to(intro, { opacity: 0, y: -40, duration: 0.09, ease: 'none' }, 0);
+    tl.to(proxy, { p: 1, duration: 1, ease: 'none', onUpdate: () => onPose(objectPose(proxy.p, innerWidth, $('#stage').offsetHeight)) }, 0);
+    tl.to(intro, { opacity: 0, y: -30, filter: 'blur(12px)', duration: 0.1, ease: 'none' }, 0);
     chapters.forEach((c, i) => {
       const [a, b] = CHAPTER_WINDOWS[i];
       const fade = (b - a) * 0.22;

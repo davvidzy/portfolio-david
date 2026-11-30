@@ -56,31 +56,6 @@ export function initWork() {
     };
   });
 
-  // Scroll velocity bends the covers slightly (reference: curved card edges while scrolling).
-  mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
-    const medias = $$('.project-media');
-    const setSkew = gsap.quickSetter(medias, 'skewY', 'deg');
-    let target = 0;
-    let cur = 0;
-    const st = ScrollTrigger.create({
-      trigger: '#work',
-      start: 'top bottom',
-      end: 'bottom top',
-      onUpdate: (self) => (target = gsap.utils.clamp(-2.5, 2.5, self.getVelocity() / -450)),
-    });
-    const tick = () => {
-      target *= 0.9; // velocity decays when scrolling stops
-      cur += (target - cur) * 0.12;
-      setSkew(Math.abs(cur) < 0.01 ? 0 : cur);
-    };
-    gsap.ticker.add(tick);
-    return () => {
-      gsap.ticker.remove(tick);
-      st.kill();
-      gsap.set(medias, { clearProps: 'transform' });
-    };
-  });
-
   function applyFilter(id) {
     if (id === current) return;
     current = id;

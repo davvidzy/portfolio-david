@@ -1,5 +1,5 @@
-// Placeholders: replace with real testimonials before publishing.
+// Provisório: troque por depoimentos reais antes de publicar.
 export const testimonials = [
-  { quote: 'Placeholder testimonial. Replace with a real quote from a client.', name: 'Firstname Lastname', role: 'Role · Company' },
-  { quote: 'Second placeholder testimonial. Replace with a real quote.', name: 'Firstname Lastname', role: 'Role · Company' },
+  { quote: 'Depoimento provisório. Troque por uma citação real de um cliente.', name: 'Nome Sobrenome', role: 'Cargo · Empresa' },
+  { quote: 'Segundo depoimento provisório. Troque por uma citação real.', name: 'Nome Sobrenome', role: 'Cargo · Empresa' },
 ];

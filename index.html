@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>David | Product Designer, UX/UI Designer &amp; Web Developer</title>
-<meta name="description" content="David is a product designer, UX/UI designer and web developer. Websites, apps and dashboards, from research to launch.">
+<title>David | Product Designer, UX/UI Designer e Desenvolvedor Web</title>
+<meta name="description" content="David é product designer, UX/UI designer e desenvolvedor web. Websites, apps e dashboards, da pesquisa ao lançamento.">
 <meta name="theme-color" content="#F8EEDC">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/sat700.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,111 +13,89 @@
   (function () {
     var d = document.documentElement;
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-motion');
-    setTimeout(function () { if (!d.dataset.ready) d.classList.add('js-failed'); }, 4000);
+    setTimeout(function () { if (!d.dataset.ready) d.classList.add('js-failed'); }, 5000);
   })();
 </script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-
-<header class="site-header on-dark" id="hdr">
-  <a class="brand" href="#hero" aria-label="David, home">David<span>.</span></a>
-  <nav class="main-nav" id="nav" aria-label="Main">
-    <a href="#work"><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a>
-    <a href="#services"><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a>
-    <a href="#about"><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a>
-    <a href="#contact"><span class="roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a>
-  </nav>
-  <a class="button button--primary header-cta" href="https://wa.me/5561996727795" target="_blank" rel="noopener">Start a project</a>
-  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect class="b1" x="1" y="5" width="24" height="2"/><rect class="b2" x="1" y="12" width="24" height="2"/><rect class="b3" x="1" y="19" width="24" height="2"/></svg>
-  </button>
-</header>
-
-<aside class="social-rail" aria-label="Social links">
-  <a href="https://instagram.com/davvidzy" target="_blank" rel="noopener" aria-label="Instagram">
-    <svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="5"/><circle cx="11" cy="11" r="4"/><circle cx="16.2" cy="5.8" r=".8" fill="currentColor"/></svg>
-  </a>
-  <a href="https://www.linkedin.com/in/davidanchieta" target="_blank" rel="noopener" aria-label="LinkedIn">
-    <svg width="20" height="20" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><rect x="2" y="8" width="4" height="12"/><circle cx="4" cy="4" r="2.4"/><path d="M9 8h4v2c1-1.6 2.4-2.3 4.2-2.3 3 0 4 2 4 5V20h-4v-6c0-1.6-.6-2.5-2-2.5S13 12.400 13 14v6H9z"/></svg>
-  </a>
-  <a href="https://wa.me/5561996727795" target="_blank" rel="noopener" aria-label="WhatsApp">
-    <svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 19l1.3-4.2A8 8 0 1 1 7.400 17.700z"/><path d="M8 8.500c0 3 2.500 5.500 5.500 5.500l1.200-1.300-1.700-.9-.8.700c-1-.4-1.800-1.200-2.200-2.200l.7-.8-.9-1.700z" fill="currentColor" stroke="none"/></svg>
-  </a>
-</aside>
+<!--CURTAIN-->
+<!--HEADER-->
 
 <main id="main">
   <!-- HERO -->
   <section class="hero dark" id="hero" aria-labelledby="hero-title">
     <div class="hero-stage" id="stage">
       <div class="hero-intro" data-hero-intro>
-        <h1 id="hero-title">Hi, I’m <i>David.</i></h1>
-        <p class="hero-sub">Product designer, UX/UI designer and web developer. I design and build websites, apps and dashboards.</p>
+        <h1 id="hero-title">Oi, eu sou <i>David.</i></h1>
+        <p class="hero-sub">Product designer, UX/UI designer e desenvolvedor web. Projeto e construo websites, apps e dashboards.</p>
         <div class="hero-actions">
-          <a class="button button--primary" href="https://wa.me/5561996727795" target="_blank" rel="noopener">Start a project</a>
-          <a class="button button--ghost" href="#work">See my work</a>
+          <a class="button button--soft" href="https://wa.me/5561996727795" target="_blank" rel="noopener">Iniciar um projeto</a>
+          <a class="button button--ghost" href="#work">Ver trabalhos</a>
         </div>
       </div>
 
       <canvas class="scene-canvas" id="scene-canvas" aria-hidden="true"></canvas>
       <svg class="scene-fallback" viewBox="0 0 40 50" aria-hidden="true"><defs><linearGradient id="fb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8EEDC"/><stop offset=".55" stop-color="#E8A06B"/><stop offset="1" stop-color="#0E2B2A"/></linearGradient></defs><path fill="url(#fb)" fill-rule="evenodd" d="M4 2h16c13 0 20 9 20 23s-7 23-20 23H4zM14 12v26h5c6 0 10-4 10-13s-4-13-10-13z"/></svg>
-      <button class="orbit" id="orbit" type="button" aria-label="Drag to rotate the 3D logo" tabindex="-1"></button>
+      <button class="orbit" id="orbit" type="button" aria-label="Arraste para girar o logo 3D" tabindex="-1"></button>
 
-      <article class="chapter" data-i="0"><h2>It starts with <i>curiosity.</i></h2><p>I start with the brief: who it is for, what needs to change and what we need to make.</p></article>
-      <article class="chapter" data-i="1"><h2>A point <i>of view.</i></h2><p>Product thinking and clear direction: I define what to build before I design how it looks.</p></article>
-      <article class="chapter" data-i="2"><h2>Made for <i>people.</i></h2><p>I map the journey, design the screens and connect them in a prototype you can click.</p></article>
-      <article class="chapter" data-i="3"><h2>Ideas into <i>experiences.</i></h2><p>Then I build them. Here is what that looks like in my work.</p></article>
+      <article class="chapter" data-i="0"><h2>Tudo começa com<br><i>curiosidade.</i></h2><p>Começo pelo briefing: para quem é, o que precisa mudar e o que precisamos fazer.</p></article>
+      <article class="chapter" data-i="1"><h2>Um ponto<br><i>de vista.</i></h2><p>Pensamento de produto e direção clara: defino o que construir antes de desenhar como vai parecer.</p></article>
+      <article class="chapter" data-i="2"><h2>Feito para<br><i>pessoas.</i></h2><p>Mapeio a jornada, desenho as telas e conecto tudo em um protótipo que você pode clicar.</p></article>
+      <article class="chapter" data-i="3"><h2>Ideias em<br><i>experiências.</i></h2><p>Depois eu construo. Veja como isso aparece nos meus projetos.</p></article>
 
       <div class="marquee" id="marquee" aria-hidden="true">
         <div class="marquee-track">
-          <ul class="marquee-list"><li>Product design</li><li>UX/UI design</li><li>Web development</li><li>Websites</li><li>Apps</li><li>Dashboards</li></ul>
-          <ul class="marquee-list"><li>Product design</li><li>UX/UI design</li><li>Web development</li><li>Websites</li><li>Apps</li><li>Dashboards</li></ul>
+          <ul class="marquee-list"><li>Design de produto</li><li>Design UX/UI</li><li>Desenvolvimento web</li><li>Websites</li><li>Apps</li><li>Dashboards</li></ul>
+          <ul class="marquee-list"><li>Design de produto</li><li>Design UX/UI</li><li>Desenvolvimento web</li><li>Websites</li><li>Apps</li><li>Dashboards</li></ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 01 WORK -->
+  <!-- 01 TRABALHOS -->
   <section class="section work" id="work" aria-labelledby="work-title">
     <div class="wrap">
       <div class="work-head">
         <header class="section-head">
-          <p class="eyebrow" data-reveal>01 / Selected work</p>
-          <h2 id="work-title" data-split>Selected <i>work</i></h2>
+          <p class="eyebrow" data-reveal>01 / Trabalhos selecionados</p>
+          <h2 id="work-title" data-split>Trabalhos <i>selecionados</i></h2>
         </header>
-        <div class="filters" id="filters" role="group" aria-label="Filter projects by category"><!--FILTERS--></div>
+        <div class="filters" id="filters" role="group" aria-label="Filtrar projetos por categoria"><!--FILTERS--></div>
       </div>
       <div class="project-grid" id="grid"><!--CARDS--></div>
-      <p class="empty" id="empty" hidden>No projects in this category yet.</p>
+      <p class="empty" id="empty" hidden>Nenhum projeto nesta categoria ainda.</p>
+      <div class="work-more" data-reveal>
+        <a class="line-link" href="#work" data-line-link><span class="ll-top"></span><span class="ll-row"><span class="ll-label"><span>Ver todos os projetos</span><span aria-hidden="true">Ver todos os projetos</span></span><svg class="ll-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9h12m-5-5l5 5-5 5"/></svg></span></a>
+      </div>
     </div>
   </section>
 
-  <!-- 02 SERVICES -->
+  <!-- 02 SERVIÇOS -->
   <section class="section services dark" id="services" aria-labelledby="services-title">
     <div class="wrap svc-grid">
       <div class="svc-text">
         <header class="section-head">
-          <p class="eyebrow" data-reveal>02 / Services</p>
-          <h2 id="services-title" data-split>What I do.<br><i>How I work.</i></h2>
-          <p class="lead" data-reveal>I design interfaces and products, and build them. Depending on the project, I can cover the whole path or one part of it.</p>
+          <p class="eyebrow" data-reveal>02 / Serviços</p>
+          <h2 id="services-title" data-split>O que eu faço.<br><i>Como eu trabalho.</i></h2>
+          <p class="lead" data-reveal>Projeto interfaces e produtos, e também os construo. Dependendo do projeto, posso cuidar do caminho todo ou de apenas uma parte dele.</p>
         </header>
-        <div class="svc-tabs" id="svc-tabs" role="tablist" aria-label="Services" aria-orientation="vertical"><!--SERVICE_TABS--></div>
+        <div class="svc-tabs" id="svc-tabs" role="tablist" aria-label="Serviços" aria-orientation="vertical"><!--SERVICE_TABS--></div>
         <div class="svc-body" id="svc-body">
           <!--SERVICE_PANELS-->
-          <a class="button button--primary svc-cta" href="https://wa.me/5561996727795" target="_blank" rel="noopener">Talk about your project</a>
+          <a class="button button--primary svc-cta" href="https://wa.me/5561996727795" target="_blank" rel="noopener">Fale sobre o seu projeto</a>
         </div>
       </div>
       <div class="svc-stage" id="svc-stage"><div class="svc-cards" id="svc-cards"><!--SERVICE_CARDS--></div></div>
     </div>
   </section>
 
-  <!-- 03 ABOUT -->
+  <!-- 03 SOBRE -->
   <section class="section about" id="about" aria-labelledby="about-title">
     <div class="wrap about-grid">
-      <p class="eyebrow" data-reveal>03 / About</p>
+      <p class="eyebrow" data-reveal>03 / Sobre</p>
       <div class="about-col">
-        <h2 id="about-title" data-split>Design that works, <i>built to last.</i></h2>
-        <p data-reveal>I’m David, a product designer, UX/UI designer and web developer. I work from the first sketch to the final line of code, so the idea that was designed is the one that ships. (Placeholder text: replace with your story.)</p>
+        <h2 id="about-title" data-split>Design que funciona, <i>feito para durar.</i></h2>
+        <p data-reveal>Sou o David, product designer, UX/UI designer e desenvolvedor web. Acompanho o projeto do primeiro rascunho à última linha de código, para que a ideia desenhada seja a mesma que vai ao ar. (Texto provisório: troque pela sua história.)</p>
         <div class="about-links" data-reveal>
           <a class="button button--ghost" href="https://www.linkedin.com/in/davidanchieta" target="_blank" rel="noopener">LinkedIn</a>
           <a class="button button--ghost" href="https://instagram.com/davvidzy" target="_blank" rel="noopener">Instagram</a>
@@ -126,59 +104,27 @@
     </div>
   </section>
 
-  <!-- 04 TESTIMONIALS -->
+  <!-- 04 DEPOIMENTOS -->
   <section class="section testimonials" id="testimonials" aria-labelledby="tt-title">
     <div class="wrap tt-grid">
       <header class="section-head">
-        <p class="eyebrow" data-reveal>04 / Testimonials</p>
-        <h2 id="tt-title" data-split>In their <i>words.</i></h2>
+        <p class="eyebrow" data-reveal>04 / Depoimentos</p>
+        <h2 id="tt-title" data-split>Nas palavras <i>deles.</i></h2>
       </header>
-      <div class="tt-wrap" role="region" aria-roledescription="carousel" aria-label="Testimonials">
+      <div class="tt-wrap" role="region" aria-roledescription="carrossel" aria-label="Depoimentos">
         <div class="tt-view"><div class="tt-track" id="tt-track"><!--TESTIMONIALS--></div></div>
         <div class="tt-pager">
           <span id="tt-count" aria-live="polite"><b>01</b> / 02</span>
-          <button type="button" id="tt-prev" aria-label="Previous testimonial" disabled><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 11H4m6-6l-6 6 6 6"/></svg></button>
-          <button type="button" id="tt-next" aria-label="Next testimonial"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 11h14m-6-6l6 6-6 6"/></svg></button>
+          <button type="button" id="tt-prev" aria-label="Depoimento anterior" disabled><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 11H4m6-6l-6 6 6 6"/></svg></button>
+          <button type="button" id="tt-next" aria-label="Próximo depoimento"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 11h14m-6-6l6 6-6 6"/></svg></button>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- CONTACT -->
-<footer class="site-footer dark" id="contact">
-  <div class="wrap">
-    <p class="eyebrow" data-reveal>05 / Contact</p>
-    <div class="foot-main">
-      <h2 data-split>Have a project <i>in mind?</i></h2>
-      <div class="foot-side">
-        <p class="foot-p" data-reveal>Tell me about your project and what you need help with. The fastest way to reach me is WhatsApp.</p>
-        <a class="foot-cta" id="foot-cta" href="https://wa.me/5561996727795" target="_blank" rel="noopener">
-          <span>Message me on WhatsApp</span>
-          <svg width="44" height="44" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M4 56L56 4M12 4h44v44"/></svg>
-        </a>
-      </div>
-    </div>
-    <div class="big" aria-hidden="true">David.</div>
-    <div class="foot-bar">
-      <span class="copy">© 2026 David</span>
-      <nav class="foot-links" aria-label="Social">
-        <a href="https://instagram.com/davvidzy" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.linkedin.com/in/davidanchieta" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://wa.me/5561996727795" target="_blank" rel="noopener">WhatsApp</a>
-      </nav>
-    </div>
-  </div>
-</footer>
-
-<aside class="cookie" id="cookie" aria-label="Cookies" hidden>
-  <h2>Your <i>cookies.</i></h2>
-  <p>This site may use analytics cookies to understand visits and improve the experience. Essential cookies stay active. No advertising cookies are used.</p>
-  <div class="cookie-actions">
-    <button type="button" class="button button--ghost" data-choice="rejected">Reject</button>
-    <button type="button" class="button button--primary" data-choice="accepted">Accept</button>
-  </div>
-</aside>
+<!--FOOTER-->
+<!--COOKIE-->
 
 <script type="module" src="/src/main.js"></script>
 </body>
