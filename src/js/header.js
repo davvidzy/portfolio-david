@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { mm, MQ, $, $$ } from './lib/motion.js';
 import { getLenis, scrollToTarget } from './smooth-scroll.js';
 
@@ -74,20 +73,5 @@ export function initHeader() {
     if (!target) return;
     if (open) setOpen(false);
     scrollToTarget(target);
-  });
-}
-
-/**
- * The social rail hides once the hero is over. Must run after the hero pin is created so the
- * trigger positions include the pin spacing.
- */
-export function initHeaderTheme() {
-  // The social rail would overlap content below the hero, so it only shows over the hero.
-  const rail = $('.social-rail');
-  if (rail && $('#work')) ScrollTrigger.create({
-    trigger: '#work',
-    start: 'top 75%',
-    onEnter: () => rail.classList.add('is-hidden'),
-    onLeaveBack: () => rail.classList.remove('is-hidden'),
   });
 }

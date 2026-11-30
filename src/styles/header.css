@@ -11,10 +11,9 @@
 .menu-extra{display:none}
 .burger{display:none;justify-self:end;width:44px;height:44px;align-items:center;justify-content:center}
 .social-rail{position:fixed;left:var(--gutter);top:50%;transform:translateY(-50%);z-index:50;display:none;flex-direction:column;gap:var(--s-3);color:var(--cream);transition:opacity .8s var(--ease),visibility .8s}
-.social-rail.is-hidden{opacity:0;visibility:hidden}
-.social-rail a{width:44px;height:44px;background:#0a0d1473;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
+.social-rail a{width:var(--rail);height:var(--rail);background:#0a0d1473;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
 .social-rail a:hover{background:#ffffff1f;color:var(--ac)}
-@media(min-width:1280px){.social-rail{display:flex}}
+@media(min-width:1001px){.social-rail{display:flex}}
 @media(max-width:1000px){
   .site-header{grid-template-columns:1fr auto}
   .header-cta{display:none}

@@ -319,7 +319,7 @@ const visibleCards = (page) =>
   await p0.evaluate(() => document.querySelector('#work').scrollIntoView());
   await p0.waitForTimeout(1500);
   await p0.click('.project-card[data-page]');
-  await p0.waitForTimeout(500);
+  await p0.waitForTimeout(220);
   ok(await p0.$eval('#curtain', (c) => getComputedStyle(c).display !== 'none'), 'transition: curtain covers the page after clicking a project');
   await p0.screenshot({ path: 'reference/shots/transition-cover.png' }).catch(() => {}); // the cover is quick now: the page may already be leaving
   await p0.waitForURL('**/projeto-1', { timeout: 8000 });
@@ -552,6 +552,52 @@ const visibleCards = (page) =>
   ok(await pa.$eval('.sb-head span', (e) => e.textContent) === 'Em resumo', 'sobre: section labels in Portuguese');
   ok(errsA.length === 0, `sobre: no console errors ${errsA.join(' | ')}`);
   await ctxA.close();
+}
+
+// 11. contact page: front-only form with validation, fixed social rail and symmetric side margins
+{
+  const ctxC = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const pc = await ctxC.newPage();
+  const errsC = [];
+  pc.on('console', (m) => m.type() === 'error' && errsC.push(m.text()));
+  pc.on('pageerror', (e) => errsC.push(e.message));
+  await pc.goto(url, { waitUntil: 'domcontentloaded' });
+  await pc.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await pc.waitForTimeout(1200);
+  // the rail stays on screen all over the home page, even far below the hero
+  await pc.evaluate(() => window.scrollTo(0, 9000));
+  await pc.waitForTimeout(1500);
+  ok(await pc.$eval('.social-rail', (r) => getComputedStyle(r).visibility === 'visible' && +getComputedStyle(r).opacity === 1 && r.getBoundingClientRect().width > 0), 'rail: social icons stay visible below the hero');
+  await pc.evaluate(() => window.scrollTo(0, 0));
+  await pc.waitForTimeout(600);
+  await pc.click('.main-nav a[href="/contato"]');
+  await pc.waitForURL('**/contato', { timeout: 8000 });
+  await pc.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await pc.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await pc.waitForTimeout(2200);
+  ok(await pc.$eval('.social-rail', (r) => getComputedStyle(r).display === 'flex'), 'rail: also on the contact page');
+  const m = await pc.$eval('.ct-layout', (g) => { const r = g.getBoundingClientRect(); const cs = getComputedStyle(g); return { left: r.left + parseFloat(cs.paddingLeft), right: innerWidth - r.right + parseFloat(cs.paddingRight), rail: document.querySelector('.social-rail').getBoundingClientRect().right }; });
+  ok(Math.abs(m.left - m.right) < 1 && m.left > m.rail + 20, `margins: same space left and right (${Math.round(m.left)} / ${Math.round(m.right)}), clear of the rail (${Math.round(m.rail)})`);
+  ok(await pc.$eval('main', (e) => e.getBoundingClientRect().width) === 1440, 'layout: no max width on the content');
+  await pc.click('button[type=submit]');
+  await pc.waitForTimeout(500);
+  const shown = await pc.$$eval('.ct-err:not([hidden])', (e) => e.length);
+  ok(shown === 6, `form: empty submit shows an error under each required field (${shown})`);
+  ok(await pc.evaluate(() => document.activeElement?.name === 'nome'), 'form: focus goes to the first invalid field');
+  await pc.fill('#f-nome', 'Ana');
+  await pc.fill('#f-sobrenome', 'Souza');
+  await pc.fill('#f-email', 'ana@');
+  await pc.selectOption('#f-tipo', 'website');
+  await pc.fill('#f-mensagem', 'Quero um site novo para a minha marca.');
+  await pc.check('#f-aceite');
+  ok((await pc.$eval('#e-email', (e) => e.textContent)).includes('não parece válido'), 'form: a malformed e-mail gets its own message');
+  await pc.fill('#f-email', 'ana@exemplo.com');
+  await pc.click('button[type=submit]');
+  await pc.waitForTimeout(400);
+  ok((await pc.$$eval('.ct-err:not([hidden])', (e) => e.length)) === 0, 'form: no errors once everything is valid');
+  ok((await pc.$eval('.ct-status', (e) => e.textContent)).includes('ainda não está conectado'), 'form: front only, says there is no destination yet');
+  ok(errsC.length === 0, `contact: no console errors ${errsC.join(' | ')}`);
+  await ctxC.close();
 }
 
 await browser.close();

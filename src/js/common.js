@@ -5,7 +5,7 @@ import { Flip } from 'gsap/Flip';
 
 import { initCurtain, revealCurtain, bindPageLinks, cameFromPage } from './curtain.js';
 import { initSmoothScroll, getLenis } from './smooth-scroll.js';
-import { initHeader, initHeaderTheme } from './header.js';
+import { initHeader } from './header.js';
 import { initButtons } from './buttons.js';
 import { initLineLinks } from './line-links.js';
 import { initGlassEdges } from './glass-edges.js';
@@ -41,7 +41,6 @@ export async function bootPage(setup) {
     setup(entrance);
     revealLines();
     revealFades();
-    initHeaderTheme(); // after the pins exist, so section offsets include their spacing
     ScrollTrigger.refresh();
     if (location.hash.length > 1) {
       const target = document.querySelector(location.hash);

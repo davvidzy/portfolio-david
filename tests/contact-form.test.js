@@ -1,0 +1,22 @@
+import { test, expect } from 'vitest';
+import { validate, MESSAGES } from '../src/js/lib/contact-form.js';
+
+const ok = { nome: 'Ana', sobrenome: 'Souza', empresa: '', email: 'ana@exemplo.com', tipo: 'website', mensagem: 'Quero um site novo para a minha marca.', aceite: true };
+
+test('a complete form has no errors, and the company is optional', () => {
+  expect(validate(ok)).toEqual({});
+});
+test('an empty form reports every required field', () => {
+  expect(Object.keys(validate({})).sort()).toEqual(['aceite', 'email', 'mensagem', 'nome', 'sobrenome', 'tipo']);
+});
+test('names need at least two characters, ignoring spaces', () => {
+  expect(validate({ ...ok, nome: ' A ' }).nome).toBe(MESSAGES.nome);
+});
+test('e-mail: empty and malformed get different messages', () => {
+  expect(validate({ ...ok, email: '' }).email).toBe(MESSAGES.emailVazio);
+  for (const bad of ['ana', 'ana@', 'ana@exemplo', 'a na@exemplo.com']) expect(validate({ ...ok, email: bad }).email).toBe(MESSAGES.emailInvalido);
+});
+test('message needs 10 characters and the consent box must be checked', () => {
+  expect(validate({ ...ok, mensagem: 'curto' }).mensagem).toBe(MESSAGES.mensagem);
+  expect(validate({ ...ok, aceite: false }).aceite).toBe(MESSAGES.aceite);
+});

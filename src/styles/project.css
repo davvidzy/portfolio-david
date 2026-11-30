@@ -1,4 +1,3 @@
-.page-project .social-rail{display:none}
 .js-motion [data-pj-in],.js-motion [data-pj-title]{opacity:0}
 .js-failed [data-pj-in],.js-failed [data-pj-title]{opacity:1!important}
 
@@ -10,7 +9,6 @@
 .pf-work{padding-top:0}
 .pf-work .work-head{justify-content:flex-start;margin-bottom:var(--s-6)}
 .pf-work .filters{justify-content:flex-start}
-.page-portfolio .social-rail{display:none}
 .back-link{display:inline-flex;gap:var(--s-2);font-size:var(--fs-small);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);transition:color .5s var(--ease)}
 .back-link:hover{color:var(--cream)}
 .pj-hero h1{font-size:var(--fs-display);color:var(--cream);margin:var(--s-5) 0 var(--s-6)}

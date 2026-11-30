@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contato | David</title>
+<meta name="description" content="Fale com David: conte o que você está construindo, o que precisa e o prazo. Websites, apps e dashboards.">
+<!--HEAD-->
+<link rel="stylesheet" href="/src/styles/pages/contato.css">
+</head>
+<body class="page-contato">
+<!--CURTAIN-->
+<!--HEADER-->
+
+<main id="main">
+  <section class="ct-hero" aria-labelledby="ct-title">
+    <div class="wrap ct-layout">
+      <div class="ct-head">
+        <p class="eyebrow" data-pj-in>Contato</p>
+        <h1 id="ct-title" data-pj-title>Vamos fazer<br>algo juntos.</h1>
+      </div>
+
+      <p class="ct-intro" data-pj-in>Conte o que você está construindo, o que precisa e o prazo. Um briefing, algumas referências ou só uma ideia inicial já são um bom começo.</p>
+
+      <form class="ct-form" id="contact-form" novalidate data-pj-in>
+        <p class="ct-note">Campos marcados com * são obrigatórios.</p>
+
+        <div class="ct-row">
+          <div class="ct-field">
+            <label for="f-nome">Nome *</label>
+            <input id="f-nome" name="nome" type="text" autocomplete="given-name" required aria-describedby="e-nome">
+            <p class="ct-err" id="e-nome" hidden></p>
+          </div>
+          <div class="ct-field">
+            <label for="f-sobrenome">Sobrenome *</label>
+            <input id="f-sobrenome" name="sobrenome" type="text" autocomplete="family-name" required aria-describedby="e-sobrenome">
+            <p class="ct-err" id="e-sobrenome" hidden></p>
+          </div>
+        </div>
+
+        <div class="ct-field">
+          <label for="f-empresa">Empresa / nome do projeto</label>
+          <input id="f-empresa" name="empresa" type="text" autocomplete="organization">
+        </div>
+
+        <div class="ct-field">
+          <label for="f-email">E-mail *</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+          <p class="ct-err" id="e-email" hidden></p>
+        </div>
+
+        <div class="ct-field">
+          <label for="f-tipo">Tipo de projeto *</label>
+          <div class="ct-select">
+            <select id="f-tipo" name="tipo" required aria-describedby="e-tipo">
+              <option value="">Selecione uma opção</option>
+              <option value="website">Website</option>
+              <option value="app">App</option>
+              <option value="dashboard">Dashboard</option>
+              <option value="produto">Design de produto / UX/UI</option>
+              <option value="outro">Outro</option>
+            </select>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>
+          </div>
+          <p class="ct-err" id="e-tipo" hidden></p>
+        </div>
+
+        <div class="ct-field">
+          <label for="f-mensagem">Mensagem *</label>
+          <textarea id="f-mensagem" name="mensagem" rows="6" required aria-describedby="e-mensagem"></textarea>
+          <p class="ct-err" id="e-mensagem" hidden></p>
+        </div>
+
+        <div class="ct-field ct-check">
+          <label for="f-aceite"><input id="f-aceite" name="aceite" type="checkbox" aria-describedby="e-aceite"><span>Concordo em ser contatado por e-mail ou WhatsApp sobre esta mensagem. *</span></label>
+          <p class="ct-err" id="e-aceite" hidden></p>
+        </div>
+
+        <div class="ct-actions">
+          <button class="button button--primary" type="submit">Enviar mensagem</button>
+          <p class="ct-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <aside class="ct-info" aria-label="Outras formas de contato" data-pj-in>
+        <div class="ct-block">
+          <p class="eyebrow">WhatsApp</p>
+          <a class="ct-big" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Vim%20pelo%20seu%20portf%C3%B3lio." target="_blank" rel="noopener">+55 61 99672-7795 <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 13L13 5M6 5h7v7"/></svg></a>
+        </div>
+        <div class="ct-block">
+          <p class="eyebrow">Redes</p>
+          <div class="ct-social">
+            <a href="https://instagram.com/davvidzy" target="_blank" rel="noopener" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="5"/><circle cx="11" cy="11" r="4"/><circle cx="16.2" cy="5.8" r=".8" fill="currentColor"/></svg></a>
+            <a href="https://www.linkedin.com/in/davidanchieta" target="_blank" rel="noopener" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><rect x="2" y="8" width="4" height="12"/><circle cx="4" cy="4" r="2.4"/><path d="M9 8h4v2c1-1.6 2.4-2.3 4.2-2.3 3 0 4 2 4 5V20h-4v-6c0-1.6-.6-2.5-2-2.5S13 12.400 13 14v6H9z"/></svg></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!--FOOTER-->
+<!--COOKIE-->
+
+<script type="module" src="/src/contato.js"></script>
+</body>
+</html>

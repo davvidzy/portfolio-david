@@ -20,6 +20,7 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 index.html            home shell; markers like <!--CARDS--> are filled at build time (vite.config.js)
 portfolio/index.html   all projects with filters
 sobre/index.html       About page ("Sobre")
+contato/index.html     Contact page (form without destination yet)
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
 src/data/             projects.js, services.js, testimonials.js  <- edit content here
@@ -96,6 +97,16 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - Segue o modelo da página de projeto (`src/styles/project.css` + `src/styles/sobre.css`): nome à esquerda, descrição à direita com o botão em linha (traço no topo e seta) que leva ao LinkedIn, e a foto retangular logo abaixo (hoje um placeholder, `/ph.svg`).
 - Abaixo: "Em resumo" (2 células: 3 roles em uma pessoa, estudante de engenharia de software) e "O que importa pra mim" (4 células numeradas).
 - Todo o texto está em `sobre/index.html`. Para pôr a sua foto, troque o `src` da imagem em `.pj-cover` (ex.: `/eu.jpg`, com o arquivo em `public/`) e tire o "(imagem provisória)" do `alt`.
+
+## Página Contato (`/contato`)
+
+- Formulário só de front: validação em português (`src/js/lib/contact-form.js`, com testes), mensagens ao lado dos campos e foco no primeiro erro. Com tudo certo, mostra "o envio ainda não está conectado a nenhum destino".
+- **Para ligar a um destino:** coloque o código de envio na função `send()` de `src/js/contact-form.js`. Ela recebe os valores por nome de campo e deve devolver `true` quando a mensagem foi entregue.
+- À direita ficam o WhatsApp e as redes. E-mail e localização não aparecem ainda (faltam os dados): é só incluir um bloco `.ct-block` em `contato/index.html`.
+
+## Margens e ícones laterais
+
+- Os ícones sociais laterais ficam fixos em todas as páginas (a partir de 1001 px). Não há largura máxima: o conteúdo acompanha a tela, com a margem calculada a partir dos ícones (`--pad-x` em `src/styles/tokens.css` = margem + ícone + respiro) e a mesma margem no lado direito.
 
 ## Transições
 

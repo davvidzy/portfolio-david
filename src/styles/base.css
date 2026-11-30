@@ -20,7 +20,7 @@ i{font-style:normal}
 .skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--ac);color:var(--ink);padding:10px 14px}
 .skip-link:focus{top:12px}
 
-.wrap{position:relative;z-index:1;width:100%;max-width:calc(var(--maxw) + var(--gutter)*2);margin-inline:auto;padding-inline:var(--gutter)}
+.wrap{position:relative;z-index:1;width:100%;padding-inline:var(--pad-x)} /* no max width: it follows the screen, with the same margin on both sides */
 .section{position:relative;padding-block:var(--section-y)}
 .section-head{display:flex;flex-direction:column;gap:var(--s-3);margin-bottom:var(--s-6);max-width:46rem}
 .eyebrow{font-size:var(--fs-eyebrow);line-height:1.3;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
