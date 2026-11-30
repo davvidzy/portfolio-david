@@ -10,7 +10,7 @@ const img = { type: 'image', src: '/ph.svg' };
  * Projetos (provisórios): troque pelos trabalhos reais.
  *
  * Campos do card (home e portfolio):
- *   id, slug (nome da página: /<slug>.html), title, year, category (websites | apps | dashboards),
+ *   id, slug (nome da página: /<slug>), title, year, category (websites | apps | dashboards),
  *   tags[], tone (cor do placeholder), size (wide | square | tall), media ({ type, src }),
  *   description, featured (true = aparece na home)
  *

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
-import { resolve, basename } from 'node:path';
+import { resolve, basename, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { services } from './src/data/services.js';
 import { testimonials } from './src/data/testimonials.js';
@@ -15,14 +15,14 @@ let projects = await loadProjects();
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 const TEMPLATE = resolve('src/templates/projeto.html');
-const pageFile = (p) => resolve(`${p.slug}.html`);
+const pageFile = (p) => resolve(p.slug, 'index.html');
 const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects);
 
 /**
  * Every project gets its page from one template (src/templates/projeto.html) and its fields in
- * src/data/projects.js. The pages (/<slug>.html) are virtual: no file exists on disk. The dev server
+ * src/data/projects.js. The pages (/<slug>) are virtual: no file exists on disk. The dev server
  * answers them from memory and the build takes them as inputs, so they go through the same Vite
- * pipeline (CSS, scripts, markers) as index.html and portfolio.html.
+ * pipeline (CSS, scripts, markers) as index.html and portfolio/index.html.
  */
 function projectPagesPlugin() {
   const bySlug = () => new Map(projects.filter((p) => p.slug).map((p) => [pageFile(p), p]));
@@ -31,10 +31,23 @@ function projectPagesPlugin() {
     enforce: 'pre',
     resolveId: (id) => (bySlug().has(id) ? id : null),
     load: (id) => (bySlug().has(id) ? pageHtml(bySlug().get(id)) : null),
+    // /portfolio and /<slug> (no extension, no trailing slash) open the page in the folder of the same name
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [path, query = ''] = (req.url ?? '').split('?');
+        if (path === '/portfolio' || bySlug().has(resolve(path.slice(1), 'index.html'))) req.url = `${path}/${query && `?${query}`}`;
+        next();
+      });
+    },
     configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [path, query = ''] = (req.url ?? '').split('?');
+        if (path === '/portfolio') req.url = `/portfolio/${query && `?${query}`}`;
+        next();
+      });
       server.middlewares.use(async (req, res, next) => {
         const url = (req.url ?? '').split('?')[0];
-        const page = [...bySlug()].find(([file]) => url === `/${basename(file)}`)?.[1];
+        const page = [...bySlug()].find(([file]) => url.replace(/\/$/, '') === `/${basename(dirname(file))}`)?.[1];
         if (!page) return next();
         try {
           const html = await server.transformIndexHtml(url, pageHtml(page), req.originalUrl);
@@ -76,7 +89,7 @@ function sectionsPlugin() {
     transformIndexHtml: {
       order: 'pre',
       handler(html, ctx) {
-        const onHome = /(^|[\\/])index\.html$/.test(ctx.filename) || ctx.path === '/';
+        const onHome = resolve(ctx.filename) === resolve('index.html') || ctx.path === '/';
         const out = Object.entries(map()).reduce((h, [k, fn]) => (h.includes(k) ? h.replace(k, fn) : h), html);
         // links to home sections are "#x" on the home page and "/#x" elsewhere
         return out.replaceAll('__ROOT__', onHome ? '' : '/');
@@ -93,7 +106,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve('index.html'),
-        portfolio: resolve('portfolio.html'),
+        portfolio: resolve('portfolio/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },
     },

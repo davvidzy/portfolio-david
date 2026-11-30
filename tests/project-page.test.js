@@ -5,7 +5,7 @@ import { hrefOf, normalizePage, renderProjectMain, projectDocument } from '../sr
 test('every project has a unique slug and its own page address', () => {
   const slugs = projects.map((p) => p.slug);
   expect(new Set(slugs).size).toBe(projects.length);
-  projects.forEach((p) => expect(hrefOf(p)).toBe(`/${p.slug}.html`));
+  projects.forEach((p) => expect(hrefOf(p)).toBe(`/${p.slug}`));
 });
 
 test('a project with no page fields still gets a complete provisional page', () => {
@@ -39,9 +39,9 @@ test('filled fields show up: tools, sections with line breaks, gallery rows, vis
 });
 
 test('next project link follows the list, and the last one goes back to the portfolio', () => {
-  expect(renderProjectMain(projects[0], projects)).toContain('href="/projeto-2.html"');
+  expect(renderProjectMain(projects[0], projects)).toContain('href="/projeto-2"');
   const last = projects.at(-1);
-  expect(renderProjectMain(last, projects)).toContain('href="/portfolio.html"');
+  expect(renderProjectMain(last, projects)).toContain('href="/portfolio"');
 });
 
 test('html in fields is escaped', () => {

@@ -61,7 +61,7 @@ const visibleCards = (page) =>
   {
     // filters live on the portfolio page
     const pf = await ctx.newPage();
-    await pf.goto(url + 'portfolio.html', { waitUntil: 'networkidle' });
+    await pf.goto(url + 'portfolio', { waitUntil: 'networkidle' });
     await pf.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 }).catch(() => {});
     await pf.waitForTimeout(2200);
     await pf.evaluate(() => document.querySelector('#grid').scrollIntoView());
@@ -322,7 +322,7 @@ const visibleCards = (page) =>
   await p0.waitForTimeout(500);
   ok(await p0.$eval('#curtain', (c) => getComputedStyle(c).display !== 'none'), 'transition: curtain covers the page after clicking a project');
   await p0.screenshot({ path: 'reference/shots/transition-cover.png' });
-  await p0.waitForURL('**/projeto-1.html', { timeout: 8000 });
+  await p0.waitForURL('**/projeto-1', { timeout: 8000 });
   ok(true, 'transition: navigates to the project page');
   await p0.waitForTimeout(400);
   await p0.screenshot({ path: 'reference/shots/transition-logo.png' });
@@ -348,7 +348,7 @@ const visibleCards = (page) =>
   await p0.evaluate(() => window.scrollTo(0, 0));
   await p0.waitForTimeout(800);
   await p0.click('.back-link');
-  await p0.waitForURL('**/portfolio.html', { timeout: 8000 });
+  await p0.waitForURL('**/portfolio', { timeout: 8000 });
   await p0.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 });
   await p0.waitForTimeout(1500);
   ok(!!(await p0.$('#pf-title')), 'transition: back link goes to the portfolio page');
@@ -358,7 +358,7 @@ const visibleCards = (page) =>
   // reduced motion: no curtain at all, project page readable
   const ctxR = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const pr = await ctxR.newPage();
-  await pr.goto(url + 'projeto-1.html', { waitUntil: 'networkidle' });
+  await pr.goto(url + 'projeto-1', { waitUntil: 'networkidle' });
   await pr.waitForTimeout(800);
   ok((await pr.$('#curtain')) === null, 'reduced-motion: no preloader');
   ok((await pr.$eval('[data-pj-title]', (h) => +getComputedStyle(h).opacity)) === 1, 'reduced-motion: project page readable');
@@ -457,7 +457,7 @@ const visibleCards = (page) =>
 
   // nav says Portfolio and goes to the portfolio page
   ok((await p9.$$eval('.main-nav > a', (as) => as.map((a) => a.textContent.trim().split('\n')[0].slice(0, 9)))).some((t) => t.startsWith('Portfolio')), 'nav: "Portfolio"');
-  ok((await p9.$eval('.main-nav > a', (a) => a.getAttribute('href'))).endsWith('portfolio.html'), 'nav: Portfolio links to the portfolio page');
+  ok((await p9.$eval('.main-nav > a', (a) => a.getAttribute('href'))) === '/portfolio', 'nav: Portfolio links to the portfolio page');
 
   // anchor links are quick (hero is pinned for ~3600px, the jump to #contact must still take about a second)
   await p9.evaluate(() => window.scrollTo(0, 0));
@@ -469,16 +469,16 @@ const visibleCards = (page) =>
   ok(took < 2200, `anchor: arrived at #about in ${took}ms`);
 
   // portfolio page
-  await p9.goto(url + 'portfolio.html', { waitUntil: 'domcontentloaded' });
+  await p9.goto(url + 'portfolio', { waitUntil: 'domcontentloaded' });
   await p9.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
   await p9.waitForTimeout(2000);
   ok((await p9.$$('#grid .project-card')).length === 8, 'portfolio: all 8 projects');
   ok((await p9.$$('.filter')).length === 4, 'portfolio: filters');
-  ok((await p9.$$eval('#grid .project-card', (cs) => cs.every((c) => c.getAttribute('href').endsWith('.html') && c.hasAttribute('data-page')))), 'portfolio: every card opens its own page');
+  ok((await p9.$$eval('#grid .project-card', (cs) => cs.every((c) => /^\/projeto-\d+$/.test(c.getAttribute('href')) && c.hasAttribute('data-page')))), 'portfolio: every card opens its own page');
 
   // every project page has the same structure
   for (let n = 1; n <= 8; n++) {
-    await p9.goto(`${url}projeto-${n}.html`, { waitUntil: 'domcontentloaded' });
+    await p9.goto(`${url}projeto-${n}`, { waitUntil: 'domcontentloaded' });
     await p9.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
     await p9.waitForTimeout(900);
     const shape = await p9.evaluate(() => ({

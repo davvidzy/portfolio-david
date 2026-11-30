@@ -17,7 +17,7 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 
 ```
 index.html            home shell; markers like <!--CARDS--> are filled at build time (vite.config.js)
-portfolio.html        all projects with filters
+portfolio/index.html   all projects with filters
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
 src/data/             projects.js, services.js, testimonials.js  <- edit content here
@@ -50,19 +50,19 @@ Project titles, images and descriptions; testimonials; the About text; city and 
 
 ## Idioma
 
-O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `portfolio.html`, `src/templates/projeto.html`, `src/partials/` (cabeçalho, rodapé, cookies) e `src/data/`.
+O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `portfolio/index.html`, `src/templates/projeto.html`, `src/partials/` (cabeçalho, rodapé, cookies) e `src/data/`.
 
 ## Portfolio e páginas de projeto
 
-- **`/portfolio.html`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `featured: true` em `src/data/projects.js`.
-- **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N.html`) são virtuais: nenhum arquivo é criado na raiz. O `vite.config.js` (plugin `project-pages`) responde por elas no dev e as inclui como entradas no `npm run build`. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
+- **`/portfolio`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `featured: true` em `src/data/projects.js`.
+- **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N`) são virtuais: nenhum arquivo é criado na raiz. O `vite.config.js` (plugin `project-pages`) responde por elas no dev e as inclui como entradas no `npm run build`. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
 - **Para adicionar um projeto:** inclua um objeto em `src/data/projects.js` com um `slug` novo. Pronto: ele aparece no portfolio e ganha página. Tudo que você não preencher fica com texto e imagem provisórios.
 
 Campos de cada projeto em `src/data/projects.js`:
 
 ```js
 {
-  id: 'p9', slug: 'meu-projeto',          // slug = nome da página (/meu-projeto.html)
+  id: 'p9', slug: 'meu-projeto',          // slug = nome da página (/meu-projeto)
   title: 'Nome', year: '2026',
   category: 'websites',                   // websites | apps | dashboards
   tags: ['Design UX/UI'],                 // chips do card

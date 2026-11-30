@@ -8,7 +8,7 @@ const esc = (s) =>
 const title = (s) => esc(s).replaceAll('\n', '<br>');
 
 /** Address of a project's page, or "#" while it has none. */
-export const hrefOf = (p) => p.href ?? (p.slug ? `/${p.slug}.html` : '#');
+export const hrefOf = (p) => p.href ?? (p.slug ? `/${p.slug}` : '#');
 
 const image = (v, alt) => (typeof v === 'string' ? { src: v, alt } : { alt, ...v });
 
@@ -77,7 +77,7 @@ export function renderProjectMain(p, all = []) {
   }
 
   return `<section class="pj-hero" aria-labelledby="pj-title"><div class="wrap">` +
-    `<a class="back-link" href="/portfolio.html" data-pj-in><span aria-hidden="true">←</span> Portfolio</a>` +
+    `<a class="back-link" href="/portfolio" data-pj-in><span aria-hidden="true">←</span> Portfolio</a>` +
     `<h1 id="pj-title" data-pj-title>${title(p.title)}</h1>` +
     `<div class="pj-meta-grid"><div class="pj-lead-col"><p class="pj-lead" data-pj-in>${esc(d.lead)}</p>` +
     (d.link ? `<a class="button button--primary pj-visit" data-pj-in href="${esc(d.link.href)}" target="_blank" rel="noopener">${esc(d.link.label ?? 'Ver o projeto')}</a>` : '') +
@@ -88,7 +88,7 @@ export function renderProjectMain(p, all = []) {
       : '') +
     blocks.join('') +
     `<section class="section pj-next"><div class="wrap"><p class="eyebrow" data-reveal>${next ? 'Próximo projeto' : 'Fim'}</p>` +
-    (next ? lineLink(hrefOf(next), next.title) : lineLink('/portfolio.html', 'Voltar ao portfolio')) +
+    (next ? lineLink(hrefOf(next), next.title) : lineLink('/portfolio', 'Voltar ao portfolio')) +
     `</div></section>`;
 }
 

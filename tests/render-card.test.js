@@ -30,8 +30,8 @@ test('escapes html in title', () => {
 
 test('link: placeholder by default, real page when the project has one', () => {
   expect(renderCard(base)).toContain('href="#"');
-  const html = renderCard({ ...base, href: '/projeto-1.html' });
-  expect(html).toContain('href="/projeto-1.html"');
+  const html = renderCard({ ...base, href: '/projeto-1' });
+  expect(html).toContain('href="/projeto-1"');
   expect(html).toContain('data-page');
 });
 test('media is a glass-edge image with a fill layer', () => {
