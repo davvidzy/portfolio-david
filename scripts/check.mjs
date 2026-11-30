@@ -462,11 +462,11 @@ const visibleCards = (page) =>
   // anchor links are quick (hero is pinned for ~3600px, the jump to #contact must still take about a second)
   await p9.evaluate(() => window.scrollTo(0, 0));
   await p9.waitForTimeout(800);
-  await p9.click('.main-nav a[href="#about"]');
+  await p9.click('.main-nav a[href="#services"]');
   const t0 = Date.now();
-  await p9.waitForFunction(() => Math.abs(document.querySelector('#about').getBoundingClientRect().top) < 40, null, { timeout: 8000 });
+  await p9.waitForFunction(() => Math.abs(document.querySelector('#services').getBoundingClientRect().top) < 40, null, { timeout: 8000 });
   const took = Date.now() - t0;
-  ok(took < 2200, `anchor: arrived at #about in ${took}ms`);
+  ok(took < 2200, `anchor: arrived at #services in ${took}ms`);
 
   // portfolio page
   await p9.goto(url + 'portfolio', { waitUntil: 'domcontentloaded' });
@@ -520,6 +520,48 @@ const visibleCards = (page) =>
   ok(order.cardTop >= order.tabsBottomAbs - 1 && order.cardTop < order.tabsBottomAbs + 80 && order.bodyTop > order.cardTop, 'mobile services: image card sits right below the three options');
   ok(order.cardW > 320, `mobile services: card is full width (${Math.round(order.cardW)}px)`);
   await ctxM.close();
+}
+
+// 10. about page: intro video from another page, last frame, split stage, dots that react to the pointer
+{
+  const ctxA = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const pa = await ctxA.newPage();
+  const errsA = [];
+  pa.on('console', (m) => m.type() === 'error' && errsA.push(m.text()));
+  pa.on('pageerror', (e) => errsA.push(e.message));
+  await pa.goto(url, { waitUntil: 'domcontentloaded' });
+  await pa.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await pa.waitForTimeout(1500);
+  await pa.click('.main-nav a[href="/about"]');
+  await pa.waitForSelector('video.about-video', { timeout: 4000 });
+  ok(await pa.evaluate(() => getComputedStyle(document.querySelector('video.about-video')).position === 'fixed'), 'about: the intro video covers the page');
+  await pa.waitForURL('**/about', { timeout: 12000 });
+  ok(await pa.evaluate(() => getComputedStyle(document.querySelector('#curtain')).display === 'none'), 'about: no tile curtain on this page');
+  await pa.waitForFunction(() => document.querySelector('#about-photo')?.dataset.done === '1', null, { timeout: 8000 });
+  await pa.waitForTimeout(1500);
+  const clip = await pa.$eval('#about-photo', (p) => getComputedStyle(p).clipPath);
+  ok(/inset\(0(px)? 50%/.test(clip), `about: the photo keeps the left half (${clip})`);
+  const lit = (page) => page.$eval('#about-dots', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
+  const dotsLit = await lit(pa);
+  ok(dotsLit > 5000, `about: the right half is drawn with dots (${dotsLit} pixels)`);
+  const before = await pa.$eval('#about-dots', (c) => c.getContext('2d').getImageData(150, 350, 160, 160).data.join(',').length);
+  await pa.mouse.move(900, 300);
+  await pa.mouse.move(980, 430, { steps: 8 });
+  await pa.waitForTimeout(250);
+  const snap = (page) => page.$eval('#about-dots', (c) => Array.from(c.getContext('2d').getImageData(150, 350, 160, 160).data).join(','));
+  const during = await snap(pa);
+  await pa.mouse.move(200, 100);
+  await pa.waitForTimeout(2500);
+  const after = await snap(pa);
+  ok(before > 0 && during !== after, 'about: dots move with the pointer and settle back');
+  const col = await pa.$eval('.ab-col', (c) => { const r = c.getBoundingClientRect(); return { x: r.x, w: r.width }; });
+  ok(col.x >= 700 && col.w <= 740, `about: the content column is the right half (${Math.round(col.x)} + ${Math.round(col.w)})`);
+  const photoY = await pa.$eval('#about-photo', (p) => p.getBoundingClientRect().top);
+  await pa.mouse.wheel(0, 1200);
+  await pa.waitForTimeout(1500);
+  ok((await pa.$eval('#about-photo', (p) => p.getBoundingClientRect().top)) === photoY && (await pa.evaluate(() => scrollY)) > 400, 'about: the image stays fixed while the content scrolls');
+  ok(errsA.length === 0, `about: no console errors ${errsA.join(' | ')}`);
+  await ctxA.close();
 }
 
 await browser.close();

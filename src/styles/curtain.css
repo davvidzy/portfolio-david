@@ -7,3 +7,5 @@
 .ct{display:block;background:#0A0D14;will-change:opacity}
 .curtain-logo{position:absolute;left:50%;top:50%;width:92px;height:91px;margin:-46px 0 0 -46px;opacity:0;perspective:600px;filter:drop-shadow(0 0 28px #4d8dff55)}
 .js-motion .curtain-logo{opacity:.3}
+/* About intro: the video fades in over the page (see about-intro.js) */
+.about-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:310;pointer-events:none;background:transparent}

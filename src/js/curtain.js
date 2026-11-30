@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { MQ, $ } from './lib/motion.js';
 import { tileDelay } from './lib/curtain-math.js';
 import { setMetalSpeed } from './metal.js';
+import { ABOUT_PATH, prepareAboutIntro, playAboutIntro, cancelAboutIntro } from './about-intro.js';
 
 /**
  * Preloader and page transition (reference: a screen of square tiles. Each tile flashes the accent
@@ -79,6 +80,14 @@ export function initCurtain() {
   );
 }
 
+/** For pages that open with their own entrance: no tiles, just drop the black screen. Leaving still plays the curtain. */
+export function skipCurtain() {
+  if (!enabled) return;
+  pulse?.kill();
+  el.style.display = 'none';
+  setMetalSpeed(1);
+}
+
 /**
  * Plays the way out: waits `hold` seconds on the black screen (and for `wait`), then the pyramid
  * reveal. `started` resolves when the first tile flips, `finished` when the page is fully visible.
@@ -135,10 +144,20 @@ export function cameFromPage() {
   }
 }
 
-/** Internal page links play the curtain before navigating. Hash-only links are left alone. */
+const trimSlash = (path) => path.replace(/\/$/, '');
+const isAboutLink = (a) => a && trimSlash(new URL(a.href, location.href).pathname) === ABOUT_PATH;
+
+/**
+ * Internal page links play the curtain before navigating. Hash-only links are left alone.
+ * The About link plays the intro video instead (see about-intro.js).
+ */
 export function bindPageLinks() {
   if (!enabled) return;
   let leaving = false;
+  // the video is big: start loading it when the visitor goes for the link, or when the page is idle
+  const warm = (e) => isAboutLink(e.target.closest?.('a[href]')) && prepareAboutIntro();
+  for (const type of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(type, warm, { passive: true });
+  if (trimSlash(location.pathname) !== ABOUT_PATH && !navigator.connection?.saveData) setTimeout(prepareAboutIntro, 3500);
   document.addEventListener('click', async (e) => {
     const a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
@@ -148,6 +167,10 @@ export function bindPageLinks() {
     e.preventDefault();
     if (leaving) return;
     leaving = true;
+    if (isAboutLink(a) && (await playAboutIntro())) {
+      location.href = url.href;
+      return;
+    }
     try {
       sessionStorage.setItem(KEY, '1');
     } catch {}
@@ -158,6 +181,7 @@ export function bindPageLinks() {
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     leaving = false;
+    cancelAboutIntro();
     el.style.display = 'block';
     build(true);
     revealCurtain({ hold: 0.1 });
