@@ -1,5 +1,6 @@
 // Local projects panel (dev server only). Talks to /__admin (scripts/admin-api.mjs).
-import { uniqueSlug, slugify, nextId, splitList, galleryRows, flattenGallery, validateProjects, SIZES, TONES } from '/src/js/lib/project-data.js';
+import { uniqueSlug, slugify, nextId, splitList, contentOf, validateProjects, SIZES, TONES, LAYOUTS, TEXT_PRESETS } from '/src/js/lib/project-data.js';
+import { TOOLS, TOOL_GROUPS, toolFor } from '/src/data/tools.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -41,9 +42,13 @@ const markDirty = (v = true) => {
   stateEl.className = `state${v ? ' dirty' : ''}`;
 };
 
-/** Working copy: the gallery is edited as a flat list and turned back into rows when saving. */
+/** Working copy: the page content is one ordered list of images and text blocks (old pages are converted). */
 function prepare(p, saved) {
-  p._gallery = flattenGallery(p.page?.gallery);
+  const page = (p.page ??= {});
+  page.content = contentOf(page);
+  delete page.sections;
+  delete page.gallery;
+  page.layout ??= 'default';
   p._slugTouched = saved;
   return p;
 }
@@ -55,13 +60,9 @@ function blankProject() {
 
 function exportProject(p) {
   const out = structuredClone(p);
-  const gallery = galleryRows(p._gallery ?? []);
   out.page ??= {};
-  if (gallery.length) out.page.gallery = gallery;
-  else delete out.page.gallery;
   if (out.media?.src && out.media.src !== PLACEHOLDER) out.page.cover = { src: out.media.src, alt: `Capa do ${out.title}` };
   else delete out.page.cover;
-  delete out._gallery;
   delete out._slugTouched;
   return out;
 }
@@ -90,7 +91,7 @@ function renderEditor() {
   }
   const page = p.page ?? {};
   const link = page.link ?? {};
-  const sections = page.sections ?? [];
+  const content = page.content ?? [];
   editor.innerHTML = `
   <div class="ed-head"><h2>${esc(p.title || 'Novo projeto')}</h2>
     <div><a class="btn" id="view" href="/${esc(p.slug)}" target="_blank" rel="noopener" ${p.slug ? '' : 'hidden'}>Ver no site ↗</a><button class="btn danger" type="button" data-act="delete">Excluir</button></div></div>
@@ -130,30 +131,36 @@ function renderEditor() {
       <label>Texto do botão do projeto<input data-f="link.label" value="${esc(link.label)}" placeholder="Ver o projeto"></label>
       <label>Link do projeto<input data-f="link.href" value="${esc(link.href)}" placeholder="https://..."></label>
     </div>
-    <label>Ferramentas <small>separe por vírgula</small><input data-f="tools" value="${esc((page.tools ?? []).join(', '))}" placeholder="Figma, Vite"></label>
+    <div class="field"><span class="label">Ferramentas <small>clique para marcar; o nome aparece ao passar o mouse</small></span>
+      ${TOOL_GROUPS.map((g) => `<div class="tool-group"><small>${esc(g)}</small><div class="tool-pick">${TOOLS.filter((t) => t.group === g).map((t) => { const on = (page.tools ?? []).some((n) => toolFor(n)?.id === t.id); return `<button type="button" class="tool-btn${on ? ' on' : ''}" data-act="tool" data-tool="${esc(t.label)}" data-tip="${esc(t.label)}" aria-label="${esc(t.label)}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.path}"/></svg></button>`; }).join('')}</div></div>`).join('')}
+    </div>
+    <label>Outras ferramentas <small>sem ícone, separe por vírgula</small><input data-f="tools-other" value="${esc((page.tools ?? []).filter((n) => !toolFor(n)).join(', '))}" placeholder="Ex.: Lottie"></label>
   </section>
 
-  <section class="card"><h3>Seções de texto</h3>
-    ${sections
-      .map(
-        (s, i) => `<div class="section-box"><div class="bar"><button class="icon" type="button" data-act="sec-up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon" type="button" data-act="sec-down" data-i="${i}" ${i === sections.length - 1 ? 'disabled' : ''}>↓</button><button class="icon" type="button" data-act="sec-del" data-i="${i}">✕</button></div>
-        <label>Rótulo <small>ex.: O desafio</small><input data-f="sec.eyebrow" data-i="${i}" value="${esc(s.eyebrow)}"></label>
-        <label>Título <small>Enter quebra a linha</small><textarea data-f="sec.title" data-i="${i}" rows="2">${esc(s.title)}</textarea></label>
-        <label>Texto <small>separe os parágrafos com uma linha em branco</small><textarea data-f="sec.text" data-i="${i}" rows="5">${esc((s.text ?? []).join('\n\n'))}</textarea></label></div>`
-      )
-      .join('')}
-    <button class="btn" type="button" data-act="sec-add">+ Adicionar seção</button>
+  <section class="card"><h3>Modelo da página</h3>
+    <div class="lay-opts">${LAYOUTS.map((l) => `<label class="lay-opt${page.layout === l.id ? ' on' : ''}"><input type="radio" name="layout" data-f="layout" value="${l.id}" ${page.layout === l.id ? 'checked' : ''}><b>${esc(l.label)}</b><small>${esc(l.hint)}</small></label>`).join('')}</div>
   </section>
 
-  <section class="card"><h3>Galeria</h3>
-    <p class="hint">A primeira imagem fica larga e as outras em pares. Use as setas para mudar a ordem.</p>
-    <div class="gallery">${p._gallery
-      .map(
-        (src, i) => `<div class="gitem"><div class="thumb">${media(src)}</div><div class="bar"><button class="icon" type="button" data-act="g-up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>←</button><button class="icon" type="button" data-act="g-down" data-i="${i}" ${i === p._gallery.length - 1 ? 'disabled' : ''}>→</button><button class="icon" type="button" data-act="g-del" data-i="${i}">✕</button></div></div>`
-      )
-      .join('')}</div>
+  <section class="card"><h3>Conteúdo da página</h3>
+    <p class="hint">Imagens e textos aparecem na página nesta ordem. Os textos são opcionais: adicione só onde quiser (por exemplo, entre duas imagens).</p>
+    <div class="blocks">${content.map((b, i) => block(b, i, content.length)).join('')}</div>
     <label class="drop" data-drop="gallery"><span><b>Adicionar imagens</b><br>Arraste vários arquivos ou clique para escolher</span><input type="file" data-file="gallery" accept="image/*,video/mp4,video/webm" multiple hidden></label>
+    <button class="btn" type="button" data-act="txt-add" data-i="${content.length - 1}">+ Adicionar texto no fim</button>
   </section>`;
+}
+
+/** One image or text block of the page content. */
+function block(b, i, n) {
+  const bar = `<div class="bar"><button class="icon" type="button" data-act="b-up" data-i="${i}" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon" type="button" data-act="b-down" data-i="${i}" title="Descer" ${i === n - 1 ? 'disabled' : ''}>↓</button><button class="icon" type="button" data-act="b-del" data-i="${i}" title="Remover">✕</button></div>`;
+  if (b.type === 'image') {
+    return `<div class="blk blk-img"><div class="thumb">${media(b.src)}</div><div class="blk-info"><b>${esc(b.src.split('/').pop())}</b><button class="btn" type="button" data-act="txt-add" data-i="${i}">+ Texto abaixo</button></div>${bar}</div>`;
+  }
+  const preset = TEXT_PRESETS.includes(b.eyebrow) ? b.eyebrow : '__custom';
+  return `<div class="blk blk-txt"><div class="blk-form">
+    <div class="row"><label>Título da seção<select data-f="blk.preset" data-i="${i}">${TEXT_PRESETS.map((t) => opt(t, t, preset)).join('')}${opt('__custom', 'Outro…', preset)}</select></label>
+    ${preset === '__custom' ? `<label>Título personalizado<input data-f="blk.eyebrow" data-i="${i}" value="${esc(b.eyebrow)}" placeholder="Ex.: Resultados"></label>` : '<span></span>'}</div>
+    <label>Frase em destaque <small>opcional; Enter quebra a linha</small><textarea data-f="blk.title" data-i="${i}" rows="2">${esc(b.title)}</textarea></label>
+    <label>Texto <small>separe os parágrafos com uma linha em branco</small><textarea data-f="blk.text" data-i="${i}" rows="5">${esc((b.text ?? []).join('\n\n'))}</textarea></label></div>${bar}</div>`;
 }
 
 function render() {
@@ -199,10 +206,18 @@ function onInput(e) {
     case 'type': page.type = v; break;
     case 'link.label': page.link = { ...(page.link ?? {}), label: v }; break;
     case 'link.href': page.link = { ...(page.link ?? {}), href: v }; break;
-    case 'tools': page.tools = splitList(v); break;
-    case 'sec.eyebrow': page.sections[i].eyebrow = v; break;
-    case 'sec.title': page.sections[i].title = v; break;
-    case 'sec.text': page.sections[i].text = v.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); break;
+    case 'tools-other': page.tools = [...(page.tools ?? []).filter((n) => toolFor(n)), ...splitList(v)]; break;
+    case 'layout':
+      page.layout = v;
+      document.querySelectorAll(".lay-opt").forEach((l) => l.classList.toggle('on', l.querySelector('input').value === v));
+      break;
+    case 'blk.preset':
+      page.content[i].eyebrow = v === '__custom' ? '' : v;
+      markDirty();
+      return render();
+    case 'blk.eyebrow': page.content[i].eyebrow = v; break;
+    case 'blk.title': page.content[i].title = v; break;
+    case 'blk.text': page.content[i].text = v.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); break;
     default: return;
   }
   markDirty();
@@ -238,7 +253,7 @@ async function handleFiles(kind, files) {
     for (const file of files) {
       const url = await upload(file);
       if (kind === 'cover') p.media = { type: isVideo(url) ? 'video' : 'image', src: url };
-      else p._gallery.push(url);
+      else pg(p).content.push({ type: 'image', src: url });
       if (kind === 'cover') break;
     }
     markDirty();
@@ -257,13 +272,17 @@ function onClick(e) {
   const p = cur();
   switch (act) {
     case 'cover-clear': p.media = { type: 'image', src: PLACEHOLDER }; break;
-    case 'sec-add': (pg(p).sections ??= []).push({ eyebrow: '', title: '', text: [] }); break;
-    case 'sec-up': swap(pg(p).sections, i, i - 1); break;
-    case 'sec-down': swap(pg(p).sections, i, i + 1); break;
-    case 'sec-del': pg(p).sections.splice(i, 1); break;
-    case 'g-up': swap(p._gallery, i, i - 1); break;
-    case 'g-down': swap(p._gallery, i, i + 1); break;
-    case 'g-del': p._gallery.splice(i, 1); break;
+    case 'txt-add': pg(p).content.splice(i + 1, 0, { type: 'text', eyebrow: TEXT_PRESETS[0], title: '', text: [] }); break;
+    case 'b-up': swap(pg(p).content, i, i - 1); break;
+    case 'b-down': swap(pg(p).content, i, i + 1); break;
+    case 'b-del': pg(p).content.splice(i, 1); break;
+    case 'tool': {
+      const page = pg(p);
+      const tools = page.tools ?? [];
+      const id = toolFor(b.dataset.tool)?.id;
+      page.tools = tools.some((n) => toolFor(n)?.id === id) ? tools.filter((n) => toolFor(n)?.id !== id) : [...tools, b.dataset.tool];
+      break;
+    }
     case 'delete':
       if (!confirm(`Excluir o projeto "${p.title || 'sem título'}"? As imagens ficam na pasta, só o projeto sai do site.`)) return;
       projects.splice(sel, 1);

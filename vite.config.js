@@ -7,6 +7,7 @@ import { renderCard } from './src/js/lib/render-card.js';
 import { projectDocument } from './src/js/lib/project-page.js';
 import { CATEGORIES } from './src/data/projects.js';
 import { createAdminApi } from './scripts/admin-api.mjs';
+import { createSizeReader } from './scripts/image-size.mjs';
 import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderServicePage, renderTestimonials } from './src/js/lib/render-sections.js';
 
 const DATA = resolve('src/data/projects.json');
@@ -26,7 +27,10 @@ const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 
 const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato'];
 const TEMPLATE = resolve('src/templates/projeto.html');
 const pageFile = (p) => resolve(p.slug, 'index.html');
-const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects);
+const readSize = createSizeReader();
+/** Size of an image in public/ ("/projetos/x/1.png"), so the pages keep each image's proportions. */
+const sizeOf = (src) => (typeof src === 'string' && src.startsWith('/') && !src.includes('..') ? readSize(resolve('public', src.slice(1))) : null);
+const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects, sizeOf);
 
 /**
  * Every project gets its page from one template (src/templates/projeto.html) and its fields in

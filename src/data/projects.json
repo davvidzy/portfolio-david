@@ -1,177 +1,5 @@
 [
   {
-    "id": "p1",
-    "slug": "projeto-1",
-    "featured": true,
-    "tone": "teal",
-    "tags": [
-      "Desenvolvimento web"
-    ],
-    "title": "Projeto Um",
-    "year": "2026",
-    "category": "websites",
-    "size": "wide",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: website institucional, da estrutura ao lançamento.",
-    "page": {
-      "lead": "Redesenho do site institucional de uma marca fictícia, do briefing ao lançamento. (Texto provisório.)",
-      "client": "Marca fictícia",
-      "services": [
-        "Design UX/UI",
-        "Desenvolvimento web"
-      ],
-      "tools": [
-        "Figma",
-        "Vite",
-        "GSAP",
-        "Three.js"
-      ],
-      "sections": [
-        {
-          "eyebrow": "O desafio",
-          "title": "Explicar a marca\nem segundos.",
-          "text": [
-            "O site antigo escondia o que a empresa faz. Reorganizei o conteúdo em torno das perguntas que os clientes mais faziam. (Texto provisório.)",
-            "Cada página tem uma ideia por tela e uma ação principal. O movimento só entra onde ajuda a entender."
-          ]
-        },
-        {
-          "eyebrow": "A solução",
-          "title": "Do protótipo\nao código.",
-          "text": [
-            "Prototipei no Figma, testei o fluxo com a equipe e programei o site com os mesmos componentes do design. (Texto provisório.)"
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "p2",
-    "slug": "projeto-2",
-    "featured": true,
-    "tone": "orange",
-    "tags": [
-      "Design de produto"
-    ],
-    "title": "Projeto Dois",
-    "year": "2026",
-    "category": "apps",
-    "size": "tall",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: aplicativo mobile, da pesquisa à interface."
-  },
-  {
-    "id": "p3",
-    "slug": "projeto-3",
-    "featured": true,
-    "tone": "ink",
-    "tags": [
-      "Design UX/UI"
-    ],
-    "title": "Projeto Três",
-    "year": "2025",
-    "category": "dashboards",
-    "size": "wide",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: dashboard de análise para uma equipe de produto."
-  },
-  {
-    "id": "p4",
-    "slug": "projeto-4",
-    "featured": true,
-    "tone": "sand",
-    "tags": [
-      "Design UX/UI"
-    ],
-    "title": "Projeto Quatro",
-    "year": "2025",
-    "category": "websites",
-    "size": "square",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: website de portfólio com CMS próprio."
-  },
-  {
-    "id": "p5",
-    "slug": "projeto-5",
-    "tone": "teal",
-    "tags": [
-      "Design de produto",
-      "Design UX/UI"
-    ],
-    "title": "Projeto Cinco",
-    "year": "2025",
-    "category": "apps",
-    "size": "wide",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: web app para gerenciar a operação do dia a dia."
-  },
-  {
-    "id": "p6",
-    "slug": "projeto-6",
-    "tone": "orange",
-    "tags": [
-      "Desenvolvimento web"
-    ],
-    "title": "Projeto Seis",
-    "year": "2024",
-    "category": "dashboards",
-    "size": "square",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: painel administrativo com relatórios."
-  },
-  {
-    "id": "p7",
-    "slug": "projeto-7",
-    "tone": "ink",
-    "tags": [
-      "Design UX/UI"
-    ],
-    "title": "Projeto Sete",
-    "year": "2024",
-    "category": "websites",
-    "size": "wide",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: redesenho de um e-commerce."
-  },
-  {
-    "id": "p8",
-    "slug": "projeto-8",
-    "tone": "sand",
-    "tags": [
-      "Design de produto"
-    ],
-    "title": "Projeto Oito",
-    "year": "2023",
-    "category": "apps",
-    "size": "tall",
-    "media": {
-      "type": "image",
-      "src": "/ph.svg"
-    },
-    "description": "Provisório: fluxo de onboarding para um app financeiro."
-  },
-  {
     "id": "p9",
     "slug": "velo",
     "featured": true,
@@ -183,10 +11,10 @@
     "title": "Velo",
     "year": "2026",
     "category": "apps",
-    "size": "tall",
+    "size": "square",
     "media": {
       "type": "image",
-      "src": "/ph.svg"
+      "src": "/projetos/velo/velo-case-01.png"
     },
     "description": "Design moderno, intuitivo e pensado.",
     "page": {
@@ -199,11 +27,74 @@
       "tools": [
         "Figma"
       ],
-      "gallery": [
-        [
-          "/projetos/velo/2.png"
-        ]
+      "cover": {
+        "src": "/projetos/velo/velo-case-01.png",
+        "alt": "Capa do Velo"
+      },
+      "content": [
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-02.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-03.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-04.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-05.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-06.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-07.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-08.png"
+        }
       ]
     }
+  },
+  {
+    "id": "p10",
+    "slug": "forge-academy",
+    "title": "Forge Academy",
+    "year": "2026",
+    "category": "websites",
+    "tags": [
+      "Web Development"
+    ],
+    "tone": "orange",
+    "size": "wide",
+    "media": {
+      "type": "image",
+      "src": "/projetos/forge-academy/capa-2.jpg"
+    },
+    "description": "",
+    "page": {
+      "client": "Forge Academy (fic.)",
+      "link": {
+        "href": "https://forgeacademy.framer.ai/",
+        "label": "Ver Website"
+      },
+      "type": "Landing Page",
+      "tools": [
+        "Figma",
+        "Framer"
+      ],
+      "cover": {
+        "src": "/projetos/forge-academy/capa-2.jpg",
+        "alt": "Capa do Forge Academy"
+      }
+    },
+    "featured": true
   }
 ]

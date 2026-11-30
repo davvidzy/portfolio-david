@@ -1,5 +1,13 @@
 /** Pure helpers of the local projects panel (admin/) and of its API (scripts/admin-api.mjs). */
 
+/** Ways to lay out a project's images. */
+export const LAYOUTS = [
+  { id: 'default', label: 'Padrão', hint: 'Imagens empilhadas e coladas, sem espaço entre elas.' },
+  { id: 'masonry', label: 'Masonry', hint: 'Imagens lado a lado em colunas, cada uma na sua proporção.' },
+];
+/** Ready-made headings for the text blocks placed between images. */
+export const TEXT_PRESETS = ['O desafio', 'A solução', 'O processo', 'Pesquisa', 'Resultado', 'Aprendizados', 'Contexto'];
+
 export const SIZES = ['wide', 'square', 'tall'];
 export const TONES = ['teal', 'orange', 'ink', 'sand'];
 /** Addresses that already belong to a page or a folder of the site: a project cannot use them as slug. */
@@ -34,16 +42,26 @@ export const splitList = (text) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-/** Gallery rows: the first image is wide, the next ones go side by side in pairs. */
-export function galleryRows(srcs) {
-  if (!srcs.length) return [];
-  const rows = [[srcs[0]]];
-  for (let i = 1; i < srcs.length; i += 2) rows.push(srcs.slice(i, i + 2));
-  return rows;
+/**
+ * The ordered content of a project page: images ({ type: 'image', src, alt? }) and text blocks
+ * ({ type: 'text', eyebrow, title?, text: [] }). Pages saved before layouts existed kept text in
+ * `sections` and images in `gallery` rows: they are read as one section followed by its images.
+ */
+export function contentOf(page = {}) {
+  if (Array.isArray(page.content)) {
+    return page.content
+      .map((b) => (typeof b === 'string' ? { type: 'image', src: b } : b))
+      .filter((b) => b && (b.type === 'text' || (b.type === 'image' && b.src)));
+  }
+  const out = [];
+  const sections = page.sections ?? [];
+  const rows = page.gallery ?? [];
+  for (let k = 0; k < Math.max(sections.length, rows.length); k++) {
+    if (sections[k]) out.push({ type: 'text', ...sections[k] });
+    for (const v of rows[k] ?? []) out.push(typeof v === 'string' ? { type: 'image', src: v } : { type: 'image', ...v });
+  }
+  return out;
 }
-
-/** Gallery rows (strings or { src }) back to a flat list of addresses. */
-export const flattenGallery = (rows = []) => rows.flat().map((v) => (typeof v === 'string' ? v : v.src));
 
 const blank = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
@@ -52,7 +70,13 @@ export function cleanProject(p) {
   const out = { ...p };
   const page = { ...(p.page ?? {}) };
   if (page.link && blank(page.link.href)) delete page.link;
-  if (page.sections) page.sections = page.sections.filter((s) => !blank(s.title) || !blank(s.text));
+  if (page.content) {
+    // a text block with nothing in it is dropped; content replaces the old sections/gallery fields
+    page.content = contentOf({ content: page.content }).filter((b) => b.type === 'image' || !blank(b.title) || !blank(b.text));
+    delete page.sections;
+    delete page.gallery;
+  }
+  if (page.layout === 'default') delete page.layout;
   if (page.cover && blank(page.cover.src)) delete page.cover;
   for (const k of Object.keys(page)) if (blank(page[k])) delete page[k];
   if (Object.keys(page).length) out.page = page;
@@ -81,6 +105,8 @@ export function validateProjects(list, categories) {
     if (!Array.isArray(p.tags)) errors.push(`As tags do ${name} são inválidas.`);
     if (!SIZES.includes(p.size)) errors.push(`O formato do card do ${name} é inválido.`);
     if (!TONES.includes(p.tone)) errors.push(`A cor do ${name} é inválida.`);
+    if (p.page?.layout !== undefined && !LAYOUTS.some((l) => l.id === p.page.layout)) errors.push(`O modelo de página do ${name} é inválido.`);
+    if (p.page?.content !== undefined && !Array.isArray(p.page.content)) errors.push(`O conteúdo da página do ${name} é inválido.`);
     if (typeof p.media?.src !== 'string' || !p.media.src.startsWith('/')) errors.push(`A capa do ${name} é inválida.`);
   });
   return errors;

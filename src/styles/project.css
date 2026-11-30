@@ -24,17 +24,27 @@
 .pj-media{position:relative;margin:0}
 .pj-media--wide{aspect-ratio:16/9}
 .pj-media--square{aspect-ratio:1}
+.pj-media--fit{aspect-ratio:var(--ar);width:min(100%,calc(80vh*var(--ar)));margin-inline:auto} /* own proportions, capped so a tall image never outgrows the screen */
 .pj-gallery{padding-block:var(--s-4)}
-.pj-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5)}
+.pj-img{display:block;width:100%;height:auto}
+.pj-stack{display:block} /* default layout: images glued, no gap (each image is display:block) */
+.pj-masonry{columns:2;column-gap:var(--s-5)}
+.pj-masonry>*{break-inside:avoid;margin-bottom:var(--s-5)}
+.pj-masonry-plain img{max-height:80vh;object-fit:contain}
 
 .pj-tools-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--s-5);align-items:start}
-.tool-list{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.tool-list li{height:40px;display:inline-flex;align-items:center;padding:0 var(--s-4);border:1px solid var(--line);border-radius:999px}
+.tool-icons{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.tool{position:relative;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid var(--line);border-radius:999px;color:var(--cream);background:transparent;cursor:default;transition:border-color .4s var(--ease),background .4s var(--ease),transform .4s var(--ease)}
+.tool svg{width:22px;height:22px;fill:currentColor}
+.tool--text{width:auto;padding:0 var(--s-4)}
+.tool:hover,.tool:focus-visible,.tool.is-tip{border-color:var(--cream);background:#ffffff14;transform:translateY(-2px)}
+.tool[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);padding:6px 12px;border-radius:6px;background:var(--cream);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.tool:hover::after,.tool:focus-visible::after,.tool.is-tip::after{opacity:1;transform:translate(-50%,0)}
 .pj-text-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--s-5)}
 .pj-text-col{display:flex;flex-direction:column;gap:var(--s-4);max-width:50rem}
 .pj-text-col p{color:var(--mut)}
 .pj-next .eyebrow{margin-bottom:var(--s-4)}
 @media(max-width:1000px){
   .pj-meta-grid,.pj-tools-grid,.pj-text-grid{grid-template-columns:1fr;gap:var(--s-4)}
-  .pj-pair{grid-template-columns:1fr}
+  .pj-masonry{columns:1}
 }

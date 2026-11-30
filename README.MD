@@ -62,7 +62,7 @@ O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `p
 
 - **`/portfolio`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `"featured": true` em `src/data/projects.json`.
 - **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N`) são virtuais: nenhum arquivo é criado na raiz. O `vite.config.js` (plugin `project-pages`) responde por elas no dev e as inclui como entradas no `npm run build`. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
-- **Para adicionar ou editar projetos (jeito simples):** rode `npm run painel`. Abre o painel em `http://localhost:5173/admin`: lista de projetos à esquerda (as setas mudam a ordem do site), formulário à direita (título, endereço, categoria, serviços, resumo, "mostrar na home", capa, página do projeto, seções de texto e galeria). Arraste as imagens para as áreas tracejadas: elas vão para `public/projetos/<endereço>/`. Clique em "Salvar alterações" e o site de teste recarrega. O painel só existe no servidor local: não vai para o build nem para o site publicado, e só aceita conexões de `localhost`.
+- **Para adicionar ou editar projetos (jeito simples):** rode `npm run painel`. Abre o painel em `http://localhost:5173/admin`: lista de projetos à esquerda (as setas mudam a ordem do site), formulário à direita (título, endereço, categoria, serviços, resumo, "mostrar na home", capa, página do projeto, modelo da página, ferramentas com ícone, imagens e textos na ordem que você quiser). Arraste as imagens para as áreas tracejadas: elas vão para `public/projetos/<endereço>/`. Clique em "Salvar alterações" e o site de teste recarrega. O painel só existe no servidor local: não vai para o build nem para o site publicado, e só aceita conexões de `localhost`.
 - **Para publicar:** o painel só altera arquivos locais (`src/data/projects.json` e `public/projetos/`). Faça commit e push na `main`: o GitHub Actions gera o site e a Hostinger atualiza.
 - **Jeito manual:** edite `src/data/projects.json` (uma lista de objetos, um por projeto, com um `slug` novo).
 
@@ -84,17 +84,29 @@ Campos de cada projeto em `src/data/projects.json` (o painel preenche tudo isto)
     client: 'Nome do cliente',
     type: 'Website institucional',        // padrão: a categoria
     services: ['Design UX/UI'],           // padrão: tags
-    tools: ['Figma', 'Vite'],             // vazio = bloco escondido
+    tools: ['Figma', 'Vite'],             // ícones com o nome no hover; vazio = bloco escondido (lista em src/data/tools.js)
     link: { label: 'Ver o site', href: 'https://...' },
-    cover: { src: '/projeto/capa.jpg', alt: 'Descrição' },
-    sections: [{ eyebrow: 'O desafio', title: 'Título
-com quebra', text: ['Parágrafo 1', 'Parágrafo 2'] }],
-    gallery: [['/projeto/a.jpg'], ['/projeto/b.jpg', '/projeto/c.jpg']],   // 1 imagem = larga, 2 = lado a lado
+    cover: { src: '/projeto/capa.jpg', alt: 'Descrição' },   // aparece na proporção original
+    layout: 'default',                    // modelo da página: default | masonry
+    content: [                            // imagens e textos, na ordem em que aparecem
+      { type: 'image', src: '/projeto/a.jpg' },
+      { type: 'text', eyebrow: 'O desafio', title: 'Frase\nem destaque', text: ['Parágrafo 1', 'Parágrafo 2'] },
+      { type: 'image', src: '/projeto/b.jpg' },
+    ],
   },
 }
 ```
 
-As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, seção 1, galeria 1, seção 2, galeria 2, e o link para o próximo projeto.
+**Modelos de página** (`page.layout`):
+
+- **Padrão (`default`):** as imagens ficam empilhadas e coladas, sem espaço vertical entre elas, na largura do conteúdo e sem corte. Os textos entram só onde você adicionar, entre as imagens, com títulos prontos (O desafio, A solução, O processo, Pesquisa, Resultado, Aprendizados, Contexto) ou um título seu.
+- **Masonry (`masonry`):** as imagens ficam em duas colunas (uma no celular), cada uma na sua proporção. Uma imagem muito alta é reduzida para não passar de 80% da altura da tela.
+
+Em qualquer modelo as imagens nunca são cortadas: o site lê o tamanho de cada arquivo ao gerar a página (`scripts/image-size.mjs`). A capa também mantém a proporção. Páginas antigas (`sections` + `gallery`) continuam funcionando e o painel as converte para `content` ao salvar.
+
+As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, o conteúdo e o link para o próximo projeto.
+
+**Hover dos cards** (home e portfolio, só com mouse): o card se inclina para longe do ponteiro e desliza um pouco com o movimento (`src/js/lib/push.js`), e a capa se quebra em blocos de pixel puxados na direção do mouse (`src/js/lib/mosaic.js`).
 
 ## Página Serviços (`/servicos`)
 
