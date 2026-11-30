@@ -1,10 +1,10 @@
 :root{
-  /* palette 60/30/10: 60% background #0A0D14, 30% surfaces and glow (navy and teal), 10% accent #FF7A2F */
+  /* palette 60/30/10: 60% background #0A0D14, 30% surfaces and glow (navy and the blue #4D8DFF), 10% accent #FF7A2F */
   --bg:#0A0D14;--surface:#111826;--surface-2:#182134;
   --cream:#F2F0EA;--ink:#0A0D14; /* light text on dark, dark text on light or on the accent */
   --fg:var(--cream);--mut:#98A2B3;--soft:#C8CEDA;
   --line:#ffffff24;--faint:#ffffff0d;--grid:#ffffff0b;
-  --glow:#12A39A;--glow-2:#0B5E66; /* teal glow, same family as the green metal of the logo */
+  --glow:#4D8DFF;--glow-2:#1A3F8F; /* "Cor 1" blue: the glow behind the page */
   --ac:#FF7A2F;--ac-base:#FF7A2F;--ac-2:#FF9457;--on-ac:#0A0D14;
   --sans:"sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --brand:"brand","sans",system-ui,sans-serif;
@@ -15,7 +15,7 @@
   --fs-lead:1.125rem;--fs-body:1rem;--fs-small:.875rem;--fs-eyebrow:.75rem;
   /* space scale */
   --s-1:4px;--s-2:8px;--s-3:16px;--s-4:24px;--s-5:40px;--s-6:64px;--s-7:96px;--s-8:160px;
-  --section-y:clamp(80px,10vw,160px);
+  --section-y:clamp(128px,17vw,260px);
   --gutter:clamp(20px,4vw,48px);
   --maxw:1320px;
   --r:2px;

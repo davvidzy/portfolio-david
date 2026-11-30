@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio | David</title>
+<meta name="description" content="Portfolio de David: websites, apps e dashboards de product design, UX/UI e desenvolvimento web.">
+<meta name="theme-color" content="#0A0D14">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/sat700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sat400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () {
+    var d = document.documentElement;
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-motion');
+    setTimeout(function () { if (!d.dataset.ready) d.classList.add('js-failed'); }, 5000);
+  })();
+</script>
+</head>
+<body class="page-portfolio">
+<!--CURTAIN-->
+<!--HEADER-->
+
+<main id="main">
+  <section class="pf-hero" aria-labelledby="pf-title">
+    <div class="wrap">
+      <a class="back-link" href="/" data-pj-in><span aria-hidden="true">←</span> Início</a>
+      <h1 id="pf-title" data-pj-title>Portfolio</h1>
+      <p class="pj-lead" data-pj-in>Todos os projetos: websites, apps e dashboards.</p>
+    </div>
+  </section>
+
+  <section class="section work pf-work" id="work" aria-label="Projetos">
+    <div class="wrap">
+      <div class="work-head">
+        <div class="filters" id="filters" role="group" aria-label="Filtrar projetos por categoria" data-pj-in><!--FILTERS--></div>
+      </div>
+      <div class="project-grid" id="grid"><!--CARDS_ALL--></div>
+      <p class="empty" id="empty" hidden>Nenhum projeto nesta categoria ainda.</p>
+    </div>
+  </section>
+</main>
+
+<!--FOOTER-->
+<!--COOKIE-->
+
+<script type="module" src="/src/portfolio.js"></script>
+</body>
+</html>

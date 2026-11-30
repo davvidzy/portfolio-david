@@ -10,7 +10,7 @@ import { createViewCursor } from '../lib/cursor.js';
 export function initWork() {
   const cards = $$('.project-card');
   const filters = $$('.filter');
-  const empty = $('#empty');
+  const empty = $('#empty'); // only on the portfolio page
   let current = 'all';
   let flip = null;
 
@@ -20,7 +20,7 @@ export function initWork() {
     ScrollTrigger.batch(cards, {
       start: 'top 92%',
       once: true,
-      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: 'power3.out', overwrite: true }),
+      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.3, stagger: 0.14, ease: 'power3.out', overwrite: true }),
     });
     return () => gsap.set(cards, { clearProps: 'opacity,transform' });
   });
@@ -67,19 +67,19 @@ export function initWork() {
     cards.forEach((c) => c.toggleAttribute('data-hidden', !keep.has(c.dataset.id)));
     // re-scatter the visible cards: the layout slot follows the visible order
     cards.filter((c) => keep.has(c.dataset.id)).forEach((c, i) => (c.dataset.slot = String(i % 8)));
-    empty.hidden = keep.size > 0;
+    if (empty) empty.hidden = keep.size > 0;
 
     if (!matchMedia(MQ.motion).matches) {
       ScrollTrigger.refresh();
       return;
     }
     flip = Flip.from(state, {
-      duration: 0.7,
+      duration: 1,
       ease: 'power3.inOut',
-      stagger: 0.04,
+      stagger: 0.05,
       absolute: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.5, delay: 0.15 }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.92, duration: 0.35 }),
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.2, ease: 'power2.out' }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.5, ease: 'power2.inOut' }),
       onComplete: () => ScrollTrigger.refresh(),
     });
   }

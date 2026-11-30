@@ -1,5 +1,7 @@
 import gsap from 'gsap';
 import { MQ, $, $$ } from '../lib/motion.js';
+import { services } from '../../data/services.js';
+import { whatsappUrl } from '../lib/contact.js';
 
 /**
  * Tabs with hover preview: hovering a tab shows exactly what clicking it shows (text panel and the
@@ -17,6 +19,7 @@ export function initServices() {
   let cardShown = 0; // card currently visible
   let tl = null;
   let tiles = null; // running tile overlay
+  const cta = $('.svc-cta');
 
   const showPanel = (i) => {
     panels.forEach((p, k) => (p.hidden = k !== i));
@@ -58,8 +61,9 @@ export function initServices() {
     tiles = overlay;
     gsap.to(overlay.children, {
       opacity: 1,
-      duration: 0.05,
-      stagger: { amount: 0.7, from: 'random' },
+      duration: 0.22,
+      ease: 'power1.inOut',
+      stagger: { amount: 0.9, from: 'random' },
       onComplete: () => {
         onDone();
         overlay.remove();
@@ -72,6 +76,7 @@ export function initServices() {
   function show(i) {
     if (i === target) return;
     target = i;
+    cta.href = whatsappUrl(services[i].message); // the message follows the service shown
 
     // Settle anything still running so rapid moves never leave a blank panel or a stuck overlay.
     tl?.kill();
@@ -93,9 +98,9 @@ export function initServices() {
     if (cardShown !== i) tileWipe(i, () => showCard(i));
     tl = gsap
       .timeline()
-      .to(kids(panels[shown]), { opacity: 0, y: -12, duration: 0.2, stagger: 0.03, ease: 'power2.in' })
+      .to(kids(panels[shown]), { opacity: 0, y: -10, duration: 0.3, stagger: 0.04, ease: 'power1.in' })
       .add(() => showPanel(i))
-      .fromTo(kids(panels[i]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' });
+      .fromTo(kids(panels[i]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.85, stagger: 0.1, ease: 'power3.out' });
   }
 
   function pin(i) {

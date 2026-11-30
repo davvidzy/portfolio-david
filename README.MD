@@ -16,7 +16,9 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 ## Structure
 
 ```
-index.html            page shell; markers like <!--CARDS--> are filled at build time (vite.config.js)
+index.html            home shell; markers like <!--CARDS--> are filled at build time (vite.config.js)
+portfolio.html        all projects with filters
+src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
 src/data/             projects.js, services.js, testimonials.js  <- edit content here
 src/styles/           tokens.css (colors, type scale, spacing) + one file per section
@@ -29,7 +31,7 @@ reference/            original site used as a reference (git-ignored)
 
 ## Editing content
 
-- **Projects:** `src/data/projects.js`. Categories are `websites`, `apps`, `dashboards`. Change `media` to `{ type: 'video', src: '/your.mp4' }` for a hover preview video. Counts in the filter update automatically.
+- **Projects:** `src/data/projects.js` (fields documented below in "Portfolio e páginas de projeto"). Counts in the filter update automatically.
 - **Services:** `src/data/services.js` (tabs and panels are generated from it).
 - **Testimonials:** `src/data/testimonials.js`. The carousel adapts to the number of items.
 - **Contact links:** `src/js/lib/contact.js` for the helpers; the links in `index.html` are plain URLs.
@@ -46,11 +48,56 @@ Project titles, images and descriptions; testimonials; the About text; city and 
 
 ## Idioma
 
-O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `projeto-1.html`, `src/partials/` (cabeçalho, rodapé, cookies) e `src/data/`.
+O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `portfolio.html`, `src/templates/projeto.html`, `src/partials/` (cabeçalho, rodapé, cookies) e `src/data/`.
 
-## Páginas de projeto e transições
+## Portfolio e páginas de projeto
 
-- `projeto-1.html` é a página do Projeto Um (estudo de caso provisório). Para ligar outro projeto, crie `projeto-N.html`, copie a estrutura do `projeto-1.html`, adicione a entrada em `vite.config.js` (`rollupOptions.input`) e coloque `href: '/projeto-N.html'` em `src/data/projects.js`.
+- **`/portfolio.html`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `featured: true` em `src/data/projects.js`.
+- **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N.html`) são geradas pelo `vite.config.js` ao iniciar `npm run dev` ou `npm run build`, e não vão para o git. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
+- **Para adicionar um projeto:** inclua um objeto em `src/data/projects.js` com um `slug` novo. Pronto: ele aparece no portfolio e ganha página. Tudo que você não preencher fica com texto e imagem provisórios.
+
+Campos de cada projeto em `src/data/projects.js`:
+
+```js
+{
+  id: 'p9', slug: 'meu-projeto',          // slug = nome da página (/meu-projeto.html)
+  title: 'Nome', year: '2026',
+  category: 'websites',                   // websites | apps | dashboards
+  tags: ['Design UX/UI'],                 // chips do card
+  tone: 'teal',                           // cor do placeholder: teal | orange | ink | sand
+  size: 'wide',                           // formato do card: wide | square | tall
+  media: { type: 'image', src: '/capa.jpg' },   // capa do card (type: 'video' toca no hover)
+  description: 'Uma linha sobre o projeto.',
+  featured: true,                         // true = aparece na home
+  page: {                                 // tudo opcional
+    lead: 'Resumo do projeto.',
+    client: 'Nome do cliente',
+    type: 'Website institucional',        // padrão: a categoria
+    services: ['Design UX/UI'],           // padrão: tags
+    tools: ['Figma', 'Vite'],             // vazio = bloco escondido
+    link: { label: 'Ver o site', href: 'https://...' },
+    cover: { src: '/projeto/capa.jpg', alt: 'Descrição' },
+    sections: [{ eyebrow: 'O desafio', title: 'Título
+com quebra', text: ['Parágrafo 1', 'Parágrafo 2'] }],
+    gallery: [['/projeto/a.jpg'], ['/projeto/b.jpg', '/projeto/c.jpg']],   // 1 imagem = larga, 2 = lado a lado
+  },
+}
+```
+
+As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, seção 1, galeria 1, seção 2, galeria 2, e o link para o próximo projeto.
+
+## Transições
+
 - Preloader e troca de página: `src/js/curtain.js` (grade de quadrados, com o logo pulsando entre a entrada e a saída). Links internos para outra página passam por ele; links `#` não.
 - Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. As laterais abrem em curva perto do topo e do rodapé da tela.
-- Botão em linha ("Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.
+- Botão em linha (títulos dos cards e "Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.
+- "Scroll para baixo" no hero: `src/js/hero/hint.js`. Aparece 1 s depois de a página carregar e some no primeiro scroll.
+- Menu mobile em Liquid Glass (cápsula do header e painel do menu): `src/styles/header.css`, bloco `@media(max-width:1000px)`. Tem versão sólida para "reduzir transparência" e "alto contraste".
+
+## Marca, cores e iluminação
+
+- **Logo "D":** azul `#4D8DFF` no header (com ponto laranja), gradiente azul metálico no preloader, favicon e rodapé. O caminho do SVG está em `src/partials/header.html` (sprite `#dmark`, gradiente `#metal`) e em `public/favicon.svg`. A versão 3D usa o mesmo desenho em `src/js/hero/monogram.js`. Header: o D + "avid." na fonte Sora (`public/fonts/sora700.woff2`).
+- **Metal verde:** o gradiente `#metal` gira sozinho e segue o mouse (`src/js/metal.js`), no header, no preloader e no rodapé. No hero, o 3D usa um material metálico verde (`src/js/hero/scene.js`). Durante as transições o logo do curtain inclina com o mouse e o 3D dá um giro rápido (evento `dmark:burst`).
+- **Paleta 60/30/10** (`src/styles/tokens.css`): fundo `#0A0D14` (60%), superfícies e brilho no azul `#4D8DFF` (30%), destaque `#FF7A2F` (10%, botões, links e detalhes).
+- **Fundo:** colunas verticais finas (`body::before` em `base.css`) e brilhos por seção (`.glow`, `::before` de cada seção). No hero, o brilho lateral sai e um brilho atrás do 3D entra conforme o logo ganha foco (`src/js/hero/index.js`).
+- Títulos sem itálico. Cada serviço tem uma linha só (`src/data/services.js`).

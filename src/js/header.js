@@ -6,7 +6,8 @@ import { getLenis, scrollToTarget } from './smooth-scroll.js';
 export function initHeader() {
   const burger = $('#burger');
   const nav = $('#nav');
-  const links = $$('a', nav);
+  const links = $$(':scope > a', nav);
+  const extra = $('.menu-extra', nav);
   const bars = $$('rect', burger);
   let open = false;
   let tl = null;
@@ -36,14 +37,15 @@ export function initHeader() {
     tl = gsap
       .timeline({ paused: true, onReverseComplete: () => document.body.classList.remove('menu') })
       .fromTo(nav, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0)
-      .from(links, { y: 40, opacity: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out' }, 0.1)
-      .to(bars[0], { y: 7, rotate: 45, duration: 0.3 }, 0)
+      .from(links, { y: 40, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.1)
+      .from(extra, { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.45)
+      .to(bars[0], { y: 7, rotate: 45, transformOrigin: '50% 50%', duration: 0.4 }, 0)
       .to(bars[1], { opacity: 0, duration: 0.2 }, 0)
-      .to(bars[2], { y: -7, rotate: -45, duration: 0.3 }, 0);
+      .to(bars[2], { y: -7, rotate: -45, transformOrigin: '50% 50%', duration: 0.4 }, 0);
     return () => {
       tl.kill();
       tl = null;
-      gsap.set([nav, ...links, ...bars], { clearProps: 'all' });
+      gsap.set([nav, ...links, extra, ...bars], { clearProps: 'all' });
     };
   });
 
@@ -76,22 +78,10 @@ export function initHeader() {
 }
 
 /**
- * Header colours follow the surface under it (cream text over petroleum sections, ink over cream)
- * and the social rail hides once the hero is over. Must run after the hero pin is created so the
+ * The social rail hides once the hero is over. Must run after the hero pin is created so the
  * trigger positions include the pin spacing.
  */
 export function initHeaderTheme() {
-  // Header colours follow the surface under it: cream text over dark (petroleum) sections, ink over cream.
-  const hdr = $('#hdr');
-  $$('.dark').forEach((section) => {
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top 40px',
-      end: 'bottom 40px',
-      onToggle: (self) => hdr.classList.toggle('on-dark', self.isActive),
-    });
-  });
-
   // The social rail would overlap content below the hero, so it only shows over the hero.
   const rail = $('.social-rail');
   if (rail && $('#work')) ScrollTrigger.create({

@@ -22,7 +22,7 @@ const KEYS = [
   [1, 0, -0.22, 0.9, 1],
 ];
 
-const smooth = (t) => t * t * (3 - 2 * t);
+const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10); // smootherstep: no visible start or stop
 
 /**
  * Pose of the 3D object for hero scroll progress `p` (0..1), viewport width and stage height.

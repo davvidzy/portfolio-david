@@ -7,7 +7,7 @@ export function initFooter() {
     const tween = gsap.fromTo(
       '.big',
       { yPercent: 25 },
-      { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.site-footer', start: 'top bottom', end: 'bottom bottom', scrub: true } }
+      { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.site-footer', start: 'top bottom', end: 'bottom bottom', scrub: 1.2 } }
     );
     return () => {
       tween.scrollTrigger?.kill();

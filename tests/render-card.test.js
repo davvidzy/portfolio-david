@@ -39,3 +39,11 @@ test('media is a glass-edge image with a fill layer', () => {
   expect(html).toContain('data-glass');
   expect(html).toContain('class="glass-fill tone-sand"');
 });
+
+test('title row: line from title to year, rolling label and arrow, card is a line-link host', () => {
+  const html = renderCard(base);
+  expect(html).toContain('data-line-link');
+  expect(html).toContain('<span class="ll-top"></span>');
+  expect(html).toContain('<span class="ll-label"><span>My App</span><span aria-hidden="true">My App</span></span>');
+  expect(html).toContain('class="ll-arrow"');
+});

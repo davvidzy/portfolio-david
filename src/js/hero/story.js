@@ -18,22 +18,22 @@ export function initHeroStory(onPose = () => {}) {
       scrollTrigger: {
         trigger: '#hero',
         start: 'top top',
-        end: phone ? '+=200%' : '+=400%',
+        end: phone ? '+=700%' : '+=400%',
         pin: '#stage',
-        scrub: 0.6,
+        scrub: 1.2,
         anticipatePin: 1,
         invalidateOnRefresh: true,
       },
     });
 
     tl.to(proxy, { p: 1, duration: 1, ease: 'none', onUpdate: () => onPose(objectPose(proxy.p, innerWidth, $('#stage').offsetHeight)) }, 0);
-    tl.to(intro, { opacity: 0, y: -30, filter: 'blur(12px)', duration: 0.1, ease: 'none' }, 0);
+    tl.to(intro, { opacity: 0, y: -30, filter: 'blur(14px)', duration: 0.12, ease: 'sine.inOut' }, 0);
     chapters.forEach((c, i) => {
       const [a, b] = CHAPTER_WINDOWS[i];
-      const fade = (b - a) * 0.22;
+      const fade = (b - a) * 0.3;
       // blur + fade + rise, like the reference chapters
-      tl.fromTo(c, { opacity: 0, y: 30, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: fade, ease: 'power2.out' }, a);
-      tl.to(c, { opacity: 0, y: -30, filter: 'blur(14px)', duration: fade, ease: 'power2.in' }, b - fade);
+      tl.fromTo(c, { opacity: 0, y: 30, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: fade, ease: 'sine.out' }, a);
+      tl.to(c, { opacity: 0, y: -30, filter: 'blur(14px)', duration: fade, ease: 'sine.in' }, b - fade);
     });
     tl.set({}, {}, 1); // keep total duration at exactly 1
 
@@ -52,6 +52,7 @@ export function initMarquee() {
     const track = $('.marquee-track');
     const first = $('.marquee-list', track);
     const w = first.offsetWidth;
+    if (!w) return; // hidden on phones
     const clones = [];
     const need = Math.ceil(innerWidth / w) + 1;
     while (track.children.length < need) {

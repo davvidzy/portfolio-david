@@ -57,18 +57,29 @@ const visibleCards = (page) =>
 
   await page.evaluate(() => document.querySelector('#work').scrollIntoView());
   await page.waitForTimeout(1200);
-  ok((await visibleCards(page)) === 8, 'work: 8 cards initially');
-  await page.click('[data-filter="apps"]');
-  await page.waitForTimeout(1500);
-  ok((await visibleCards(page)) === 3, 'work: filter apps shows 3');
-  await page.screenshot({ path: 'reference/shots/work-apps.png' });
-  for (const f of ['websites', 'dashboards', 'apps', 'all']) await page.click(`[data-filter="${f}"]`);
-  await page.waitForTimeout(1800);
-  ok((await visibleCards(page)) === 8, 'work: rapid filter clicks end on all=8, none stuck hidden');
-  ok(
-    (await page.$$eval('.project-card', (els) => els.every((e) => e.style.position !== 'absolute'))),
-    'work: no card left absolutely positioned after Flip'
-  );
+  ok((await visibleCards(page)) === 4, 'work: home shows the 4 featured projects');
+  {
+    // filters live on the portfolio page
+    const pf = await ctx.newPage();
+    await pf.goto(url + 'portfolio.html', { waitUntil: 'networkidle' });
+    await pf.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 }).catch(() => {});
+    await pf.waitForTimeout(2200);
+    await pf.evaluate(() => document.querySelector('#grid').scrollIntoView());
+    await pf.waitForTimeout(1200);
+    ok((await visibleCards(pf)) === 8, 'work: 8 cards on the portfolio page');
+    await pf.click('[data-filter="apps"]');
+    await pf.waitForTimeout(1500);
+    ok((await visibleCards(pf)) === 3, 'work: filter apps shows 3');
+    await pf.screenshot({ path: 'reference/shots/work-apps.png' });
+    for (const f of ['websites', 'dashboards', 'apps', 'all']) await pf.click(`[data-filter="${f}"]`);
+    await pf.waitForTimeout(1800);
+    ok((await visibleCards(pf)) === 8, 'work: rapid filter clicks end on all=8, none stuck hidden');
+    ok(
+      (await pf.$$eval('.project-card', (els) => els.every((e) => e.style.position !== 'absolute'))),
+      'work: no card left absolutely positioned after Flip'
+    );
+    await pf.close();
+  }
 
   await page.evaluate(() => document.querySelector('#services').scrollIntoView());
   await page.waitForTimeout(800);
@@ -109,13 +120,13 @@ const visibleCards = (page) =>
   ok(await page.evaluate(() => document.body.classList.contains('menu')), 'mobile: menu opens');
   await page.screenshot({ path: 'reference/shots/mobile-menu.png' });
   const navH = await page.$eval('#nav', (n) => n.getBoundingClientRect().height);
-  ok(navH >= 800, `mobile: open menu panel fills the screen (height ${Math.round(navH)})`);
+  ok(navH >= 600, `mobile: open menu sheet is tall (height ${Math.round(navH)})`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(1500);
   ok(await page.evaluate(() => !document.body.classList.contains('menu')), 'mobile: Escape closes menu');
   await page.click('#burger');
   await page.waitForTimeout(700);
-  await page.click('.main-nav a[href="#work"]');
+  await page.click('.main-nav a[href="#services"]');
   await page.waitForTimeout(1800);
   ok(await page.evaluate(() => !document.body.classList.contains('menu') && scrollY > 500), 'mobile: nav link closes menu and scrolls');
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -159,7 +170,7 @@ const visibleCards = (page) =>
   await page.waitForTimeout(250);
   await (await page.$(btn)).screenshot({ path: 'reference/shots/button-mid-roll.png' });
   await page.waitForTimeout(900);
-  ok((await bg()) === 'rgb(168, 72, 14)', `buttons: fill becomes the principal on hover (${await bg()})`);
+  ok((await bg()) === 'rgb(255, 122, 47)', `buttons: fill becomes the accent on hover (${await bg()})`);
   ok((await rolled()) < -5, `buttons: first letter rolled out (translateY ${(await rolled()).toFixed(1)}px)`);
   await page.mouse.move(5, 5);
   await page.waitForTimeout(1000);
@@ -175,7 +186,6 @@ const visibleCards = (page) =>
   await page.evaluate(() => document.querySelector('#work').scrollIntoView());
   await page.waitForTimeout(1500);
   ok(await page.evaluate(() => document.documentElement.classList.contains('js-motion')), 'details: motion enabled');
-  ok(!(await page.$eval('#hdr', (h) => h.classList.contains('on-dark'))), 'header: ink theme over the cream work section');
   const rects = await page.$$eval('.project-card', (els) => els.slice(0, 3).map((e) => e.getBoundingClientRect().toJSON()));
   ok(rects[0].left > rects[1].left + 100, `grid: card 1 is indented, card 2 sits at the left edge (${Math.round(rects[0].left)} vs ${Math.round(rects[1].left)})`);
   ok(Math.abs(rects[1].top - rects[2].top) < 4, 'grid: cards 2 and 3 share a row');
@@ -212,7 +222,6 @@ const visibleCards = (page) =>
   // services: text left, card right, header dark, tile wipe on tab change
   await page.evaluate(() => document.querySelector('#services').scrollIntoView());
   await page.waitForTimeout(1400);
-  ok(await page.$eval('#hdr', (h) => h.classList.contains('on-dark')), 'header: cream theme over the petroleum services section');
   const lay = await page.evaluate(() => ({
     tabs: document.querySelector('#svc-tabs').getBoundingClientRect().left,
     card: document.querySelector('.svc-card[data-active]').getBoundingClientRect().left,
@@ -252,7 +261,7 @@ const visibleCards = (page) =>
   ok(await p0.evaluate(() => window.__curtainUp === true), 'preloader: black screen is up on load');
   ok((await p0.$$('#curtain .ct')).length >= 100, 'preloader: tile grid built');
   await p0.screenshot({ path: 'reference/shots/preloader.png' });
-  await p0.waitForFunction(() => [...document.querySelectorAll('#curtain .ct')].some((t) => t.style.backgroundColor === 'rgb(168, 72, 14)'), null, { timeout: 8000 }).catch(() => {});
+  await p0.waitForFunction(() => [...document.querySelectorAll('#curtain .ct')].some((t) => t.style.backgroundColor === 'rgb(255, 122, 47)'), null, { timeout: 8000 }).catch(() => {});
   await p0.screenshot({ path: 'reference/shots/preloader-reveal.png' });
   await p0.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 });
   ok(true, 'preloader: opens and leaves the page visible');
@@ -279,7 +288,7 @@ const visibleCards = (page) =>
   await p0.evaluate(() => document.querySelector('#services').scrollIntoView());
   await p0.waitForTimeout(1400);
   const panelOpen = () => p0.$$eval('.svc-panel', (ps) => ps.map((x) => !x.hidden).indexOf(true));
-  const activeCard = () => p0.$eval('.svc-card[data-active] h3', (h) => h.textContent.trim());
+  const activeCard = () => p0.$eval('.svc-card[data-active] .ll-label > span', (h) => h.textContent.trim());
   await p0.hover('#svc-tab-2');
   await p0.waitForTimeout(1500);
   ok((await panelOpen()) === 2 && (await activeCard()) === 'Projeto Sete', 'services: hover previews the panel and the card');
@@ -339,10 +348,10 @@ const visibleCards = (page) =>
   await p0.evaluate(() => window.scrollTo(0, 0));
   await p0.waitForTimeout(800);
   await p0.click('.back-link');
-  await p0.waitForURL('**/#work', { timeout: 8000 });
+  await p0.waitForURL('**/portfolio.html', { timeout: 8000 });
   await p0.waitForSelector('#curtain', { state: 'hidden', timeout: 10000 });
   await p0.waitForTimeout(1500);
-  ok((await p0.evaluate(() => Math.abs(document.querySelector('#work').getBoundingClientRect().top))) < 200, 'transition: back link returns to the work section');
+  ok(!!(await p0.$('#pf-title')), 'transition: back link goes to the portfolio page');
   ok(errs0.length === 0, `round 3: no console errors ${errs0.join(' | ')}`);
   await ctx0.close();
 
@@ -354,6 +363,172 @@ const visibleCards = (page) =>
   ok((await pr.$('#curtain')) === null, 'reduced-motion: no preloader');
   ok((await pr.$eval('[data-pj-title]', (h) => +getComputedStyle(h).opacity)) === 1, 'reduced-motion: project page readable');
   await ctxR.close();
+}
+
+// 8. round 4: D mark, 60/30/10 palette, no italic, one-line services, card line-links, hero glows, metal
+{
+  const ctx8 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p8 = await ctx8.newPage();
+  const errs8 = [];
+  p8.on('console', (m) => m.type() === 'error' && errs8.push(m.text()));
+  p8.on('pageerror', (e) => errs8.push(e.message));
+  await p8.goto(url, { waitUntil: 'domcontentloaded' });
+  await p8.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await p8.waitForTimeout(2200);
+
+  ok((await p8.$eval('.brand-word', (e) => e.textContent)) === 'avid.' && !!(await p8.$('.brand .brand-mark use')), 'brand: D mark followed by "avid."');
+  ok((await p8.$eval('.brand-dot', (e) => getComputedStyle(e).color)) === 'rgb(255, 122, 47)', 'brand: the dot is orange');
+  ok((await p8.$eval('#dmark-flat path', (e) => e.getAttribute('fill'))) === '#4D8DFF', 'brand: header D is blue');
+  ok((await p8.evaluate(() => getComputedStyle(document.body, '::before').display)) !== 'none', 'lines: vertical rules shown on desktop');
+  ok((await p8.$eval('.header-cta', (a) => decodeURIComponent(a.href))).includes('?text=Oi, David!'), 'whatsapp: header button carries a message');
+  ok((await p8.$eval('.menu-cta', (a) => a.href.includes('wa.me/5561996727795?text='))), 'whatsapp: menu button carries a message');
+  ok((await p8.$eval('.copy', (e) => e.textContent)).includes('David Anchieta'), 'footer: copyright with surname');
+  ok((await p8.$eval('.brand-word', (e) => getComputedStyle(e).fontFamily)).includes('brand'), 'brand: wordmark uses its own font');
+  ok((await p8.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(10, 13, 20)', 'palette: page background is #0A0D14');
+  ok((await p8.$eval('.header-cta', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 122, 47)', 'palette: call to action is #FF7A2F');
+  const italics = await p8.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).fontStyle === 'italic').length);
+  ok(italics === 0, `titles: nothing is italic (${italics})`);
+  const fav = await (await p8.request.get(url + 'favicon.svg')).text();
+  ok(fav.includes('#0A0D14') && fav.includes('<path'), 'favicon: the D mark');
+
+  // metal gradient keeps moving on its own
+  const g1 = await p8.$eval('#metal', (g) => g.getAttribute('gradientTransform'));
+  await p8.waitForTimeout(700);
+  const g2 = await p8.$eval('#metal', (g) => g.getAttribute('gradientTransform'));
+  ok(g1 !== g2, 'metal: the D gradient animates by itself');
+
+  // hero lighting: side glow on first, spot behind the logo once it takes focus
+  const glow = () => p8.evaluate(() => ({ side: +getComputedStyle(document.querySelector('#glow-side')).opacity, core: +getComputedStyle(document.querySelector('#glow-core')).opacity }));
+  const g0 = await glow();
+  ok(g0.side > 0.9 && g0.core < 0.1, `lighting: side glow only at the top (${g0.side.toFixed(2)} / ${g0.core.toFixed(2)})`);
+  await p8.evaluate(() => window.scrollTo(0, 1500));
+  await p8.waitForTimeout(3200);
+  const g3 = await glow();
+  ok(g3.side < 0.15 && g3.core > 0.85, `lighting: side glow fades out and the spot fades in (${g3.side.toFixed(2)} / ${g3.core.toFixed(2)})`);
+  await p8.screenshot({ path: 'reference/shots/hero-metal.png' });
+
+  // services: lead and one line per service
+  await p8.evaluate(() => document.querySelector('#services').scrollIntoView());
+  await p8.waitForTimeout(1500);
+  ok((await p8.$eval('#services .lead', (e) => e.textContent.trim())) === 'Projeto interfaces e produtos, e também os construo.', 'services: only the short lead');
+  const lines = await p8.$$eval('.svc-summary', (els) => els.map((e) => e.textContent.trim().length));
+  ok(lines.length === 3 && lines.every((n) => n > 0 && n <= 60) && !(await p8.$('.svc-list')), `services: one short line per service (${lines.join(', ')})`);
+
+  // project cards: line from the title to the year, animated like the reference link
+  await p8.evaluate(() => document.querySelector('#grid').scrollIntoView());
+  await p8.waitForTimeout(600);
+  await p8.evaluate(() => window.scrollBy(0, 700));
+  await p8.waitForTimeout(1800);
+  ok((await p8.$$('.project-card .ll-top')).length === 4, 'cards: every title has the line');
+  const row = await p8.$eval('.project-card:nth-child(2) .project-row', (r) => { const b = r.getBoundingClientRect(); return { x: b.x + 30, y: b.y + 20, w: b.width }; });
+  const lineW = await p8.$eval('.project-card:nth-child(2) .ll-top', (l) => l.getBoundingClientRect().width);
+  ok(Math.abs(lineW - row.w) < 2, `cards: line runs from the title to the year (${Math.round(lineW)} of ${Math.round(row.w)}px)`);
+  await p8.mouse.move(row.x, row.y);
+  await p8.waitForTimeout(200);
+  const sx = await p8.$eval('.project-card:nth-child(2) .ll-top', (l) => new DOMMatrix(getComputedStyle(l).transform).a);
+  ok(sx < 0.95, `cards: line retracts on hover (scaleX ${sx.toFixed(2)})`);
+  await p8.waitForTimeout(1600);
+  ok(Math.abs((await p8.$eval('.project-card:nth-child(2) .ll-top', (l) => new DOMMatrix(getComputedStyle(l).transform).a)) - 1) < 0.02, 'cards: line draws back to full width');
+
+  ok(errs8.length === 0, `round 4: no console errors ${errs8.join(' | ')}`);
+  await ctx8.close();
+}
+
+// 9. round 6: scroll hint, portfolio page, standard project pages, anchor speed, mobile glass nav, services order
+{
+  const ctx9 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p9 = await ctx9.newPage();
+  const errs9 = [];
+  p9.on('console', (m) => m.type() === 'error' && errs9.push(m.text()));
+  p9.on('pageerror', (e) => errs9.push(e.message));
+  await p9.goto(url, { waitUntil: 'domcontentloaded' });
+  await p9.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  const hintOp = () => p9.$eval('#scroll-hint', (e) => +getComputedStyle(e).opacity);
+  ok((await hintOp()) < 0.2, 'hint: not shown the moment the page is ready');
+  await p9.waitForTimeout(2600);
+  ok((await hintOp()) > 0.6, 'hint: "Scroll para baixo" appears about a second after load');
+  ok((await p9.$eval('#scroll-hint', (e) => e.textContent.trim())) === 'Scroll para baixo', 'hint: label');
+  const a1 = await p9.$eval('#scroll-hint svg', (e) => getComputedStyle(e).transform);
+  await p9.waitForTimeout(500);
+  const a2 = await p9.$eval('#scroll-hint svg', (e) => getComputedStyle(e).transform);
+  ok(a1 !== a2, 'hint: arrow loops downward');
+  await p9.evaluate(() => window.scrollTo(0, 400));
+  await p9.waitForTimeout(1500);
+  ok((await hintOp()) < 0.1, 'hint: leaves on scroll');
+
+  // nav says Portfolio and goes to the portfolio page
+  ok((await p9.$$eval('.main-nav > a', (as) => as.map((a) => a.textContent.trim().split('\n')[0].slice(0, 9)))).some((t) => t.startsWith('Portfolio')), 'nav: "Portfolio"');
+  ok((await p9.$eval('.main-nav > a', (a) => a.getAttribute('href'))).endsWith('portfolio.html'), 'nav: Portfolio links to the portfolio page');
+
+  // anchor links are quick (hero is pinned for ~3600px, the jump to #contact must still take about a second)
+  await p9.evaluate(() => window.scrollTo(0, 0));
+  await p9.waitForTimeout(800);
+  await p9.click('.main-nav a[href="#about"]');
+  const t0 = Date.now();
+  await p9.waitForFunction(() => Math.abs(document.querySelector('#about').getBoundingClientRect().top) < 40, null, { timeout: 8000 });
+  const took = Date.now() - t0;
+  ok(took < 2200, `anchor: arrived at #about in ${took}ms`);
+
+  // portfolio page
+  await p9.goto(url + 'portfolio.html', { waitUntil: 'domcontentloaded' });
+  await p9.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await p9.waitForTimeout(2000);
+  ok((await p9.$$('#grid .project-card')).length === 8, 'portfolio: all 8 projects');
+  ok((await p9.$$('.filter')).length === 4, 'portfolio: filters');
+  ok((await p9.$$eval('#grid .project-card', (cs) => cs.every((c) => c.getAttribute('href').endsWith('.html') && c.hasAttribute('data-page')))), 'portfolio: every card opens its own page');
+
+  // every project page has the same structure
+  for (let n = 1; n <= 8; n++) {
+    await p9.goto(`${url}projeto-${n}.html`, { waitUntil: 'domcontentloaded' });
+    await p9.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+    await p9.waitForTimeout(900);
+    const shape = await p9.evaluate(() => ({
+      h1: !!document.querySelector('h1[data-pj-title]'),
+      meta: document.querySelectorAll('.pj-meta > div').length,
+      cover: !!document.querySelector('.pj-cover [data-glass]'),
+      text: document.querySelectorAll('.pj-text').length,
+      gallery: document.querySelectorAll('.pj-gallery').length,
+      next: !!document.querySelector('.pj-next .line-link'),
+    }));
+    ok(shape.h1 && shape.meta === 4 && shape.cover && shape.text >= 2 && shape.gallery >= 2 && shape.next, `project page ${n}: same structure ${JSON.stringify(shape)}`);
+  }
+  ok(errs9.length === 0, `round 6 (desktop): no console errors ${errs9.join(' | ')}`);
+  await ctx9.close();
+
+  // phone: glass navigation, services order
+  const ctxM = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pm = await ctxM.newPage();
+  // some CI browsers report "reduce transparency"; the glass needs the normal setting to be measured
+  const cdp = await ctxM.newCDPSession(pm);
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
+  await pm.goto(url, { waitUntil: 'domcontentloaded' });
+  await pm.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await pm.waitForTimeout(1800);
+  const capsule = await pm.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector('#hdr'), '::before');
+    return { filter: cs.backdropFilter || cs.webkitBackdropFilter, radius: cs.borderRadius };
+  });
+  ok(/blur/.test(capsule.filter) && /saturate/.test(capsule.filter), `mobile glass: header capsule blurs and saturates (${capsule.filter})`);
+  await pm.click('#burger');
+  await pm.waitForTimeout(1200);
+  const sheet = await pm.$eval('#nav', (n) => { const cs = getComputedStyle(n); return { f: cs.backdropFilter || cs.webkitBackdropFilter, r: cs.borderTopLeftRadius, h: n.getBoundingClientRect().height }; });
+  ok(/blur/.test(sheet.f) && parseFloat(sheet.r) >= 28 && sheet.h > 600, `mobile glass: menu is a rounded glass sheet (${sheet.f}, radius ${sheet.r}, ${Math.round(sheet.h)}px)`);
+  const burger = await pm.$$eval('#burger rect', (rs) => rs.filter((r) => +getComputedStyle(r).opacity > 0.5).map((r) => { const b = r.getBoundingClientRect(); return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]; }));
+  ok(burger.length === 2 && Math.abs(burger[0][0] - burger[1][0]) <= 1 && Math.abs(burger[0][1] - burger[1][1]) <= 1, 'mobile menu: burger forms a centred X');
+  await pm.keyboard.press('Escape');
+  await pm.waitForTimeout(1200);
+  await pm.evaluate(() => document.querySelector('#services').scrollIntoView());
+  await pm.waitForTimeout(1500);
+  const order = await pm.evaluate(() => ({
+    tabsBottom: document.querySelector('#svc-tabs').getBoundingClientRect().bottom,
+    cardTop: document.querySelector('.svc-card[data-active] .svc-media').getBoundingClientRect().top + scrollY,
+    tabsBottomAbs: document.querySelector('#svc-tabs').getBoundingClientRect().bottom + scrollY,
+    bodyTop: document.querySelector('#svc-body').getBoundingClientRect().top + scrollY,
+    cardW: document.querySelector('.svc-card[data-active] .svc-media').getBoundingClientRect().width,
+  }));
+  ok(order.cardTop >= order.tabsBottomAbs - 1 && order.cardTop < order.tabsBottomAbs + 80 && order.bodyTop > order.cardTop, 'mobile services: image card sits right below the three options');
+  ok(order.cardW > 320, `mobile services: card is full width (${Math.round(order.cardW)}px)`);
+  await ctxM.close();
 }
 
 await browser.close();

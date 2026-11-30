@@ -1,0 +1,9 @@
+/* Preloader / page transition: dark from the first paint, then square tiles take over (see curtain.js) */
+.curtain{position:fixed;inset:0;z-index:300;display:none;background:#0A0D14;color:#F2F0EA;pointer-events:none}
+.js-motion .curtain{display:block;pointer-events:auto}
+.curtain.is-ready{background:transparent}
+.js-failed .curtain{display:none!important}
+.ct-grid{position:absolute;left:0;top:0;display:grid}
+.ct{display:block;background:#0A0D14;will-change:opacity}
+.curtain-logo{position:absolute;left:50%;top:50%;width:92px;height:91px;margin:-46px 0 0 -46px;opacity:0;perspective:600px;filter:drop-shadow(0 0 28px #4d8dff55)}
+.js-motion .curtain-logo{opacity:.3}

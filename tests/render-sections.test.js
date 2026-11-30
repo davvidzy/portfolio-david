@@ -15,8 +15,13 @@ test('one tab and one panel per service, only first visible', () => {
   expect(panels.match(/ hidden>/g)).toHaveLength(2);
 });
 
-test('service tab title keeps the last word in italic', () => {
-  expect(renderServiceTabs(services)).toContain('<i>');
+test('titles carry no italic markup', () => {
+  expect(renderServiceTabs(services)).not.toContain('<i>');
+});
+test('each service has one short line and no deliverable list', () => {
+  const panels = renderServicePanels(services);
+  expect(panels).not.toContain('svc-list');
+  services.forEach((sv) => expect(sv.summary.length).toBeLessThanOrEqual(60));
 });
 test('one card per service, only the first active', () => {
   const html = renderServiceCards(services);
@@ -24,9 +29,11 @@ test('one card per service, only the first active', () => {
   expect(html.match(/data-active/g)).toHaveLength(1);
 });
 
-test('portuguese service tab: last word in italic', () => {
-  expect(renderServiceTabs(services)).toContain('<i><span class="roll"><span>produto</span>');
-});
 test('service card media is a glass-edge image', () => {
   expect(renderServiceCards(services)).toContain('data-glass');
+});
+test('service card title row has the line-link structure', () => {
+  const html = renderServiceCards(services);
+  expect(html).toContain('data-line-link');
+  expect(html).toContain('<span class="ll-top"></span>');
 });

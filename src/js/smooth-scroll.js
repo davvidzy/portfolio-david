@@ -7,7 +7,7 @@ let lenis = null;
 
 export function initSmoothScroll() {
   if (!matchMedia(MQ.motion).matches) return null;
-  lenis = new Lenis({ lerp: 0.1, anchors: false });
+  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, anchors: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -16,7 +16,10 @@ export function initSmoothScroll() {
 
 export const getLenis = () => lenis;
 
+/** Anchor links: a quick start that settles softly. Longer jumps take a little longer, never more than ~1.1s. */
 export function scrollToTarget(el) {
-  if (lenis) lenis.scrollTo(el, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  else el.scrollIntoView({ behavior: 'auto' });
+  if (lenis) {
+    const dist = Math.abs(el.getBoundingClientRect().top);
+    lenis.scrollTo(el, { duration: 0.6 + Math.min(0.5, dist / 12000), easing: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)) });
+  } else el.scrollIntoView({ behavior: 'auto' });
 }

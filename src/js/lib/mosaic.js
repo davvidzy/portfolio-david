@@ -29,7 +29,7 @@ export function attachMosaic(media) {
     const fillEl = media.querySelector('.glass-fill') || media;
     const cs = getComputedStyle(fillEl);
     const grad = cs.backgroundImage;
-    bgCtx.fillStyle = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#E9DDC6' : cs.backgroundColor;
+    bgCtx.fillStyle = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#1b2334' : cs.backgroundColor;
     bgCtx.fillRect(0, 0, W, H);
     const el = media.querySelector('img, video');
     if (el && (el.naturalWidth || el.videoWidth)) {
@@ -63,7 +63,7 @@ export function attachMosaic(media) {
       ctx.globalAlpha = Math.min(1, a);
       ctx.drawImage(bg, Math.max(0, Math.min(W - ts, x + shift)), y, ts, ts, x, y, ts, ts);
       ctx.globalAlpha = Math.min(1, a) * 0.55;
-      ctx.fillStyle = '#F8EEDC';
+      ctx.fillStyle = '#F2F0EA';
       ctx.fillRect(x, y, ts, ts);
     }
     ctx.globalAlpha = 1;

@@ -14,9 +14,9 @@ export function revealLines(selector = '[data-split]') {
         onSplit: (self) =>
           gsap.from(self.lines, {
             yPercent: 110,
-            duration: 1,
-            stagger: 0.08,
-            ease: 'power4.out',
+            duration: 1.4,
+            stagger: 0.1,
+            ease: 'power3.out',
             scrollTrigger: { trigger: el, start: 'top 88%', once: true },
           }),
       })
@@ -32,7 +32,7 @@ export function revealFades(selector = '[data-reveal]') {
     ScrollTrigger.batch(selector, {
       start: 'top 92%',
       once: true,
-      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', overwrite: true }),
+      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.2, stagger: 0.12, ease: 'power3.out', overwrite: true }),
     });
     return () => gsap.set(selector, { clearProps: 'opacity,transform' });
   });

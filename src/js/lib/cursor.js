@@ -23,11 +23,11 @@ export function createViewCursor(label = 'Ver') {
     show(e) {
       if (e) gsap.set(el, { x: e.clientX + 14, y: e.clientY + 14 });
       shown = true;
-      gsap.to(el, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)', overwrite: 'auto' });
+      gsap.to(el, { scale: 1, opacity: 1, duration: 0.55, ease: 'back.out(1.6)', overwrite: 'auto' });
     },
     hide() {
       shown = false;
-      gsap.to(el, { scale: 0, opacity: 0, duration: 0.25, ease: 'power2.in', overwrite: 'auto' });
+      gsap.to(el, { scale: 0, opacity: 0, duration: 0.4, ease: 'power2.inOut', overwrite: 'auto' });
     },
     destroy() {
       gsap.killTweensOf(el);
