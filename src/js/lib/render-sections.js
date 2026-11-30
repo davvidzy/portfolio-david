@@ -58,3 +58,27 @@ export function renderServiceCards(services) {
     )
     .join('');
 }
+
+const WA = 'https://wa.me/5561996727795';
+const ARROW =
+  '<svg class="ll-arrow" width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9h12m-5-5l5 5-5 5"/></svg>';
+
+/** Line link (top rule, label, arrow) that opens WhatsApp with a message. */
+export const whatsappLineLink = (label, message) =>
+  `<a class="line-link" href="${WA}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener" data-line-link><span class="ll-top"></span><span class="ll-row"><span class="ll-label"><span>${esc(label)}</span><span aria-hidden="true">${esc(label)}</span></span>${ARROW}</span></a>`;
+
+/** The blocks of the services page: one per service, from src/data/services.js. */
+export function renderServicePage(services) {
+  return services
+    .map(
+      (s, i) =>
+        `<section class="section sb-block sv-block" id="${esc(s.id)}" aria-labelledby="sv-${esc(s.id)}"><div class="wrap">` +
+        `<div class="sb-head" data-reveal><span>${esc(s.title)}</span><span>0${i + 1}</span></div>` +
+        `<div class="sv-grid"><div class="sv-main"><h2 id="sv-${esc(s.id)}" data-split>${esc(s.title)}</h2>` +
+        `<p class="sv-intro" data-reveal>${esc(s.description ?? s.summary)}</p>` +
+        `${whatsappLineLink('Conversar sobre isso', s.message)}</div>` +
+        `<ul class="sv-list" data-reveal>${(s.deliverables ?? []).map((d, k) => `<li><span class="sb-num">0${k + 1}</span><span>${esc(d)}</span></li>`).join('')}</ul>` +
+        `</div></div></section>`
+    )
+    .join('');
+}

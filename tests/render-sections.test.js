@@ -37,3 +37,16 @@ test('service card title row has the line-link structure', () => {
   expect(html).toContain('data-line-link');
   expect(html).toContain('<span class="ll-top"></span>');
 });
+
+test('services page: one block per service with its deliverables, and only the page uses them', async () => {
+  const { renderServicePage } = await import('../src/js/lib/render-sections.js');
+  const html = renderServicePage(services);
+  expect(html.match(/class="section sb-block sv-block"/g)).toHaveLength(services.length);
+  services.forEach((s) => {
+    expect(s.deliverables.length).toBeGreaterThanOrEqual(3);
+    expect(html).toContain(`id="${s.id}"`);
+    expect(html).toContain(encodeURIComponent(s.message));
+  });
+  // the home keeps one short line per service
+  expect(renderServicePanels(services)).not.toContain('sv-list');
+});

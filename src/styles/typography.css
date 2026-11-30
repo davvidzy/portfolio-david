@@ -25,10 +25,10 @@ h1,h2,h3,h4,.tt-q{text-wrap:balance}
 h1,.pf-hero h1,.pj-hero h1,.sb-top h1,.ct-head h1,.nf-card h1{font-size:var(--text-h1-size);line-height:var(--text-h1-lh);letter-spacing:var(--text-h1-ls);font-weight:var(--text-h1-weight)}
 
 /* ---- h2: title of a section ---- */
-h2,.chapter h2,.site-footer h2,.sb-big--word,.line-link--lg .ll-label,.sv-head h2{font-size:var(--text-h2-size);line-height:var(--text-h2-lh);letter-spacing:var(--text-h2-ls);font-weight:var(--text-h2-weight)}
+h2,.chapter h2,.site-footer h2,.sb-big--word,.line-link--lg .ll-label{font-size:var(--text-h2-size);line-height:var(--text-h2-lh);letter-spacing:var(--text-h2-ls);font-weight:var(--text-h2-weight)}
 
 /* ---- h3: title of a card or case ---- */
-h3,.project-card h3,.svc-card h3,.sb-values h2,.svc-tab,.tt-q,.sv-item h2{font-size:var(--text-h3-size);line-height:var(--text-h3-lh);letter-spacing:var(--text-h3-ls);font-weight:var(--text-h3-weight)}
+h3,.project-card h3,.svc-card h3,.sb-values h2,.svc-tab,.tt-q{font-size:var(--text-h3-size);line-height:var(--text-h3-lh);letter-spacing:var(--text-h3-ls);font-weight:var(--text-h3-weight)}
 
 /* ---- h4 ---- */
 h4,.cookie h2{font-size:var(--text-h4-size);line-height:var(--text-h4-lh);letter-spacing:var(--text-h4-ls);font-weight:var(--text-h4-weight)}
@@ -37,7 +37,7 @@ h4,.cookie h2{font-size:var(--text-h4-size);line-height:var(--text-h4-lh);letter
 .lead,.hero-sub,.chapter p,.pj-lead,.svc-summary,.ct-intro,.sb-cap,.about-col p,.pj-text-col p,.sv-intro{font-size:var(--text-body-lg-size);line-height:var(--text-body-lg-lh);letter-spacing:var(--text-body-lg-ls);font-weight:var(--text-body-lg-weight)}
 
 /* ---- body: running text ---- */
-.sb-values p:last-child,.ct-check label,.sv-item p{font-size:var(--text-body-size);line-height:var(--text-body-lh);letter-spacing:var(--text-body-ls);font-weight:var(--text-body-weight)}
+.sb-values p:last-child,.ct-check label,.sv-list li{font-size:var(--text-body-size);line-height:var(--text-body-lh);letter-spacing:var(--text-body-ls);font-weight:var(--text-body-weight)}
 
 /* ---- label: form labels, buttons, small interface text ---- */
 .button,.filter,.ct-field label,.tool-list li,.pj-meta dd,.foot-link,.foot-links a,.testimonial figcaption b,.vc-label,.ll-label,.sb-num,.sb-head,.tt-pager span b{font-size:var(--text-label-size);line-height:var(--text-label-lh);letter-spacing:var(--text-label-ls);font-weight:var(--text-label-weight)}

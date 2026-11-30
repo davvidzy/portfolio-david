@@ -19,6 +19,7 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 ```
 index.html            home shell; markers like <!--CARDS--> are filled at build time (vite.config.js)
 portfolio/index.html   all projects with filters
+servicos/index.html    Services page (blocks come from src/data/services.js)
 sobre/index.html       About page ("Sobre")
 contato/index.html     Contact page (form without destination yet)
 404.html               Not found page (header + message, one screen, no footer)
@@ -92,6 +93,12 @@ com quebra', text: ['Parágrafo 1', 'Parágrafo 2'] }],
 ```
 
 As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, seção 1, galeria 1, seção 2, galeria 2, e o link para o próximo projeto.
+
+## Página Serviços (`/servicos`)
+
+- Mesmo modelo da página Sobre: título à esquerda, descrição e botão de WhatsApp à direita, um bloco por serviço (título, descrição, botão "Conversar sobre isso" com mensagem do serviço e lista numerada do que entrego) e as 4 etapas de "Como eu trabalho".
+- Os blocos saem de `src/data/services.js` (`description` e `deliverables` aparecem só nesta página; a home usa só `summary`). Os textos gerados estão em tom genérico: revise e ajuste. As 4 etapas e a intro ficam em `servicos/index.html`.
+- O menu "Serviços" abre esta página; a seção da home continua com as abas.
 
 ## Página Sobre (`/sobre`)
 

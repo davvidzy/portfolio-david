@@ -6,7 +6,7 @@ import { services } from './src/data/services.js';
 import { testimonials } from './src/data/testimonials.js';
 import { renderCard } from './src/js/lib/render-card.js';
 import { projectDocument } from './src/js/lib/project-page.js';
-import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderTestimonials } from './src/js/lib/render-sections.js';
+import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderServicePage, renderTestimonials } from './src/js/lib/render-sections.js';
 
 const DATA = resolve('src/data/projects.js');
 const loadProjects = async (bust = '') => (await import(`${pathToFileURL(DATA).href}${bust}`)).projects;
@@ -15,7 +15,7 @@ let projects = await loadProjects();
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
-const CLEAN_PAGES = ['/portfolio', '/sobre', '/contato'];
+const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato'];
 const TEMPLATE = resolve('src/templates/projeto.html');
 const pageFile = (p) => resolve(p.slug, 'index.html');
 const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects);
@@ -79,7 +79,7 @@ function notFoundPlugin() {
     if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
     const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
     if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
-    const known = ['/portfolio', '/sobre', '/contato', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    const known = ['/portfolio', '/servicos', '/sobre', '/contato', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
     return !known.includes(path);
   };
   const send = (res, html) => {
@@ -123,6 +123,7 @@ function sectionsPlugin() {
     '<!--SERVICE_TABS-->': () => renderServiceTabs(services),
     '<!--SERVICE_PANELS-->': () => renderServicePanels(services),
     '<!--SERVICE_CARDS-->': () => renderServiceCards(services),
+    '<!--SERVICE_PAGE-->': () => renderServicePage(services),
     '<!--TESTIMONIALS-->': () => renderTestimonials(testimonials),
   });
   return {
@@ -148,6 +149,7 @@ export default defineConfig({
       input: {
         main: resolve('index.html'),
         portfolio: resolve('portfolio/index.html'),
+        servicos: resolve('servicos/index.html'),
         sobre: resolve('sobre/index.html'),
         notfound: resolve('404.html'),
         contato: resolve('contato/index.html'),

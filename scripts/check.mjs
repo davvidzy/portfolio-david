@@ -127,10 +127,12 @@ const visibleCards = (page) =>
   ok(await page.evaluate(() => !document.body.classList.contains('menu')), 'mobile: Escape closes menu');
   await page.click('#burger');
   await page.waitForTimeout(700);
-  await page.click('.main-nav a[href="#services"]');
-  await page.waitForTimeout(1800);
-  ok(await page.evaluate(() => !document.body.classList.contains('menu') && scrollY > 500), 'mobile: nav link closes menu and scrolls');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click('.main-nav a[href="/servicos"]');
+  await page.waitForURL('**/servicos', { timeout: 8000 });
+  await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  ok(await page.evaluate(() => !document.body.classList.contains('menu')), 'mobile: nav link opens its page with the menu closed');
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'reference/shots/mobile-hero.png' });
   ok(errors.length === 0, `mobile: no console errors ${errors.join(' | ')}`);
@@ -466,11 +468,11 @@ const visibleCards = (page) =>
   // anchor links are quick (hero is pinned for ~3600px, the jump to #contact must still take about a second)
   await p9.evaluate(() => window.scrollTo(0, 0));
   await p9.waitForTimeout(800);
-  await p9.click('.main-nav a[href="#services"]');
+  await p9.click('.hero-actions a[href="#work"]');
   const t0 = Date.now();
-  await p9.waitForFunction(() => Math.abs(document.querySelector('#services').getBoundingClientRect().top) < 40, null, { timeout: 8000 });
+  await p9.waitForFunction(() => Math.abs(document.querySelector('#work').getBoundingClientRect().top) < 40, null, { timeout: 8000 });
   const took = Date.now() - t0;
-  ok(took < 2200, `anchor: arrived at #services in ${took}ms`);
+  ok(took < 2200, `anchor: arrived at #work in ${took}ms`);
 
   // portfolio page
   await p9.goto(url + 'portfolio', { waitUntil: 'domcontentloaded' });
@@ -630,6 +632,36 @@ const visibleCards = (page) =>
   ok(Math.abs(nf.cardMid - 450) < 40, `404: message is vertically centred (${Math.round(nf.cardMid)}px)`);
   ok(errsN.length === 0, `404: no console errors ${errsN.join(' | ')}`);
   await ctxN.close();
+}
+
+// 13. services page: data-driven blocks, process steps, CTA
+{
+  const ctxS = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ps = await ctxS.newPage();
+  const errsS = [];
+  ps.on('console', (m) => m.type() === 'error' && errsS.push(m.text()));
+  ps.on('pageerror', (e) => errsS.push(e.message));
+  await ps.goto(url, { waitUntil: 'domcontentloaded' });
+  await ps.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await ps.waitForTimeout(1200);
+  await ps.click('.main-nav a[href="/servicos"]');
+  await ps.waitForURL('**/servicos', { timeout: 8000 });
+  await ps.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await ps.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await ps.waitForTimeout(2200);
+  ok((await ps.$eval('h1', (h) => h.innerText.replace(/\s+/g, ' ').trim())) === 'O que eu faço.', 'servicos: title');
+  const sv = await ps.evaluate(() => ({
+    blocks: document.querySelectorAll('.sv-block').length,
+    items: [...document.querySelectorAll('.sv-block')].map((b) => b.querySelectorAll('.sv-list li').length),
+    ids: [...document.querySelectorAll('.sv-block')].map((b) => b.id),
+    steps: document.querySelectorAll('.sb-values article').length,
+    wa: [...document.querySelectorAll('.sv-main .line-link')].every((a) => a.href.includes('wa.me/5561996727795?text=')),
+    twoCols: (() => { const m = document.querySelector('.sv-main').getBoundingClientRect(); const l = document.querySelector('.sv-list').getBoundingClientRect(); return l.left > m.right - 40; })(),
+  }));
+  ok(sv.blocks === 3 && sv.items.every((n) => n >= 3) && sv.ids.join() === 'product-design,ux-ui-design,web-development', `servicos: one block per service with its deliverables (${sv.items})`);
+  ok(sv.steps === 4 && sv.wa && sv.twoCols, 'servicos: 4 process steps, WhatsApp links with a message, text left and list right');
+  ok(errsS.length === 0, `servicos: no console errors ${errsS.join(' | ')}`);
+  await ctxS.close();
 }
 
 await browser.close();
