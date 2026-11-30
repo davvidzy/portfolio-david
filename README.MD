@@ -118,6 +118,14 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - Menu mobile: tela cheia, fundo sólido `#0A0D14`, links, redes sociais e botão de contato (`src/styles/header.css`, bloco `@media(max-width:1000px)`).
 - **CSS:** cada página carrega seu CSS por `<link rel="stylesheet">` no `<head>` (não por `import` no JS), para o preloader ficar preto desde o primeiro paint, também no dev.
 
+## Tipografia (design system)
+
+- Fontes: **Geist** (UI, títulos e texto, pesos 400 a 700) e **Instrument Serif** itálico (só o destaque `<em class="accent">`). Arquivos em `public/fonts/`.
+- Os valores ficam só em `src/styles/tokens.css` (`--text-<estilo>-size / -lh / -ls / -weight`: display, h1, h2, h3, h4, body-lg, body, label, nav, eyebrow, caption, data). **Qual elemento usa qual estilo** está só em `src/styles/typography.css`. Os outros CSS não escrevem font-size, line-height, letter-spacing, font-weight nem text-transform (um teste, `tests/typography.test.js`, falha se escreverem).
+- Regras: o accent só em títulos (display, h1, h2), de 1 a 3 palavras; caixa alta só em nav, eyebrow e botões pequenos; texto corrido até 68ch; títulos com `text-wrap: balance` e parágrafos com `pretty`.
+- Exceção: o logotipo ("avid." no header e o "avid" gigante do rodapé, fonte Sora) é arte, não estilo de texto.
+- Precisa de um estilo que não existe? Peça antes de criar (a regra do design system).
+
 ## Marca, cores e iluminação
 
 - **Logo "D":** azul `#4D8DFF` no header (com ponto laranja), gradiente azul metálico no preloader, favicon e rodapé. O caminho do SVG está em `src/partials/header.html` (sprite `#dmark`, gradiente `#metal`) e em `public/favicon.svg`. A versão 3D usa o mesmo desenho em `src/js/hero/monogram.js`. Header: o D + "avid." na fonte Sora (`public/fonts/sora700.woff2`).

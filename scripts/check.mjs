@@ -68,7 +68,8 @@ const visibleCards = (page) =>
     await pf.waitForTimeout(1200);
     ok((await visibleCards(pf)) === 8, 'work: 8 cards on the portfolio page');
     await pf.click('[data-filter="apps"]');
-    await pf.waitForTimeout(1500);
+    // the filter animation is slower when the machine is busy: wait for it instead of a fixed time
+    await pf.waitForFunction(() => [...document.querySelectorAll('.project-card')].filter((e) => getComputedStyle(e).display !== 'none').length === 3, null, { timeout: 5000 }).catch(() => {});
     ok((await visibleCards(pf)) === 3, 'work: filter apps shows 3');
     await pf.screenshot({ path: 'reference/shots/work-apps.png' });
     for (const f of ['websites', 'dashboards', 'apps', 'all']) await pf.click(`[data-filter="${f}"]`);
@@ -385,8 +386,11 @@ const visibleCards = (page) =>
   ok((await p8.$eval('.brand-word', (e) => getComputedStyle(e).fontFamily)).includes('brand'), 'brand: wordmark uses its own font');
   ok((await p8.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(10, 13, 20)', 'palette: page background is #0A0D14');
   ok((await p8.$eval('.header-cta', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 122, 47)', 'palette: call to action is #FF7A2F');
-  const italics = await p8.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).fontStyle === 'italic').length);
-  ok(italics === 0, `titles: nothing is italic (${italics})`);
+  // typography rules: italic only as the serif accent, inside h1/h2, 1 to 3 words
+  const italics = await p8.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).fontStyle === 'italic' && !(e.classList.contains('accent') && e.closest('h1,h2') && e.textContent.trim().split(/s+/).length <= 3)).length);
+  ok(italics === 0, `typography: italic only in the accent of titles (${italics} elsewhere)`);
+  ok((await p8.$eval('.accent', (e) => getComputedStyle(e).fontFamily)).includes('Instrument Serif'), 'typography: accent uses Instrument Serif');
+  ok((await p8.$eval('body', (e) => getComputedStyle(e).fontFamily)).startsWith('Geist'), 'typography: body uses Geist');
   const fav = await (await p8.request.get(url + 'favicon.svg')).text();
   ok(fav.includes('#0A0D14') && fav.includes('<path'), 'favicon: the D mark');
 

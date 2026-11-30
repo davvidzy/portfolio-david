@@ -3,8 +3,8 @@
 .svc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-7);align-items:start}
 .svc-text .section-head{max-width:none;margin-bottom:var(--s-5)}
 .svc-tabs{border-top:1px solid var(--line)}
-.svc-tab{display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:88px;border-bottom:1px solid var(--line);text-align:left;color:#ffffff73;transition:color .6s var(--ease);font-size:clamp(1.6rem,1.2rem + 1.4vw,2.2rem);letter-spacing:-.04em}
-.svc-tab small{font-size:var(--fs-small);letter-spacing:0;color:var(--mut);width:24px}
+.svc-tab{display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:88px;border-bottom:1px solid var(--line);text-align:left;color:#ffffff73;transition:color .6s var(--ease)}
+.svc-tab small{color:var(--mut);width:24px}
 .svc-tab:hover,.svc-tab[aria-selected="true"]{color:var(--cream)}
 /* hovering previews a service: the pinned one steps back while another is hovered */
 .svc-tabs:hover .svc-tab[aria-selected="true"]:not(:hover){color:#ffffff73}
@@ -12,7 +12,7 @@
 .svc-tab:hover small{color:var(--ac)}
 .svc-tab[aria-selected="true"] small{color:var(--ac)}
 .svc-body{display:flex;flex-direction:column;gap:var(--s-5);align-items:flex-start;margin-top:var(--s-5);min-height:140px}
-.svc-summary{font-size:var(--fs-lead);line-height:1.55;color:var(--soft);max-width:none}
+.svc-summary{color:var(--soft);max-width:none}
 .svc-panel[hidden]{display:none}
 
 /* image card on the right */
