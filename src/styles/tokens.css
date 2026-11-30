@@ -1,11 +1,13 @@
 :root{
-  /* palette: cream background, burnt-orange principal, petroleum secondary */
-  --cream:#F8EEDC;--ink:#1D1A16;--ac-base:#A8480E;--teal:#1F5C5A;--teal-dk:#0E2B2A;--teal-xdk:#091b1b;
-  --bg:var(--cream);--fg:var(--ink);--mut:#5B5145;--soft:#3B342B;
-  --line:#1d1a1626;--faint:#1d1a160d;--sand:#E9DDC6;
-  --ac:var(--ac-base);--ac-2:#8A3A09;--on-ac:var(--cream);
+  /* palette 60/30/10: 60% background #0A0D14, 30% surfaces and glow (navy and teal), 10% accent #FF7A2F */
+  --bg:#0A0D14;--surface:#111826;--surface-2:#182134;
+  --cream:#F2F0EA;--ink:#0A0D14; /* light text on dark, dark text on light or on the accent */
+  --fg:var(--cream);--mut:#98A2B3;--soft:#C8CEDA;
+  --line:#ffffff24;--faint:#ffffff0d;--grid:#ffffff0b;
+  --glow:#12A39A;--glow-2:#0B5E66; /* teal glow, same family as the green metal of the logo */
+  --ac:#FF7A2F;--ac-base:#FF7A2F;--ac-2:#FF9457;--on-ac:#0A0D14;
   --sans:"sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:"serif",Georgia,serif;
+  --brand:"brand","sans",system-ui,sans-serif;
   /* type scale */
   --fs-display:clamp(2.5rem,1.2rem + 5.5vw,5.5rem);
   --fs-h2:clamp(2.25rem,1.4rem + 3vw,3.75rem);
@@ -17,12 +19,5 @@
   --gutter:clamp(20px,4vw,48px);
   --maxw:1320px;
   --r:2px;
-  --ease:cubic-bezier(.2,.7,.2,1);
-}
-/* dark (petroleum) surfaces: hero, services, footer */
-.dark{
-  --fg:var(--cream);--mut:#C3CFC7;--soft:#DCE4DB;
-  --line:#f8eedc33;--faint:#f8eedc14;
-  --ac:#E8A06B; /* lighter tint of the principal: the plain principal barely separates from petroleum (1.31:1) */
-  color:var(--fg);
+  --ease:cubic-bezier(.22,.8,.24,1);
 }

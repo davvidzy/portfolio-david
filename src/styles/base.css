@@ -1,41 +1,42 @@
 @font-face{font-family:"sans";src:url(/fonts/sat400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"sans";src:url(/fonts/sat500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"sans";src:url(/fonts/sat700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"serif";src:url(/fonts/corm400i.ttf) format("truetype");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"serif";src:url(/fonts/corm500i.ttf) format("truetype");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"brand";src:url(/fonts/sora700.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);scroll-behavior:auto}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{background:var(--bg);color:var(--fg);font:400 var(--fs-body)/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{position:relative;background:var(--bg);color:var(--fg);font:400 var(--fs-body)/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* page-wide vertical rules (reference background): twelve faint columns behind everything */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/calc(100% / 12) 100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 img,video,svg{display:block;max-width:100%}
 ul{list-style:none}
 h1,h2,h3{font-weight:700;letter-spacing:-.04em;line-height:1.05}
 h2{font-size:var(--fs-h2)}
-i{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.3em;line-height:0;letter-spacing:0}
+i{font-style:normal}
 :focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-.skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--ink);color:var(--cream);padding:10px 14px}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--ac);color:var(--ink);padding:10px 14px}
 .skip-link:focus{top:12px}
 
-.wrap{width:100%;max-width:calc(var(--maxw) + var(--gutter)*2);margin-inline:auto;padding-inline:var(--gutter)}
+.wrap{position:relative;z-index:1;width:100%;max-width:calc(var(--maxw) + var(--gutter)*2);margin-inline:auto;padding-inline:var(--gutter)}
 .section{position:relative;padding-block:var(--section-y)}
 .section-head{display:flex;flex-direction:column;gap:var(--s-3);margin-bottom:var(--s-6);max-width:46rem}
 .eyebrow{font-size:var(--fs-eyebrow);line-height:1.3;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .lead{font-size:var(--fs-lead);line-height:1.55;color:var(--soft);max-width:36rem}
 
-.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 var(--s-4);border-radius:var(--r);border:1px solid transparent;font-size:var(--fs-body);font-weight:500;white-space:nowrap;transition:background .3s,color .3s,border-color .3s}
-.button--primary{background:var(--ac-base);color:var(--cream)}
+/* section glow (reference background): a soft teal light bleeding in from one edge */
+.glow{position:absolute;pointer-events:none;z-index:0}
+
+.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 var(--s-4);border-radius:var(--r);border:1px solid transparent;font-size:var(--fs-body);font-weight:500;white-space:nowrap;transition:background .5s var(--ease),color .5s var(--ease),border-color .5s var(--ease)}
+.button--primary{background:var(--ac);color:var(--ink)}
 .button--primary:hover{background:var(--ac-2)}
-.dark .button--primary{background:var(--cream);color:var(--teal-dk)}
-.dark .button--primary:hover{background:var(--ac-base);color:var(--cream)}
 .button--ghost{background:transparent;border-color:var(--line);color:var(--fg)}
-.button--ghost:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-.dark .button--ghost:hover{background:var(--cream);color:var(--teal-dk);border-color:var(--cream)}
-/* translucent on dark, fills with the principal on hover (reference hero button) */
-.button--soft{background:#f8eedc1f;border-color:#f8eedc33;color:var(--cream)}
-.button--soft:hover{background:var(--ac-base);border-color:var(--ac-base)}
+.button--ghost:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+/* translucent, fills with the accent on hover (reference hero button) */
+.button--soft{background:#ffffff1a;border-color:#ffffff2e;color:var(--cream)}
+.button--soft:hover{background:var(--ac);border-color:var(--ac);color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .btn-roll{display:inline-flex}
 .btn-char{position:relative;display:inline-block;overflow:hidden;height:1.3em;line-height:1.3;vertical-align:top;white-space:pre}
@@ -44,7 +45,7 @@ i{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.3em;lin
 
 /* roll hover */
 .roll{position:relative;display:inline-block;overflow:hidden;vertical-align:top;line-height:1.3;height:1.3em;white-space:pre}
-.roll>span{display:block;transition:transform .45s var(--ease)}
+.roll>span{display:block;transition:transform .7s var(--ease)}
 .roll>span+span{position:absolute;left:0;top:100%}
 a:hover>.roll>span,button:hover .roll>span,a:focus-visible>.roll>span{transform:translateY(-100%)}
 
@@ -58,14 +59,14 @@ a:hover>.roll>span,button:hover .roll>span,a:focus-visible>.roll>span{transform:
 
 /* glass-edge images: the fill layer overshoots its box and is clipped to the curve by glass-edges.js */
 [data-glass]{position:relative}
-.glass-fill{position:absolute;inset:0;overflow:hidden;background:var(--cover,var(--sand))}
-.glass-fill img,.glass-fill video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;opacity:.3}
+.glass-fill{position:absolute;inset:0;overflow:hidden;background:var(--cover,var(--surface-2))}
+.glass-fill img,.glass-fill video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:.22}
 .chips{position:absolute;top:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .chips li{background:var(--cream);color:var(--ink);font:500 11px/19px var(--sans);padding:0 7px}
 
-/* reference "Learn More" link: line on top, label and arrow below (animation in line-links.js) */
+/* "Learn more ——— →" link (reference): line on top, label and arrow below (animation in line-links.js) */
 .line-link{display:block;width:100%;max-width:34rem;color:var(--fg)}
-.ll-top{display:block;height:1px;background:currentColor}
+.ll-top{display:block;height:1px;background:currentColor;opacity:.55}
 .ll-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);padding-top:var(--s-3)}
 .ll-label{position:relative;display:block;overflow:hidden;height:1.4em;line-height:1.4;font-weight:500}
 .ll-label>span{display:block;white-space:nowrap}
@@ -75,8 +76,10 @@ a:hover>.roll>span,button:hover .roll>span,a:focus-visible>.roll>span{transform:
 .line-link--lg .ll-label{height:1.3em;line-height:1.3;font-size:clamp(1.6rem,1rem + 2vw,3rem);letter-spacing:-.03em;font-weight:400}
 
 /* placeholder tones for covers */
-.tone-teal{--cover:linear-gradient(135deg,#2f8582,#0E2B2A)}
-.tone-orange{--cover:linear-gradient(135deg,#C9631F,#8A3A09)}
-.tone-ink{--cover:linear-gradient(135deg,#3b342b,#1D1A16)}
-.tone-sand{--cover:linear-gradient(135deg,#F3E4C8,#DCC9A5)}
+.tone-teal{--cover:linear-gradient(135deg,#1e7f78,#0a2b30)}
+.tone-orange{--cover:linear-gradient(135deg,#e8681f,#7a2f0a)}
+.tone-ink{--cover:linear-gradient(135deg,#222c42,#0d1220)}
+.tone-sand{--cover:linear-gradient(135deg,#46536b,#1b2334)}
 
+/* metal gradient of the D mark: hidden sprite, animated by metal.js */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
