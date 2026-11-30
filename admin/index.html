@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel de projetos</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Painel de projetos</h1>
+    <p class="hint">Só funciona no seu computador (<code>npm run painel</code>). Ao salvar, o site recarrega sozinho.</p>
+  </div>
+  <div class="top-actions">
+    <span id="state" class="state"></span>
+    <button id="save" class="btn primary" type="button">Salvar alterações</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <button id="add" class="btn primary block" type="button">+ Novo projeto</button>
+    <ol id="list" class="list"></ol>
+    <p class="hint small">A ordem da lista é a ordem do site. Use as setas para mudar.</p>
+  </aside>
+  <main id="editor" class="editor" aria-live="polite"></main>
+</div>
+
+<div id="msg" class="msg" role="status" hidden></div>
+<script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

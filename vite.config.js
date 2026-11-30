@@ -1,16 +1,17 @@
 import { defineConfig } from 'vite';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, basename, dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { services } from './src/data/services.js';
 import { testimonials } from './src/data/testimonials.js';
 import { renderCard } from './src/js/lib/render-card.js';
 import { projectDocument } from './src/js/lib/project-page.js';
+import { CATEGORIES } from './src/data/projects.js';
+import { createAdminApi } from './scripts/admin-api.mjs';
 import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderServicePage, renderTestimonials } from './src/js/lib/render-sections.js';
 
-const DATA = resolve('src/data/projects.js');
-const loadProjects = async (bust = '') => (await import(`${pathToFileURL(DATA).href}${bust}`)).projects;
-let projects = await loadProjects();
+const DATA = resolve('src/data/projects.json');
+const loadProjects = () => JSON.parse(readFileSync(DATA, 'utf8')); // read from disk each time, so edits show up at once
+let projects = loadProjects();
 
 /**
  * Public address of the site. `indexable: false` keeps search engines out (noindex + robots.txt
@@ -29,7 +30,7 @@ const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, proje
 
 /**
  * Every project gets its page from one template (src/templates/projeto.html) and its fields in
- * src/data/projects.js. The pages (/<slug>) are virtual: no file exists on disk. The dev server
+ * src/data/projects.json. The pages (/<slug>) are virtual: no file exists on disk. The dev server
  * answers them from memory and the build takes them as inputs, so they go through the same Vite
  * pipeline (CSS, scripts, markers) as index.html and portfolio/index.html.
  */
@@ -70,7 +71,7 @@ function projectPagesPlugin() {
       server.watcher.add([DATA, TEMPLATE]);
       server.watcher.on('change', async (f) => {
         if (![DATA, TEMPLATE].includes(resolve(f))) return;
-        projects = await loadProjects(`?t=${Date.now()}`);
+        projects = loadProjects();
         server.ws.send({ type: 'full-reload' });
       });
     },
@@ -82,11 +83,11 @@ function projectPagesPlugin() {
  * (in production the host does it with dist/404.html).
  */
 function notFoundPlugin() {
-  const isUnknownPage = (req) => {
+  const isUnknownPage = (req, extra = []) => {
     if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
     const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
     if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
-    const known = ['/portfolio', '/servicos', '/sobre', '/contato', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    const known = ['/portfolio', '/servicos', '/sobre', '/contato', ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
     return !known.includes(path);
   };
   const send = (res, html) => {
@@ -98,7 +99,7 @@ function notFoundPlugin() {
     name: 'not-found',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (!isUnknownPage(req)) return next();
+        if (!isUnknownPage(req, ['/admin'])) return next(); // /admin is the local panel (adminPlugin)
         try {
           send(res, await server.transformIndexHtml('/404.html', readFileSync(resolve('404.html'), 'utf8')));
         } catch (err) {
@@ -116,6 +117,30 @@ function notFoundPlugin() {
   };
 }
 
+/**
+ * Local projects panel: /admin in the dev server only (`npm run painel`). Edits src/data/projects.jsonon
+ * and uploads images to public/projetos/. It does not exist in the build (apply: 'serve').
+ */
+function adminPlugin() {
+  return {
+    name: 'admin-panel',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__admin', createAdminApi({ dataFile: DATA, uploadRoot: resolve('public/projetos'), categories: CATEGORIES }));
+      server.middlewares.use(async (req, res, next) => {
+        const path = (req.url ?? '').split('?')[0];
+        if (path !== '/admin' && path !== '/admin/') return next();
+        try {
+          res.setHeader('Content-Type', 'text/html');
+          res.end(await server.transformIndexHtml('/admin/', readFileSync(resolve('admin/index.html'), 'utf8')));
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
+
 /** Canonical and social tags in every page, plus robots.txt and sitemap.xml in the build. */
 function seoPlugin() {
   const attr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -126,7 +151,7 @@ function seoPlugin() {
       order: 'post',
       handler(html, ctx) {
         const path = (ctx.path ?? '/').split('?')[0].replace(/index\.html$/, '').replace(/\/$/, '') || '/';
-        if (path === '/404.html') return html; // the 404 page already says noindex
+        if (path === '/404.html' || path === '/admin') return html; // the 404 page already says noindex; the panel is local
         const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? SITE.name;
         const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
         const url = SITE.url + (path === '/' ? '/' : path);
@@ -189,7 +214,7 @@ function sectionsPlugin() {
 }
 
 export default defineConfig({
-  plugins: [projectPagesPlugin(), notFoundPlugin(), sectionsPlugin(), seoPlugin()],
+  plugins: [projectPagesPlugin(), adminPlugin(), notFoundPlugin(), sectionsPlugin(), seoPlugin()],
   optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'gsap/SplitText', 'gsap/Flip', 'lenis', 'three'] }, // pre-bundled up front: no mid-session reload when three.js loads lazily
   build: {
     chunkSizeWarningLimit: 700, // three.js is lazy-loaded in its own chunk

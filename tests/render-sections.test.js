@@ -5,8 +5,9 @@ import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCar
 
 test('filters show counts and All is pressed', () => {
   const html = renderFilters(projects);
-  expect(html).toContain('data-filter="all" aria-pressed="true">Todos<sup>8</sup>');
-  expect(html).toContain('data-filter="dashboards" aria-pressed="false">Dashboards<sup>2</sup>');
+  const dashboards = projects.filter((p) => p.category === 'dashboards').length;
+  expect(html).toContain(`data-filter="all" aria-pressed="true">Todos<sup>${projects.length}</sup>`);
+  expect(html).toContain(`data-filter="dashboards" aria-pressed="false">Dashboards<sup>${dashboards}</sup>`);
 });
 test('one tab and one panel per service, only first visible', () => {
   expect(renderServiceTabs(services).match(/role="tab"/g)).toHaveLength(3);

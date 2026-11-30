@@ -11,7 +11,7 @@
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",
     "check": "node scripts/check.mjs",
-    "novo-projeto": "node scripts/novo-projeto.mjs"
+    "painel": "vite --open /admin"
   },
   "dependencies": {
     "gsap": "^3.15.1",

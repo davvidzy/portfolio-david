@@ -11,7 +11,7 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 | `npm run preview` | Serve the build locally |
 | `npm test` | Unit tests (Vitest) |
 | `npm run check` | Browser checks on the build (Playwright + system Chrome): pin, 3D, filter, tabs, carousel, menu, cookie, reduced motion, no-WebGL. Run `npm run build` first |
-| `npm run novo-projeto` | Pergunta os dados de um projeto novo, copia as imagens e cadastra o projeto |
+| `npm run painel` | Painel local para criar, editar, ordenar e excluir projetos e enviar imagens (abre em `/admin`, só no seu computador) |
 | `npm run shots` | Screenshots at 1440 and 390 px in `reference/shots/` |
 
 ## Structure
@@ -25,7 +25,8 @@ contato/index.html     Contact page (form without destination yet)
 404.html               Not found page (header + message, one screen, no footer)
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
-src/data/             projects.js, services.js, testimonials.js  <- edit content here
+src/data/             projects.json (edited by the local panel), services.js, testimonials.js  <- edit content here
+admin/                local projects panel (dev server only, never in the build)
 src/styles/           tokens.css (colors, type scale, spacing) + one file per section;
                       pages/{home,portfolio,project}.css list which files each page loads
 src/partials/         head.html (meta, fonts, boot script), curtain, header, footer, cookie
@@ -38,7 +39,7 @@ reference/            original site used as a reference (git-ignored)
 
 ## Editing content
 
-- **Projects:** `src/data/projects.js` (fields documented below in "Portfolio e páginas de projeto"). Counts in the filter update automatically.
+- **Projects:** use the local panel (`npm run painel`) or edit `src/data/projects.json` by hand (fields documented below in "Portfolio e páginas de projeto"). Counts in the filter update automatically.
 - **Services:** `src/data/services.js` (tabs and panels are generated from it).
 - **Testimonials:** `src/data/testimonials.js`. The carousel adapts to the number of items.
 - **Contact links:** `src/js/lib/contact.js` for the helpers; the links in `index.html` are plain URLs.
@@ -59,12 +60,13 @@ O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `p
 
 ## Portfolio e páginas de projeto
 
-- **`/portfolio`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `featured: true` em `src/data/projects.js`.
+- **`/portfolio`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `"featured": true` em `src/data/projects.json`.
 - **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N`) são virtuais: nenhum arquivo é criado na raiz. O `vite.config.js` (plugin `project-pages`) responde por elas no dev e as inclui como entradas no `npm run build`. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
-- **Para adicionar um projeto (jeito simples):** rode `npm run novo-projeto` e responda às perguntas (título, categoria, ano, serviços, resumo, cliente, link, ferramentas, se vai na home). Arraste a capa e as imagens da galeria para a janela do terminal: o script copia para `public/projetos/<slug>/` e cria a entrada em `src/data/projects.js`. O card aparece no portfolio e a página `/<slug>` é criada. O que você pular fica provisório e pode ser editado depois.
-- **Jeito manual:** inclua um objeto em `src/data/projects.js` com um `slug` novo (campos abaixo).
+- **Para adicionar ou editar projetos (jeito simples):** rode `npm run painel`. Abre o painel em `http://localhost:5173/admin`: lista de projetos à esquerda (as setas mudam a ordem do site), formulário à direita (título, endereço, categoria, serviços, resumo, "mostrar na home", capa, página do projeto, seções de texto e galeria). Arraste as imagens para as áreas tracejadas: elas vão para `public/projetos/<endereço>/`. Clique em "Salvar alterações" e o site de teste recarrega. O painel só existe no servidor local: não vai para o build nem para o site publicado, e só aceita conexões de `localhost`.
+- **Para publicar:** o painel só altera arquivos locais (`src/data/projects.json` e `public/projetos/`). Faça commit e push na `main`: o GitHub Actions gera o site e a Hostinger atualiza.
+- **Jeito manual:** edite `src/data/projects.json` (uma lista de objetos, um por projeto, com um `slug` novo).
 
-Campos de cada projeto em `src/data/projects.js`:
+Campos de cada projeto em `src/data/projects.json` (o painel preenche tudo isto):
 
 ```js
 {
@@ -135,7 +137,7 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 
 O site é estático: o que vai para o servidor é o conteúdo de `dist/` (`npm run build`), incluindo o `.htaccess` (https, sem www, página 404, cache e compressão). Hospedagem compartilhada não roda `npm`, então o build precisa acontecer antes.
 
-1. **Build automático no GitHub:** crie `.github/workflows/deploy.yml` que, a cada push na `main`, roda `npm ci`, `npm test`, `npm run build` e publica `dist/` na branch `deploy` (ação `peaceiris/actions-gh-pages@v4` com `publish_branch: deploy`, `publish_dir: ./dist`, `force_orphan: true`, Node 22, `permissions: contents: write`).
+1. **Build automático no GitHub:** já existe em `.github/workflows/deploy.yml`. A cada push na `main` ele roda `npm ci`, `npm test`, `npm run build` e publica `dist/` na branch `deploy` (ação `peaceiris/actions-gh-pages@v4`). Depois do primeiro push, confira em GitHub > Actions que ele passou e que a branch `deploy` foi criada.
 2. **Hostinger (hPanel > Avançado > Git):** repositório `https://github.com/davvidzy/portfolip-david.git`, branch `deploy`, pasta de instalação vazia (raiz de `public_html`). Ative a implantação automática (webhook do hPanel em GitHub > Settings > Webhooks). Se o repositório for privado, cadastre a chave SSH que o hPanel mostra como *deploy key*.
 3. **Sem GitHub Actions:** rode `npm run build` e envie o conteúdo de `dist/` (com o `.htaccess`, arquivo oculto) para `public_html` pelo Gerenciador de Arquivos ou FTP.
 4. **Domínio:** aponte `daviddesignerweb.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.

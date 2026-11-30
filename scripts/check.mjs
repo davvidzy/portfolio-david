@@ -1,7 +1,13 @@
 // Behaviour checks against the built site (run `npm run build` first): npm run check
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+
+// project counts come from the data, so adding a project does not break the checks
+const PROJECTS = JSON.parse(readFileSync('src/data/projects.json', 'utf8'));
+const N_ALL = PROJECTS.length;
+const N_FEATURED = PROJECTS.filter((p) => p.featured).length;
+const N_APPS = PROJECTS.filter((p) => p.category === 'apps').length;
 
 mkdirSync('reference/shots', { recursive: true });
 const server = await preview({ preview: { port: 4174, open: false } });
@@ -57,7 +63,7 @@ const visibleCards = (page) =>
 
   await page.evaluate(() => document.querySelector('#work').scrollIntoView());
   await page.waitForTimeout(1200);
-  ok((await visibleCards(page)) === 4, 'work: home shows the 4 featured projects');
+  ok((await visibleCards(page)) === N_FEATURED, `work: home shows the ${N_FEATURED} featured projects`);
   {
     // filters live on the portfolio page
     const pf = await ctx.newPage();
@@ -66,15 +72,15 @@ const visibleCards = (page) =>
     await pf.waitForTimeout(2200);
     await pf.evaluate(() => document.querySelector('#grid').scrollIntoView());
     await pf.waitForTimeout(1200);
-    ok((await visibleCards(pf)) === 8, 'work: 8 cards on the portfolio page');
+    ok((await visibleCards(pf)) === N_ALL, `work: ${N_ALL} cards on the portfolio page`);
     await pf.click('[data-filter="apps"]');
     // the filter animation is slower when the machine is busy: wait for it instead of a fixed time
-    await pf.waitForFunction(() => [...document.querySelectorAll('.project-card')].filter((e) => getComputedStyle(e).display !== 'none').length === 3, null, { timeout: 5000 }).catch(() => {});
-    ok((await visibleCards(pf)) === 3, 'work: filter apps shows 3');
+    await pf.waitForFunction((n) => [...document.querySelectorAll('.project-card')].filter((e) => getComputedStyle(e).display !== 'none').length === n, N_APPS, { timeout: 5000 }).catch(() => {});
+    ok((await visibleCards(pf)) === N_APPS, `work: filter apps shows ${N_APPS}`);
     await pf.screenshot({ path: 'reference/shots/work-apps.png' });
     for (const f of ['websites', 'dashboards', 'apps', 'all']) await pf.click(`[data-filter="${f}"]`);
     await pf.waitForTimeout(1800);
-    ok((await visibleCards(pf)) === 8, 'work: rapid filter clicks end on all=8, none stuck hidden');
+    ok((await visibleCards(pf)) === N_ALL, 'work: rapid filter clicks end on all, none stuck hidden');
     ok(
       (await pf.$$eval('.project-card', (els) => els.every((e) => e.style.position !== 'absolute'))),
       'work: no card left absolutely positioned after Flip'
@@ -424,7 +430,7 @@ const visibleCards = (page) =>
   await p8.waitForTimeout(600);
   await p8.evaluate(() => window.scrollBy(0, 700));
   await p8.waitForTimeout(1800);
-  ok((await p8.$$('.project-card .ll-top')).length === 4, 'cards: every title has the line');
+  ok((await p8.$$('.project-card .ll-top')).length === N_FEATURED, 'cards: every title has the line');
   const row = await p8.$eval('.project-card:nth-child(2) .project-row', (r) => { const b = r.getBoundingClientRect(); return { x: b.x + 30, y: b.y + 20, w: b.width }; });
   const lineW = await p8.$eval('.project-card:nth-child(2) .ll-top', (l) => l.getBoundingClientRect().width);
   ok(Math.abs(lineW - row.w) < 2, `cards: line runs from the title to the year (${Math.round(lineW)} of ${Math.round(row.w)}px)`);
@@ -478,9 +484,9 @@ const visibleCards = (page) =>
   await p9.goto(url + 'portfolio', { waitUntil: 'domcontentloaded' });
   await p9.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
   await p9.waitForTimeout(2000);
-  ok((await p9.$$('#grid .project-card')).length === 8, 'portfolio: all 8 projects');
+  ok((await p9.$$('#grid .project-card')).length === N_ALL, `portfolio: all ${N_ALL} projects`);
   ok((await p9.$$('.filter')).length === 4, 'portfolio: filters');
-  ok((await p9.$$eval('#grid .project-card', (cs) => cs.every((c) => /^\/projeto-\d+$/.test(c.getAttribute('href')) && c.hasAttribute('data-page')))), 'portfolio: every card opens its own page');
+  ok((await p9.$$eval('#grid .project-card', (cs) => cs.every((c) => /^\/[a-z0-9-]+$/.test(c.getAttribute('href')) && c.hasAttribute('data-page')))), 'portfolio: every card opens its own page');
 
   // every project page has the same structure
   for (let n = 1; n <= 8; n++) {
