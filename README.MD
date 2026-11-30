@@ -99,8 +99,9 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 
 ## Transições
 
-- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados que avança da esquerda para a direita, rápido no começo e desacelerando perto de preencher a tela, com o logo pulsando entre a entrada e a saída). Links internos para outra página passam por ele; links `#` não.
+- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados em pirâmide que sobe de baixo para cima, explosiva no começo e desacelerando bem no final, ~0,5 s; o logo aparece assim que a frente passa do meio da tela). A grade tem linhas extras abaixo da tela e o curtain usa `100lvh`, para tampar a área sob a barra do Safari no iPhone. Os tempos estão em `src/js/lib/curtain-math.js` (`SWEEP`, `POWER`). Links internos passam por ele; links `#` não.
 - Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. Só aparece enquanto a página rola, e a distorção cresce com a velocidade do scroll (parado, as imagens são retângulos normais). As laterais abrem em curva perto do topo e do rodapé da tela.
+- Hover dos botões e dos links do menu do header: o texto sobe letra por letra (`src/js/buttons.js`).
 - Botão em linha (títulos dos cards e "Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.
 - "Scroll para baixo" no hero: `src/js/hero/hint.js`. Aparece 1 s depois de a página carregar e some no primeiro scroll.
 - Menu mobile: tela cheia, fundo sólido `#0A0D14`, links, redes sociais e botão de contato (`src/styles/header.css`, bloco `@media(max-width:1000px)`).

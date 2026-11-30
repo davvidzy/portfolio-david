@@ -321,7 +321,7 @@ const visibleCards = (page) =>
   await p0.click('.project-card[data-page]');
   await p0.waitForTimeout(500);
   ok(await p0.$eval('#curtain', (c) => getComputedStyle(c).display !== 'none'), 'transition: curtain covers the page after clicking a project');
-  await p0.screenshot({ path: 'reference/shots/transition-cover.png' });
+  await p0.screenshot({ path: 'reference/shots/transition-cover.png' }).catch(() => {}); // the cover is quick now: the page may already be leaving
   await p0.waitForURL('**/projeto-1', { timeout: 8000 });
   ok(true, 'transition: navigates to the project page');
   await p0.waitForTimeout(400);

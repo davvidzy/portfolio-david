@@ -1,15 +1,25 @@
 import gsap from 'gsap';
-import { mm, MQ, $$ } from './lib/motion.js';
+import { mm, MQ, $, $$ } from './lib/motion.js';
 
 /**
  * Reference button hover: the label rolls letter by letter (each character slides up and its twin
  * slides in from below, left to right) while the fill changes; hover-out plays it back.
+ * Used by the buttons and by the header menu links.
  */
+const TARGETS = '.button, .main-nav > a';
+
+/** Text to roll, or null when the element keeps the plain hover (buttons with icons). */
+function labelOf(el) {
+  if (el.matches('.main-nav > a')) return $('.roll > span', el)?.textContent.trim() ?? null; // the old word roll holds the text twice
+  return el.children.length ? null : el.textContent.trim();
+}
+
 export function initButtons() {
   mm.add(`${MQ.motion} and (hover: hover)`, () => {
-    const undo = $$('.button').map((btn) => {
-      if (btn.children.length) return () => {}; // buttons with icons keep the plain hover
-      const text = btn.textContent.trim();
+    const undo = $$(TARGETS).map((btn) => {
+      const text = labelOf(btn);
+      if (!text) return () => {};
+      const original = btn.innerHTML;
       btn.textContent = '';
       const sr = document.createElement('span');
       sr.className = 'sr-only';
@@ -20,7 +30,7 @@ export function initButtons() {
       for (const ch of text) {
         const c = document.createElement('span');
         c.className = 'btn-char';
-        const glyph = ch === ' ' ? ' ' : ch;
+        const glyph = ch === ' ' ? ' ' : ch;
         const a = document.createElement('span');
         const b = document.createElement('span');
         a.textContent = glyph;
@@ -44,7 +54,7 @@ export function initButtons() {
         btn.removeEventListener('pointerleave', leave);
         btn.removeEventListener('focus', enter);
         btn.removeEventListener('blur', leave);
-        btn.textContent = text;
+        btn.innerHTML = original;
       };
     });
     return () => undo.forEach((fn) => fn());

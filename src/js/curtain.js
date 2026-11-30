@@ -5,15 +5,16 @@ import { setMetalSpeed } from './metal.js';
 
 /**
  * Preloader and page transition (reference: a screen of square tiles. Each tile flashes the accent
- * colour, then turns black on the way in or disappears on the way out. Both fronts sweep from left to
- * right, fast at first and slowing down as the screen fills, see lib/curtain-math.js. The logo pulses
- * on the black screen between).
+ * colour, then turns black on the way in or disappears on the way out. Both fronts rise from the bottom
+ * as a pyramid, explosive at first and slowing down as they reach the top, see lib/curtain-math.js.
+ * The logo shows up as soon as the front passes the middle of the screen and pulses on the black screen).
  */
 const COLS = 14;
 const ACCENT = '#FF7A2F';
 const BG = '#0A0D14';
 const KEY = 'curtain-from-page';
-const FLASH = 0.16; // seconds a tile stays in the accent colour
+const FLASH = 0.1; // seconds a tile stays in the accent colour
+const OVERSHOOT = 240; // px of tiles below the screen: on iPhone Safari the page shows through under the toolbar
 
 let el = null;
 let grid = null;
@@ -21,15 +22,22 @@ let logo = null;
 const burst = () => dispatchEvent(new Event('dmark:burst')); // the 3D logo whips around with the curtain
 let pulse = null;
 let tiles = []; // { el, c, r }
-let rows = 0;
+let rows = 0; // rows of the grid, the bottom ones are below the screen
+let belowRows = 0;
+let visibleRows = 0;
 let enabled = false;
 
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+/** Seconds before tile (c, r) flips: counted from the bottom row of the screen. */
+const delayOf = (c, r) => tileDelay(c, rows - 1 - r - belowRows, COLS, visibleRows);
 const done = (tl) => new Promise((resolve) => tl.eventCallback('onComplete', resolve));
 
 function build(covering) {
   const size = Math.ceil(innerWidth / COLS);
-  rows = Math.ceil(innerHeight / size);
+  const height = Math.max(innerHeight, el.clientHeight); // the curtain is as tall as the large viewport (100lvh)
+  belowRows = Math.floor(OVERSHOOT / size);
+  visibleRows = Math.ceil(height / size);
+  rows = Math.ceil((height + OVERSHOOT) / size);
   grid.replaceChildren();
   grid.style.gridTemplateColumns = `repeat(${COLS}, ${size}px)`;
   grid.style.gridAutoRows = `${size}px`;
@@ -62,7 +70,6 @@ export function initCurtain() {
   el.prepend(grid);
   logo = $('.curtain-logo', el);
   build(true);
-  el.classList.add('is-ready');
   pulse = gsap.fromTo(logo, { opacity: 0.35 }, { opacity: 1, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut' });
   setMetalSpeed(4);
   // the metal logo leans toward the pointer, even on the black screen
@@ -90,11 +97,12 @@ export function revealCurtain({ hold = 1.1, wait = Promise.resolve() } = {}) {
   const finished = (async () => {
     await Promise.all([sleep(hold), wait]);
     pulse?.kill();
-    gsap.to(logo, { opacity: 0, scale: 0.8, duration: 0.5, ease: 'power2.in' });
+    el.classList.add('is-ready'); // the black backdrop goes away, only the tiles cover the page now
+    gsap.to(logo, { opacity: 0, scale: 0.8, duration: 0.3, ease: 'power2.in' });
     const tl = gsap.timeline();
     tiles.forEach(({ el: t, c, r }) => {
-      const d = tileDelay(c, r, COLS, rows, 'reveal');
-      tl.to(t, { backgroundColor: ACCENT, duration: 0.12, ease: 'none' }, d).to(t, { opacity: 0, duration: 0.34, ease: 'power1.inOut' }, d + FLASH * 0.6);
+      const d = delayOf(c, r);
+      tl.to(t, { backgroundColor: ACCENT, duration: 0.07, ease: 'none' }, d).to(t, { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, d + FLASH * 0.5);
     });
     burst();
     setMetalSpeed(1);
@@ -105,10 +113,11 @@ export function revealCurtain({ hold = 1.1, wait = Promise.resolve() } = {}) {
   return { started, finished };
 }
 
-/** Plays the way in (V front), then resolves; the caller navigates. */
+/** Plays the way in (front rising from the bottom), then resolves; the caller navigates. */
 export async function coverCurtain() {
   if (!enabled) return;
   el.style.display = 'block';
+  el.classList.add('is-ready');
   pulse?.kill();
   build(false);
   gsap.set(logo, { opacity: 0, scale: 1 });
@@ -116,12 +125,14 @@ export async function coverCurtain() {
   burst();
   const tl = gsap.timeline();
   tiles.forEach(({ el: t, c, r }) => {
-    const d = tileDelay(c, r, COLS, rows, 'cover');
-    tl.fromTo(t, { opacity: 0, backgroundColor: ACCENT }, { opacity: 1, duration: 0.14, ease: 'power1.out' }, d).to(t, { backgroundColor: BG, duration: 0.3, ease: 'power1.inOut' }, d + FLASH * 0.6);
+    const d = delayOf(c, r);
+    tl.fromTo(t, { opacity: 0, backgroundColor: ACCENT }, { opacity: 1, duration: 0.07, ease: 'power1.out' }, d).to(t, { backgroundColor: BG, duration: 0.2, ease: 'power1.inOut' }, d + FLASH * 0.5);
   });
+  // the logo appears as soon as the front passes the middle of the screen
+  const middle = tileDelay((COLS - 1) / 2, visibleRows / 2, COLS, visibleRows);
+  tl.add(() => gsap.fromTo(logo, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' }), middle);
   await done(tl);
-  gsap.fromTo(logo, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' });
-  await sleep(0.45);
+  await sleep(0.25);
 }
 
 /** True when this page was reached through the curtain (so the logo beat can be short). */
@@ -159,6 +170,7 @@ export function bindPageLinks() {
     if (!e.persisted) return;
     leaving = false;
     el.style.display = 'block';
+    el.classList.remove('is-ready');
     build(true);
     revealCurtain({ hold: 0.1 });
   });
