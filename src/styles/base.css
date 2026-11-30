@@ -1,0 +1,47 @@
+@font-face{font-family:"sans";src:url(/fonts/sat400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"sans";src:url(/fonts/sat500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"sans";src:url(/fonts/sat700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"serif";src:url(/fonts/corm400i.ttf) format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"serif";src:url(/fonts/corm500i.ttf) format("truetype");font-weight:500;font-style:italic;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--bg);color:var(--fg);font:400 var(--fs-body)/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+img,video,svg{display:block;max-width:100%}
+ul{list-style:none}
+h1,h2,h3{font-weight:700;letter-spacing:-.04em;line-height:1.05}
+h2{font-size:var(--fs-h2)}
+i{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.3em;line-height:0;letter-spacing:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--ink);color:var(--cream);padding:10px 14px}
+.skip-link:focus{top:12px}
+
+.wrap{width:100%;max-width:calc(var(--maxw) + var(--gutter)*2);margin-inline:auto;padding-inline:var(--gutter)}
+.section{position:relative;padding-block:var(--section-y)}
+.section-head{display:flex;flex-direction:column;gap:var(--s-3);margin-bottom:var(--s-6);max-width:46rem}
+.eyebrow{font-size:var(--fs-eyebrow);line-height:1.3;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.lead{font-size:var(--fs-lead);line-height:1.55;color:var(--soft);max-width:36rem}
+
+.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 var(--s-4);border-radius:var(--r);font-size:var(--fs-body);font-weight:500;white-space:nowrap;transition:filter .3s,background .3s,border-color .3s}
+.button--primary{background:var(--ac-base);color:var(--cream)}
+.dark .button--primary{background:var(--cream);color:var(--teal-dk)}
+.button--ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.button:hover{filter:brightness(1.15)}
+.button--ghost:hover{background:var(--faint)}
+
+/* roll hover */
+.roll{position:relative;display:inline-block;overflow:hidden;vertical-align:top;line-height:1.3;height:1.3em;white-space:pre}
+.roll>span{display:block;transition:transform .45s var(--ease)}
+.roll>span+span{position:absolute;left:0;top:100%}
+a:hover>.roll>span,button:hover .roll>span,a:focus-visible>.roll>span{transform:translateY(-100%)}
+
+/* initial states: only when motion is allowed and JS has not failed */
+.js-motion [data-reveal]{opacity:0}
+.js-motion .hero-intro h1,.js-motion .hero-sub,.js-motion .hero-actions{opacity:0}
+.js-failed [data-reveal],.js-failed .chapter,.js-failed .hero-intro h1,.js-failed .hero-sub,.js-failed .hero-actions{opacity:1!important}
+
+@media(max-width:600px){.roll>span+span{display:none}.roll{height:auto;overflow:visible}.roll>span{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

@@ -1,0 +1,6 @@
+.about{background:var(--bg)}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--s-5)}
+.about-col{display:flex;flex-direction:column;gap:var(--s-4);max-width:50rem}
+.about-col p{font-size:clamp(1.1rem,1rem + .5vw,1.3rem);line-height:1.5;color:var(--mut)}
+.about-links{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-2)}
+@media(max-width:1000px){.about-grid{grid-template-columns:1fr}}

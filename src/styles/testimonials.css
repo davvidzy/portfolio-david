@@ -1,0 +1,16 @@
+.tt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--s-7);align-items:start}
+.tt-grid .section-head{margin-bottom:0}
+.tt-view{overflow:hidden}
+.tt-track{display:flex}
+.testimonial{flex:none;width:100%;padding-right:var(--s-3)}
+.tt-q{font-size:clamp(1.4rem,1rem + 1.6vw,2.25rem);line-height:1.35;letter-spacing:-.03em;font-weight:400;min-height:8.5em}
+.testimonial figcaption{display:flex;flex-direction:column;gap:var(--s-1);margin-top:var(--s-5);padding-bottom:var(--s-5)}
+.testimonial figcaption b{font-size:1.05rem}
+.testimonial figcaption span{font-size:var(--fs-small);color:var(--soft)}
+.tt-pager{display:flex;align-items:center;gap:var(--s-3);border-top:1px solid var(--line);padding-top:var(--s-4)}
+.tt-pager span{margin-right:auto;font-size:var(--fs-small);color:var(--mut);font-variant-numeric:tabular-nums}
+.tt-pager span b{color:var(--fg);font-weight:500}
+.tt-pager button{width:48px;height:48px;border:1px solid var(--line);background:var(--faint);display:flex;align-items:center;justify-content:center;transition:opacity .3s,background .3s}
+.tt-pager button:disabled{opacity:.35;cursor:default}
+.tt-pager button:not(:disabled):hover{background:var(--line)}
+@media(max-width:1000px){.tt-grid{grid-template-columns:1fr;gap:var(--s-5)}.tt-q{min-height:0}}

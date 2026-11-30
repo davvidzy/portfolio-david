@@ -1,0 +1,7 @@
+.cookie{position:fixed;right:var(--gutter);bottom:var(--gutter);z-index:90;width:min(420px,calc(100% - var(--gutter)*2));background:var(--cream);color:var(--ink);border:1px solid var(--ink);padding:var(--s-4)}
+.cookie[hidden]{display:none}
+.cookie h2{font-size:1.6rem;margin-bottom:var(--s-2)}
+.cookie p{font-size:var(--fs-small);line-height:1.6;color:var(--soft);margin-bottom:var(--s-4)}
+.cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.cookie .button--ghost{border-color:var(--ink);color:var(--ink)}
+@media(max-width:600px){.cookie{right:var(--s-3);left:var(--s-3);bottom:var(--s-3);width:auto}}
