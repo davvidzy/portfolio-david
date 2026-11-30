@@ -1,5 +1,5 @@
 .hero{position:relative;z-index:1}
-.hero-stage{position:relative;min-height:max(100svh,640px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px var(--gutter);overflow:hidden}
+.hero-stage{position:relative;min-height:max(100dvh,640px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px var(--gutter);overflow:hidden}
 /* lighting (reference): the left glow gives way to a spot behind the 3D logo as it takes focus */
 /* a wall of light along the left edge (reference), brightest low down, fading to the right */
 .glow--side{inset:0;background:linear-gradient(90deg,#4d8dffe6 0,#3b78e8c4 9%,#2f66d093 20%,#1a3f8f5c 36%,#1a3f8f26 50%,transparent 64%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#0006 22%,#000 62%,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#0006 22%,#000 62%,#000 100%);transition:opacity 1s var(--ease)}
@@ -13,7 +13,7 @@ html:not(.js-motion) .glow--core{display:none}
 .scene-fallback{display:none;position:relative;z-index:1;width:min(200px,50vw);margin-top:var(--s-6)}
 html:not(.js-motion) .scene-fallback,.hero-stage.no-3d .scene-fallback{display:block}
 .hero-stage.no-3d .scene-canvas{display:none}
-.orbit{position:absolute;left:50%;top:50%;width:min(360px,60vw);height:min(440px,50vh);margin:calc(min(440px,50vh)/-2) 0 0 calc(min(360px,60vw)/-2);z-index:2;touch-action:pan-y;cursor:grab;pointer-events:none}
+.orbit{position:absolute;left:50%;top:50%;width:min(360px,60vw);height:min(440px,50dvh);margin:calc(min(440px,50dvh)/-2) 0 0 calc(min(360px,60vw)/-2);z-index:2;touch-action:pan-y;cursor:grab;pointer-events:none}
 .orbit:active{cursor:grabbing}
 html:not(.js-motion) .orbit{display:none}
 .chapter{max-width:44rem;margin-top:var(--s-6);text-align:center;position:relative;z-index:3}

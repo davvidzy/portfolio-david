@@ -1,0 +1,6 @@
+/* 404: the header and one centred message, exactly one screen tall (no footer) */
+.nf{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:80px var(--pad-x)}
+.nf::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 100%,#4d8dff55 0,#2f66d033 40%,transparent 80%)}
+.nf-card{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);text-align:center}
+.nf-text{color:var(--soft)}
+.nf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-3);margin-top:var(--s-3)}

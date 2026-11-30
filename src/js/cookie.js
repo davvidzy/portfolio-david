@@ -5,6 +5,7 @@ const KEY = 'cookie-choice';
 
 export function initCookie() {
   const el = $('#cookie');
+  if (!el) return; // pages without the banner (404)
   let saved = null;
   try {
     saved = localStorage.getItem(KEY);

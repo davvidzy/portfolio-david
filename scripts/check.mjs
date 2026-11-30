@@ -604,6 +604,34 @@ const visibleCards = (page) =>
   await ctxC.close();
 }
 
+// 12. 404 page: status 404, header + one centred message with two buttons, exactly one screen, no footer
+{
+  const ctxN = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const pn = await ctxN.newPage();
+  const errsN = [];
+  pn.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errsN.push(m.text()));
+  pn.on('pageerror', (e) => errsN.push(e.message));
+  const resp = await pn.goto(url + 'nao-existe-mesmo', { waitUntil: 'domcontentloaded' });
+  ok(resp.status() === 404, `404: an unknown address answers with status 404 (${resp.status()})`);
+  await pn.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await pn.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
+  await pn.waitForTimeout(2000);
+  ok((await pn.$eval('h1', (h) => h.innerText.replace(/\s+/g, ' ').trim())) === 'Página não encontrada.', '404: message in Portuguese');
+  const nf = await pn.evaluate(() => ({
+    footer: !!document.querySelector('.site-footer'),
+    buttons: [...document.querySelectorAll('.nf-actions a')].map((a) => a.getAttribute('href')),
+    docH: document.documentElement.scrollHeight,
+    mainH: document.querySelector('.nf').getBoundingClientRect().height,
+    cardMid: (() => { const r = document.querySelector('.nf-card').getBoundingClientRect(); return r.top + r.height / 2; })(),
+  }));
+  ok(!nf.footer, '404: no footer');
+  ok(nf.buttons.join() === '/,/portfolio', '404: two buttons, home and projects');
+  ok(nf.docH === 900 && nf.mainH === 900, `404: exactly one screen tall (${nf.docH}px)`);
+  ok(Math.abs(nf.cardMid - 450) < 40, `404: message is vertically centred (${Math.round(nf.cardMid)}px)`);
+  ok(errsN.length === 0, `404: no console errors ${errsN.join(' | ')}`);
+  await ctxN.close();
+}
+
 await browser.close();
 server.httpServer.close();
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

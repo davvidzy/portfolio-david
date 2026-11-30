@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve, basename, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { services } from './src/data/services.js';
@@ -70,6 +70,45 @@ function projectPagesPlugin() {
   };
 }
 
+/**
+ * 404: an address that is not a page answers with 404.html and status 404, in dev and in preview
+ * (in production the host does it with dist/404.html).
+ */
+function notFoundPlugin() {
+  const isUnknownPage = (req) => {
+    if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
+    const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
+    if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
+    const known = ['/portfolio', '/sobre', '/contato', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    return !known.includes(path);
+  };
+  const send = (res, html) => {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/html');
+    res.end(html);
+  };
+  return {
+    name: 'not-found',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!isUnknownPage(req)) return next();
+        try {
+          send(res, await server.transformIndexHtml('/404.html', readFileSync(resolve('404.html'), 'utf8')));
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = resolve(server.config.build.outDir, '404.html');
+        if (!isUnknownPage(req) || !existsSync(file)) return next();
+        send(res, readFileSync(file, 'utf8'));
+      });
+    },
+  };
+}
+
 /** Fills the <!--MARKERS--> in every page: data-driven sections and the shared partials. */
 function sectionsPlugin() {
   const map = () => ({
@@ -101,7 +140,7 @@ function sectionsPlugin() {
 }
 
 export default defineConfig({
-  plugins: [projectPagesPlugin(), sectionsPlugin()],
+  plugins: [projectPagesPlugin(), notFoundPlugin(), sectionsPlugin()],
   optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'gsap/SplitText', 'gsap/Flip', 'lenis', 'three'] }, // pre-bundled up front: no mid-session reload when three.js loads lazily
   build: {
     chunkSizeWarningLimit: 700, // three.js is lazy-loaded in its own chunk
@@ -110,6 +149,7 @@ export default defineConfig({
         main: resolve('index.html'),
         portfolio: resolve('portfolio/index.html'),
         sobre: resolve('sobre/index.html'),
+        notfound: resolve('404.html'),
         contato: resolve('contato/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },

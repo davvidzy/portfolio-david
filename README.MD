@@ -21,6 +21,7 @@ index.html            home shell; markers like <!--CARDS--> are filled at build 
 portfolio/index.html   all projects with filters
 sobre/index.html       About page ("Sobre")
 contato/index.html     Contact page (form without destination yet)
+404.html               Not found page (header + message, one screen, no footer)
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
 src/data/             projects.js, services.js, testimonials.js  <- edit content here
@@ -104,13 +105,18 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - **Para ligar a um destino:** coloque o código de envio na função `send()` de `src/js/contact-form.js`. Ela recebe os valores por nome de campo e deve devolver `true` quando a mensagem foi entregue.
 - À direita ficam o WhatsApp e as redes. E-mail e localização não aparecem ainda (faltam os dados): é só incluir um bloco `.ct-block` em `contato/index.html`.
 
+## Página 404
+
+- `404.html`: só o header e uma mensagem centralizada com dois botões (home e projetos), com exatamente 100dvh e sem footer. Endereços que não são página respondem com ela e status 404 no dev e no preview; em produção o host usa `dist/404.html` (Netlify, Vercel, GitHub Pages e Cloudflare Pages fazem isso sozinhos).
+- O site usa `100dvh` (curtain, hero, 404 e `body`), para o iPhone Safari acompanhar a barra do navegador.
+
 ## Margens e ícones laterais
 
 - Os ícones sociais laterais ficam fixos em todas as páginas (a partir de 1001 px). Não há largura máxima: o conteúdo acompanha a tela, com a margem calculada a partir dos ícones (`--pad-x` em `src/styles/tokens.css` = margem + ícone + respiro) e a mesma margem no lado direito.
 
 ## Transições
 
-- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados em pirâmide que sobe de baixo para cima, explosiva no começo e desacelerando bem no final, ~0,5 s; o logo aparece assim que a frente passa do meio da tela). A grade tem linhas extras abaixo da tela e o curtain usa `100lvh`, para tampar a área sob a barra do Safari no iPhone. Os tempos estão em `src/js/lib/curtain-math.js` (`SWEEP`, `POWER`). Links internos passam por ele; links `#` não.
+- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados em pirâmide que sobe de baixo para cima, explosiva no começo e desacelerando bem no final, ~0,5 s; o logo aparece assim que a frente passa do meio da tela). A grade tem linhas extras abaixo da tela e o curtain usa `100dvh`, para tampar a área sob a barra do Safari no iPhone. Os tempos estão em `src/js/lib/curtain-math.js` (`SWEEP`, `POWER`). Links internos passam por ele; links `#` não.
 - Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. Só aparece enquanto a página rola, e a distorção cresce com a velocidade do scroll (parado, as imagens são retângulos normais). As laterais abrem em curva perto do topo e do rodapé da tela.
 - Hover dos botões e dos links do menu do header: o texto sobe letra por letra (`src/js/buttons.js`).
 - Botão em linha (títulos dos cards e "Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.

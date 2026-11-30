@@ -1,5 +1,5 @@
 /* Preloader / page transition: dark from the first paint, then square tiles take over (see curtain.js) */
-.curtain{position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;z-index:300;display:none;background:#0A0D14;color:#F2F0EA;pointer-events:none}
+.curtain{position:fixed;left:0;top:0;width:100%;height:100%;height:100dvh;z-index:300;display:none;background:#0A0D14;color:#F2F0EA;pointer-events:none}
 .js-motion .curtain{display:block;pointer-events:auto}
 .curtain.is-ready{background:transparent}
 .js-failed .curtain{display:none!important}

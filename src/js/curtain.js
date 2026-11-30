@@ -34,7 +34,7 @@ const done = (tl) => new Promise((resolve) => tl.eventCallback('onComplete', res
 
 function build(covering) {
   const size = Math.ceil(innerWidth / COLS);
-  const height = Math.max(innerHeight, el.clientHeight); // the curtain is as tall as the large viewport (100lvh)
+  const height = Math.max(innerHeight, el.clientHeight); // the curtain is as tall as the dynamic viewport (100dvh)
   belowRows = Math.floor(OVERSHOOT / size);
   visibleRows = Math.ceil(height / size);
   rows = Math.ceil((height + OVERSHOOT) / size);

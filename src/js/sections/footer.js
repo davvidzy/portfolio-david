@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { mm, MQ, $ } from '../lib/motion.js';
 
 export function initFooter() {
+  if (!$('.site-footer')) return; // pages without a footer (404)
   // Giant name slides up as the footer comes into view.
   mm.add(MQ.motion, () => {
     const tween = gsap.fromTo(

@@ -6,7 +6,7 @@
 html{background:var(--bg);scroll-behavior:auto}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{position:relative;background:var(--bg);color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;position:relative;background:var(--bg);color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 /* page-wide vertical rules (reference background): twelve faint columns behind everything */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/calc(100% / 12) 100%}
 a{color:inherit;text-decoration:none}
