@@ -24,7 +24,8 @@
 .pj-media{position:relative;margin:0}
 .pj-media--wide{aspect-ratio:16/9}
 .pj-media--square{aspect-ratio:1}
-.pj-media--fit{aspect-ratio:var(--ar);width:min(100%,calc(80vh*var(--ar)));margin-inline:auto} /* own proportions, capped so a tall image never outgrows the screen */
+.pj-media--fit{aspect-ratio:var(--ar);width:100%} /* own proportions; the cover takes the full content width */
+.pj-masonry .pj-media--fit{width:min(100%,calc(80vh*var(--ar)));margin-inline:auto} /* masonry: capped so a tall image never outgrows the screen */
 .pj-gallery{padding-block:var(--s-4)}
 .pj-img{display:block;width:100%;height:auto}
 .pj-stack{display:block} /* default layout: images glued, no gap (each image is display:block) */

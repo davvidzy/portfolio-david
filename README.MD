@@ -102,7 +102,7 @@ Campos de cada projeto em `src/data/projects.json` (o painel preenche tudo isto)
 - **Padrão (`default`):** as imagens ficam empilhadas e coladas, sem espaço vertical entre elas, na largura do conteúdo e sem corte. Os textos entram só onde você adicionar, entre as imagens, com títulos prontos (O desafio, A solução, O processo, Pesquisa, Resultado, Aprendizados, Contexto) ou um título seu.
 - **Masonry (`masonry`):** as imagens ficam em duas colunas (uma no celular), cada uma na sua proporção. Uma imagem muito alta é reduzida para não passar de 80% da altura da tela.
 
-Em qualquer modelo as imagens nunca são cortadas: o site lê o tamanho de cada arquivo ao gerar a página (`scripts/image-size.mjs`). A capa também mantém a proporção. Páginas antigas (`sections` + `gallery`) continuam funcionando e o painel as converte para `content` ao salvar.
+A capa ocupa a largura total do conteúdo, com a altura da própria imagem. Em qualquer modelo as imagens nunca são cortadas: o site lê o tamanho de cada arquivo ao gerar a página (`scripts/image-size.mjs`). A capa também mantém a proporção. Páginas antigas (`sections` + `gallery`) continuam funcionando e o painel as converte para `content` ao salvar.
 
 As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, o conteúdo e o link para o próximo projeto.
 
