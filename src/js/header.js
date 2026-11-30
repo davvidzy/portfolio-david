@@ -6,7 +6,7 @@ import { getLenis, scrollToTarget } from './smooth-scroll.js';
 export function initHeader() {
   const burger = $('#burger');
   const nav = $('#nav');
-  const links = $(':scope > a', nav);
+  const links = $$(':scope > a', nav);
   const extra = $('.menu-extra', nav);
   const bars = $$('rect', burger);
   let open = false;

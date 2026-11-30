@@ -11,6 +11,7 @@ Portfolio site: Vite + GSAP (ScrollTrigger, SplitText, Flip) + Lenis smooth scro
 | `npm run preview` | Serve the build locally |
 | `npm test` | Unit tests (Vitest) |
 | `npm run check` | Browser checks on the build (Playwright + system Chrome): pin, 3D, filter, tabs, carousel, menu, cookie, reduced motion, no-WebGL. Run `npm run build` first |
+| `npm run novo-projeto` | Pergunta os dados de um projeto novo, copia as imagens e cadastra o projeto |
 | `npm run shots` | Screenshots at 1440 and 390 px in `reference/shots/` |
 
 ## Structure
@@ -56,7 +57,8 @@ O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `p
 
 - **`/portfolio`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `featured: true` em `src/data/projects.js`.
 - **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N`) são virtuais: nenhum arquivo é criado na raiz. O `vite.config.js` (plugin `project-pages`) responde por elas no dev e as inclui como entradas no `npm run build`. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
-- **Para adicionar um projeto:** inclua um objeto em `src/data/projects.js` com um `slug` novo. Pronto: ele aparece no portfolio e ganha página. Tudo que você não preencher fica com texto e imagem provisórios.
+- **Para adicionar um projeto (jeito simples):** rode `npm run novo-projeto` e responda às perguntas (título, categoria, ano, serviços, resumo, cliente, link, ferramentas, se vai na home). Arraste a capa e as imagens da galeria para a janela do terminal: o script copia para `public/projetos/<slug>/` e cria a entrada em `src/data/projects.js`. O card aparece no portfolio e a página `/<slug>` é criada. O que você pular fica provisório e pode ser editado depois.
+- **Jeito manual:** inclua um objeto em `src/data/projects.js` com um `slug` novo (campos abaixo).
 
 Campos de cada projeto em `src/data/projects.js`:
 
@@ -90,11 +92,11 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 
 ## Transições
 
-- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados, com o logo pulsando entre a entrada e a saída). Links internos para outra página passam por ele; links `#` não.
-- Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. As laterais abrem em curva perto do topo e do rodapé da tela.
+- Preloader e troca de página: `src/js/curtain.js` (grade de quadrados que avança da esquerda para a direita, rápido no começo e desacelerando perto de preencher a tela, com o logo pulsando entre a entrada e a saída). Links internos para outra página passam por ele; links `#` não.
+- Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. Só aparece enquanto a página rola, e a distorção cresce com a velocidade do scroll (parado, as imagens são retângulos normais). As laterais abrem em curva perto do topo e do rodapé da tela.
 - Botão em linha (títulos dos cards e "Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.
 - "Scroll para baixo" no hero: `src/js/hero/hint.js`. Aparece 1 s depois de a página carregar e some no primeiro scroll.
-- Menu mobile: tela cheia, fundo sólido `#0A0D14`, só os links (`src/styles/header.css`, bloco `@media(max-width:1000px)`).
+- Menu mobile: tela cheia, fundo sólido `#0A0D14`, links, redes sociais e botão de contato (`src/styles/header.css`, bloco `@media(max-width:1000px)`).
 - **CSS:** cada página carrega seu CSS por `<link rel="stylesheet">` no `<head>` (não por `import` no JS), para o preloader ficar preto desde o primeiro paint, também no dev.
 
 ## Marca, cores e iluminação

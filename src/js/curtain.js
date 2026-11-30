@@ -5,8 +5,9 @@ import { setMetalSpeed } from './metal.js';
 
 /**
  * Preloader and page transition (reference: a screen of square tiles. Each tile flashes the accent
- * colour, then turns black on the way in (V-shaped front from the top centre) or disappears on the
- * way out (pyramid front from the bottom centre), with the logo pulsing on the black screen between).
+ * colour, then turns black on the way in or disappears on the way out. Both fronts sweep from left to
+ * right, fast at first and slowing down as the screen fills, see lib/curtain-math.js. The logo pulses
+ * on the black screen between).
  */
 const COLS = 14;
 const ACCENT = '#FF7A2F';

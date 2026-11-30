@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { glassInsets, glassPolygon } from '../src/js/lib/glass.js';
+import { glassInsets, glassPolygon, scrollStrength } from '../src/js/lib/glass.js';
 
 const opts = { pad: 12, band: 140, samples: 10 };
 
@@ -23,4 +23,19 @@ test('polygon has two points per sample row and is a valid clip-path', () => {
   const poly = glassPolygon(glassInsets(0, 300, 900, opts));
   expect(poly.startsWith('polygon(')).toBe(true);
   expect(poly.match(/px/g).length).toBeGreaterThanOrEqual(2 * 11);
+});
+test('strength 0 (page at rest) keeps every row at the nominal inset, even at the edge', () => {
+  const rows = glassInsets(-100, 400, 900, { ...opts, strength: 0 });
+  expect(rows.every((r) => r.inset === 12)).toBe(true);
+});
+test('strength scales the flare', () => {
+  const half = glassInsets(-100, 400, 900, { ...opts, strength: 0.5 });
+  expect(half[0].inset).toBeCloseTo(6, 5);
+});
+test('scroll strength: still is 0, fast is 1, and it grows with the speed', () => {
+  expect(scrollStrength(0)).toBe(0);
+  expect(scrollStrength(99999)).toBe(1);
+  expect(scrollStrength(-1200)).toBeCloseTo(scrollStrength(1200), 8);
+  expect(scrollStrength(600)).toBeLessThan(scrollStrength(1200));
+  expect(scrollStrength(600)).toBeGreaterThan(0.3);
 });
