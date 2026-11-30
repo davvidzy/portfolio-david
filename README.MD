@@ -131,6 +131,18 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - Menu mobile: tela cheia, fundo sólido `#0A0D14`, links, redes sociais e botão de contato (`src/styles/header.css`, bloco `@media(max-width:1000px)`).
 - **CSS:** cada página carrega seu CSS por `<link rel="stylesheet">` no `<head>` (não por `import` no JS), para o preloader ficar preto desde o primeiro paint, também no dev.
 
+## Publicar (Hostinger + GitHub)
+
+O site é estático: o que vai para o servidor é o conteúdo de `dist/` (`npm run build`), incluindo o `.htaccess` (https, sem www, página 404, cache e compressão). Hospedagem compartilhada não roda `npm`, então o build precisa acontecer antes.
+
+1. **Build automático no GitHub:** crie `.github/workflows/deploy.yml` que, a cada push na `main`, roda `npm ci`, `npm test`, `npm run build` e publica `dist/` na branch `deploy` (ação `peaceiris/actions-gh-pages@v4` com `publish_branch: deploy`, `publish_dir: ./dist`, `force_orphan: true`, Node 22, `permissions: contents: write`).
+2. **Hostinger (hPanel > Avançado > Git):** repositório `https://github.com/davvidzy/portfolip-david.git`, branch `deploy`, pasta de instalação vazia (raiz de `public_html`). Ative a implantação automática (webhook do hPanel em GitHub > Settings > Webhooks). Se o repositório for privado, cadastre a chave SSH que o hPanel mostra como *deploy key*.
+3. **Sem GitHub Actions:** rode `npm run build` e envie o conteúdo de `dist/` (com o `.htaccess`, arquivo oculto) para `public_html` pelo Gerenciador de Arquivos ou FTP.
+4. **Domínio:** aponte `daviddesignerweb.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.
+5. **Buscadores:** `SITE.indexable` em `vite.config.js` está `false` (noindex, `robots.txt` com Disallow, sem sitemap). Troque para `true` quando os projetos, depoimentos e textos forem reais: aí saem o `sitemap.xml` e o robots liberado. O domínio dos links canônicos fica em `SITE.url`.
+
+Antes de divulgar: projetos e depoimentos provisórios (`src/data`), textos "provisório", foto em `/sobre`, destino do formulário de `/contato` (`send()` em `src/js/contact-form.js`), e-mail e localização, imagem de compartilhamento (og:image) e política de privacidade (o banner de cookies cita analytics, mas nenhum script de análise está instalado).
+
 ## Tipografia (design system)
 
 - Fontes: **Geist** (UI, títulos e texto, pesos 400 a 700) e **Instrument Serif** itálico (só o destaque `<em class="accent">`). Arquivos em `public/fonts/`.

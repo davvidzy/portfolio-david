@@ -12,6 +12,13 @@ const DATA = resolve('src/data/projects.js');
 const loadProjects = async (bust = '') => (await import(`${pathToFileURL(DATA).href}${bust}`)).projects;
 let projects = await loadProjects();
 
+/**
+ * Public address of the site. `indexable: false` keeps search engines out (noindex + robots.txt
+ * Disallow, no sitemap): leave it false while the projects, testimonials and texts are placeholders,
+ * and switch it to true when the content is real.
+ */
+const SITE = { url: 'https://daviddesignerweb.com', name: 'David', indexable: false };
+
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
@@ -109,6 +116,47 @@ function notFoundPlugin() {
   };
 }
 
+/** Canonical and social tags in every page, plus robots.txt and sitemap.xml in the build. */
+function seoPlugin() {
+  const attr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const pages = () => ['/', '/portfolio', '/servicos', '/sobre', '/contato', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+  return {
+    name: 'seo',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const path = (ctx.path ?? '/').split('?')[0].replace(/index\.html$/, '').replace(/\/$/, '') || '/';
+        if (path === '/404.html') return html; // the 404 page already says noindex
+        const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? SITE.name;
+        const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
+        const url = SITE.url + (path === '/' ? '/' : path);
+        const tags = [
+          `<link rel="canonical" href="${attr(url)}">`,
+          '<meta property="og:type" content="website">',
+          '<meta property="og:locale" content="pt_BR">',
+          `<meta property="og:site_name" content="${attr(SITE.name)}">`,
+          `<meta property="og:title" content="${title}">`,
+          `<meta property="og:description" content="${desc}">`,
+          `<meta property="og:url" content="${attr(url)}">`,
+          '<meta name="twitter:card" content="summary">',
+          ...(SITE.indexable ? [] : ['<meta name="robots" content="noindex,nofollow">']),
+        ];
+        return html.replace('</head>', `${tags.join('\n')}\n</head>`);
+      },
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: SITE.indexable ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n',
+      });
+      if (!SITE.indexable) return;
+      const urls = pages().map((p) => `  <url><loc>${SITE.url}${p === '/' ? '/' : p}</loc></url>`).join('\n');
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
+    },
+  };
+}
+
 /** Fills the <!--MARKERS--> in every page: data-driven sections and the shared partials. */
 function sectionsPlugin() {
   const map = () => ({
@@ -141,7 +189,7 @@ function sectionsPlugin() {
 }
 
 export default defineConfig({
-  plugins: [projectPagesPlugin(), notFoundPlugin(), sectionsPlugin()],
+  plugins: [projectPagesPlugin(), notFoundPlugin(), sectionsPlugin(), seoPlugin()],
   optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'gsap/SplitText', 'gsap/Flip', 'lenis', 'three'] }, // pre-bundled up front: no mid-session reload when three.js loads lazily
   build: {
     chunkSizeWarningLimit: 700, // three.js is lazy-loaded in its own chunk
