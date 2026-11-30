@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { hrefOf, normalizePage, renderProjectMain, projectDocument } from '../src/js/lib/project-page.js';
+import { hrefOf, normalizePage, renderProjectMain, projectDocument, inline } from '../src/js/lib/project-page.js';
 import { projects } from '../src/data/projects.js';
 
 const base = { id: 'x', slug: 'x', title: 'X', year: '2026', category: 'websites', tone: 'teal', tags: ['A'], description: 'd' };
@@ -45,13 +45,70 @@ test('text blocks split the images into runs and are numbered', () => {
   expect(html).toContain('Linha um<br>linha dois');
 });
 
-test('masonry layout: each image keeps its own ratio and the glass edges', () => {
-  const p = { ...base, page: { layout: 'masonry', content: [img('a'), img('b'), img('zz')] } };
+test('masonry: one image is a centred section, two are a pair', () => {
+  const p = { ...base, page: { layout: 'masonry', content: [
+    { type: 'media', items: [{ src: '/a.jpg' }] },
+    { type: 'media', items: [{ src: '/b.jpg', ratio: '1:1' }, { src: '/c.jpg', ratio: '9:16' }] },
+  ] } };
   const html = renderProjectMain(p, [p], sizeOf);
-  expect(html).toContain('pj-masonry');
-  expect(html).toContain('style="--ar:2"');
-  expect(html).toContain('style="--ar:0.5"');
-  expect(html).toContain('pj-masonry-plain'); // size unknown: plain image, no crop
+  expect(html.match(/class="pj-sec"/g)).toHaveLength(2);
+  expect(html.match(/class="pj-solo"/g)).toHaveLength(1);
+  expect(html.match(/class="pj-duo"/g)).toHaveLength(1);
+  expect(html).toContain('style="--ar:2"'); // no ratio chosen: the file's own (1000x500)
+  expect(html).toContain('style="--ar:1"');
+  expect(html).toContain('style="--ar:0.5625"');
+  expect(html).toContain('data-glass');
+});
+
+test('masonry: text above or below the media, caption on every section, numbering shared with text sections', () => {
+  const p = { ...base, page: { layout: 'masonry', content: [
+    { type: 'media', items: [{ src: '/a.jpg' }], text: { position: 'below', eyebrow: 'O desafio', text: ['t1'] }, caption: 'Tela inicial' },
+    { type: 'media', items: [{ src: '/b.jpg' }], text: { position: 'above', eyebrow: 'A solução', text: ['t2'] } },
+    { type: 'text', eyebrow: 'Resultado', text: ['t3'], caption: 'Nota' },
+  ] } };
+  const html = renderProjectMain(p, [p], sizeOf);
+  const [s1, s2] = html.split('class="pj-sec"').slice(1);
+  expect(s1.indexOf('t1')).toBeGreaterThan(s1.indexOf('pj-solo')); // below
+  expect(s2.indexOf('t2')).toBeLessThan(s2.indexOf('pj-solo')); // above
+  expect(html).toContain('01 / O desafio');
+  expect(html).toContain('02 / A solução');
+  expect(html).toContain('03 / Resultado');
+  expect(html).toContain('<p class="pj-caption">Tela inicial</p>');
+  expect(html).toContain('<p class="pj-caption">Nota</p>');
+});
+
+test('masonry: loose images become single media sections', () => {
+  const p = { ...base, page: { layout: 'masonry', content: [img('a'), img('b')] } };
+  expect(renderProjectMain(p, [p], sizeOf).match(/class="pj-solo"/g)).toHaveLength(2);
+});
+
+test('default layout flattens media sections into stacked images', () => {
+  const p = { ...base, page: { content: [{ type: 'media', items: [{ src: '/a.jpg' }, { src: '/b.jpg' }], text: { position: 'above', eyebrow: 'O desafio', text: ['x'] } }] } };
+  const html = renderProjectMain(p, [p], sizeOf);
+  expect(html).toContain('pj-stack');
+  expect(html).toContain('01 / O desafio');
+  expect(html.match(/class="pj-img real"/g)).toHaveLength(2);
+});
+
+test('videos render as muted looping video, in both layouts', () => {
+  const stack = { ...base, page: { content: [{ type: 'image', src: '/v.mp4' }] } };
+  expect(renderProjectMain(stack, [stack])).toContain('<video class="pj-img real" src="/v.mp4" muted loop playsinline');
+  const m = { ...base, page: { layout: 'masonry', content: [{ type: 'media', items: [{ src: '/v.webm', ratio: '4:3' }] }] } };
+  const html = renderProjectMain(m, [m]);
+  expect(html).toContain('<video class="real" src="/v.webm"');
+  expect(html).toContain('style="--ar:1.3333"');
+});
+
+test('inline links: [word](address) becomes a link, unsafe addresses stay text, html is escaped', () => {
+  expect(inline('Veja [o site](https://example.com) e [contato](/contato).')).toBe(
+    'Veja <a class="pj-link" href="https://example.com" target="_blank" rel="noopener">o site</a> e <a class="pj-link" href="/contato">contato</a>.'
+  );
+  expect(inline('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))');
+  expect(inline('<b>a</b> [<i>](https://e.com)')).not.toContain('<b>');
+  const p = { ...base, page: { content: [{ type: 'text', eyebrow: 'A', text: ['Leia [aqui](https://e.com).'] }] }, description: 'Resumo [link](https://l.com)' };
+  const html = renderProjectMain(p, [p]);
+  expect(html).toContain('class="pj-link" href="https://e.com"');
+  expect(html).toContain('class="pj-link" href="https://l.com"');
 });
 
 test('the cover keeps its proportions when the size is known', () => {

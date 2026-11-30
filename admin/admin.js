@@ -1,5 +1,5 @@
 // Local projects panel (dev server only). Talks to /__admin (scripts/admin-api.mjs).
-import { uniqueSlug, slugify, nextId, splitList, contentOf, validateProjects, SIZES, TONES, LAYOUTS, TEXT_PRESETS } from '/src/js/lib/project-data.js';
+import { uniqueSlug, slugify, nextId, splitList, contentOf, flattenForDefault, toSections, isVideo, validateProjects, SIZES, TONES, LAYOUTS, TEXT_PRESETS, RATIOS } from '/src/js/lib/project-data.js';
 import { TOOLS, TOOL_GROUPS, toolFor } from '/src/data/tools.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -80,7 +80,6 @@ function renderList() {
 
 /* ---------- editor ---------- */
 const opt = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
-const isVideo = (src) => /\.(mp4|webm)$/i.test(src);
 const media = (src) => (isVideo(src) ? `<video src="${esc(src)}" muted loop playsinline autoplay></video>` : `<img src="${esc(src)}" alt="">`);
 
 function renderEditor() {
@@ -122,7 +121,7 @@ function renderEditor() {
   </section>
 
   <section class="card"><h3>Página do projeto <small style="text-transform:none;letter-spacing:0">(tudo opcional)</small></h3>
-    <label>Resumo da página <small>vazio = usa o resumo do card</small><textarea data-f="lead" rows="3">${esc(page.lead)}</textarea></label>
+    <div class="txt"><label>Resumo da página <small>vazio = usa o resumo do card</small><textarea data-f="lead" rows="3">${esc(page.lead)}</textarea></label>${LINK_BTN}</div>
     <div class="row">
       <label>Cliente<input data-f="client" value="${esc(page.client)}"></label>
       <label>Tipo <small>vazio = categoria</small><input data-f="type" value="${esc(page.type)}" placeholder="Website institucional"></label>
@@ -142,25 +141,72 @@ function renderEditor() {
   </section>
 
   <section class="card"><h3>Conteúdo da página</h3>
-    <p class="hint">Imagens e textos aparecem na página nesta ordem. Os textos são opcionais: adicione só onde quiser (por exemplo, entre duas imagens).</p>
-    <div class="blocks">${content.map((b, i) => block(b, i, content.length)).join('')}</div>
-    <label class="drop" data-drop="gallery"><span><b>Adicionar imagens</b><br>Arraste vários arquivos ou clique para escolher</span><input type="file" data-file="gallery" accept="image/*,video/mp4,video/webm" multiple hidden></label>
-    <button class="btn" type="button" data-act="txt-add" data-i="${content.length - 1}">+ Adicionar texto no fim</button>
+    ${page.layout === 'masonry' ? masonryEditor(content) : defaultEditor(content)}
   </section>`;
 }
 
-/** One image or text block of the page content. */
+const ACCEPT = 'image/*,video/mp4,video/webm';
+const LINK_BTN = '<button class="btn small" type="button" data-act="link">🔗 Inserir link na palavra selecionada</button>';
+
+function defaultEditor(content) {
+  return `<p class="hint">Imagens, vídeos e textos aparecem na página nesta ordem, as imagens coladas. Os textos são opcionais: adicione só onde quiser (por exemplo, entre duas imagens).</p>
+    <div class="blocks">${content.map((b, i) => block(b, i, content.length)).join('')}</div>
+    <label class="drop" data-drop="gallery"><span><b>Adicionar imagens ou vídeos</b><br>Arraste vários arquivos ou clique para escolher</span><input type="file" data-file="gallery" accept="${ACCEPT}" multiple hidden></label>
+    <button class="btn" type="button" data-act="txt-add" data-i="${content.length - 1}">+ Adicionar texto no fim</button>`;
+}
+
+function masonryEditor(content) {
+  return `<p class="hint">A página é feita de sections, na ordem abaixo. Cada section pode ter uma legenda pequena no canto inferior esquerdo.</p>
+    <div class="blocks">${content.map((b, i) => section(b, i, content.length)).join('')}</div>
+    <div class="add-row"><button class="btn primary" type="button" data-act="sec-add-media">+ Section de imagem/vídeo</button><button class="btn" type="button" data-act="sec-add-text">+ Section de texto</button></div>
+    <label class="drop" data-drop="sections"><span><b>Ou arraste imagens/vídeos aqui</b><br>Cada arquivo vira uma section</span><input type="file" data-file="sections" accept="${ACCEPT}" multiple hidden></label>`;
+}
+
+const barOf = (i, n) =>
+  `<div class="bar"><button class="icon" type="button" data-act="b-up" data-i="${i}" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon" type="button" data-act="b-down" data-i="${i}" title="Descer" ${i === n - 1 ? 'disabled' : ''}>↓</button><button class="icon" type="button" data-act="b-del" data-i="${i}" title="Remover">✕</button></div>`;
+
+/** Fields of a text: heading preset, highlighted phrase, paragraphs. `where` = "text" when the text lives in b.text. */
+function textFields(t, i, where = '') {
+  const w = where ? ` data-in="${where}"` : '';
+  const preset = TEXT_PRESETS.includes(t.eyebrow) ? t.eyebrow : '__custom';
+  return `<div class="row"><label>Título da seção<select data-f="blk.preset" data-i="${i}"${w}>${TEXT_PRESETS.map((x) => opt(x, x, preset)).join('')}${opt('__custom', 'Outro…', preset)}</select></label>
+    ${preset === '__custom' ? `<label>Título personalizado<input data-f="blk.eyebrow" data-i="${i}"${w} value="${esc(t.eyebrow)}" placeholder="Ex.: Resultados"></label>` : '<span></span>'}</div>
+    <label>Frase em destaque <small>opcional; Enter quebra a linha</small><textarea data-f="blk.title" data-i="${i}"${w} rows="2">${esc(t.title)}</textarea></label>
+    <div class="txt"><label>Texto <small>parágrafos separados por uma linha em branco</small><textarea data-f="blk.text" data-i="${i}"${w} rows="5">${esc((t.text ?? []).join('\n\n'))}</textarea></label>${LINK_BTN}</div>`;
+}
+
+const captionField = (b, i) => `<label>Legenda <small>opcional, aparece pequena no canto inferior esquerdo</small><input data-f="caption" data-i="${i}" value="${esc(b.caption)}" placeholder="Ex.: Tela inicial do app"></label>`;
+
+/** One masonry section: media (1 or 2 items) with optional text, or plain text. */
+function section(b, i, n) {
+  if (b.type === 'text') {
+    return `<div class="blk blk-txt"><div class="blk-form"><b class="sec-kind">Section de texto</b>${textFields(b, i)}${captionField(b, i)}</div>${barOf(i, n)}</div>`;
+  }
+  const pos = b.text?.position ?? '';
+  const slot = (j) => {
+    const it = b.items[j];
+    if (it) {
+      return `<div class="slot"><div class="thumb">${media(it.src)}</div><div class="slot-info"><b>${esc(it.src.split('/').pop())}</b>
+        <label>Proporção<select data-f="ratio" data-i="${i}" data-j="${j}">${RATIOS.map((r) => opt(r, r === 'original' ? 'Original' : r, it.ratio ?? 'original')).join('')}</select></label>
+        <button class="btn danger small" type="button" data-act="item-del" data-i="${i}" data-j="${j}">Remover</button></div></div>`;
+    }
+    return `<label class="drop slot-drop" data-drop="slot:${i}:${j}"><span><b>${j === 0 ? 'Imagem ou vídeo' : 'Segunda imagem ou vídeo'}</b>${j === 0 ? '' : ' (opcional)'}<br>Arraste ou clique</span><input type="file" data-file="slot:${i}:${j}" accept="${ACCEPT}" hidden></label>`;
+  };
+  const slots = [slot(0), ...(b.items.length >= 1 ? [slot(1)] : [])];
+  return `<div class="blk blk-media"><div class="blk-form"><b class="sec-kind">Section de imagem/vídeo <small>${b.items.length === 2 ? 'duas mídias: a da esquerda fica mais alta' : 'uma mídia: centralizada'}</small></b>
+    <div class="slots">${slots.join('')}</div>
+    <label>Texto na section<select data-f="txtpos" data-i="${i}"><option value=""${pos === '' ? ' selected' : ''}>Sem texto</option><option value="above"${pos === 'above' ? ' selected' : ''}>Texto acima da mídia</option><option value="below"${pos === 'below' ? ' selected' : ''}>Texto abaixo da mídia</option></select></label>
+    ${b.text ? textFields(b.text, i, 'text') : ''}
+    ${captionField(b, i)}</div>${barOf(i, n)}</div>`;
+}
+
+/** One image or text block of the default layout. */
 function block(b, i, n) {
-  const bar = `<div class="bar"><button class="icon" type="button" data-act="b-up" data-i="${i}" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icon" type="button" data-act="b-down" data-i="${i}" title="Descer" ${i === n - 1 ? 'disabled' : ''}>↓</button><button class="icon" type="button" data-act="b-del" data-i="${i}" title="Remover">✕</button></div>`;
+  const bar = barOf(i, n);
   if (b.type === 'image') {
     return `<div class="blk blk-img"><div class="thumb">${media(b.src)}</div><div class="blk-info"><b>${esc(b.src.split('/').pop())}</b><button class="btn" type="button" data-act="txt-add" data-i="${i}">+ Texto abaixo</button></div>${bar}</div>`;
   }
-  const preset = TEXT_PRESETS.includes(b.eyebrow) ? b.eyebrow : '__custom';
-  return `<div class="blk blk-txt"><div class="blk-form">
-    <div class="row"><label>Título da seção<select data-f="blk.preset" data-i="${i}">${TEXT_PRESETS.map((t) => opt(t, t, preset)).join('')}${opt('__custom', 'Outro…', preset)}</select></label>
-    ${preset === '__custom' ? `<label>Título personalizado<input data-f="blk.eyebrow" data-i="${i}" value="${esc(b.eyebrow)}" placeholder="Ex.: Resultados"></label>` : '<span></span>'}</div>
-    <label>Frase em destaque <small>opcional; Enter quebra a linha</small><textarea data-f="blk.title" data-i="${i}" rows="2">${esc(b.title)}</textarea></label>
-    <label>Texto <small>separe os parágrafos com uma linha em branco</small><textarea data-f="blk.text" data-i="${i}" rows="5">${esc((b.text ?? []).join('\n\n'))}</textarea></label></div>${bar}</div>`;
+  return `<div class="blk blk-txt"><div class="blk-form">${textFields(b, i)}</div>${bar}</div>`;
 }
 
 function render() {
@@ -170,6 +216,9 @@ function render() {
 }
 
 /* ---------- edits ---------- */
+/** The object holding a text: the block itself, or its `text` when the field says so (media sections). */
+const textTarget = (b, el) => (el.dataset.in === 'text' ? b.text : b);
+
 function onInput(e) {
   const t = e.target;
   const f = t.dataset.f;
@@ -209,15 +258,27 @@ function onInput(e) {
     case 'tools-other': page.tools = [...(page.tools ?? []).filter((n) => toolFor(n)), ...splitList(v)]; break;
     case 'layout':
       page.layout = v;
-      document.querySelectorAll(".lay-opt").forEach((l) => l.classList.toggle('on', l.querySelector('input').value === v));
-      break;
-    case 'blk.preset':
-      page.content[i].eyebrow = v === '__custom' ? '' : v;
+      page.content = v === 'masonry' ? toSections(page.content) : flattenForDefault(page.content); // loose images <-> sections
       markDirty();
       return render();
-    case 'blk.eyebrow': page.content[i].eyebrow = v; break;
-    case 'blk.title': page.content[i].title = v; break;
-    case 'blk.text': page.content[i].text = v.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); break;
+    case 'blk.preset': {
+      const tx = textTarget(page.content[i], t);
+      tx.eyebrow = v === '__custom' ? '' : v;
+      markDirty();
+      return render();
+    }
+    case 'blk.eyebrow': textTarget(page.content[i], t).eyebrow = v; break;
+    case 'blk.title': textTarget(page.content[i], t).title = v; break;
+    case 'blk.text': textTarget(page.content[i], t).text = v.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean); break;
+    case 'caption': page.content[i].caption = v; break;
+    case 'ratio': page.content[i].items[Number(t.dataset.j)].ratio = v; break;
+    case 'txtpos': {
+      const b = page.content[i];
+      if (!v) delete b.text;
+      else b.text = { eyebrow: TEXT_PRESETS[0], title: '', text: [], ...(b.text ?? {}), position: v };
+      markDirty();
+      return render();
+    }
     default: return;
   }
   markDirty();
@@ -252,9 +313,14 @@ async function handleFiles(kind, files) {
     toast(`Enviando ${files.length} arquivo(s)...`, 'ok', 0);
     for (const file of files) {
       const url = await upload(file);
+      const content = pg(p).content;
       if (kind === 'cover') p.media = { type: isVideo(url) ? 'video' : 'image', src: url };
-      else pg(p).content.push({ type: 'image', src: url });
-      if (kind === 'cover') break;
+      else if (kind === 'sections') content.push({ type: 'media', items: [{ src: url }] });
+      else if (kind.startsWith('slot:')) {
+        const [, i, j] = kind.split(':').map(Number);
+        content[i].items[j] = { ...(content[i].items[j] ?? {}), src: url };
+      } else content.push({ type: 'image', src: url });
+      if (kind === 'cover' || kind.startsWith('slot:')) break;
     }
     markDirty();
     render();
@@ -276,6 +342,19 @@ function onClick(e) {
     case 'b-up': swap(pg(p).content, i, i - 1); break;
     case 'b-down': swap(pg(p).content, i, i + 1); break;
     case 'b-del': pg(p).content.splice(i, 1); break;
+    case 'sec-add-media': pg(p).content.push({ type: 'media', items: [] }); break;
+    case 'sec-add-text': pg(p).content.push({ type: 'text', eyebrow: TEXT_PRESETS[0], title: '', text: [] }); break;
+    case 'item-del': pg(p).content[i].items.splice(Number(b.dataset.j), 1); break;
+    case 'link': {
+      const ta = b.previousElementSibling?.querySelector('textarea');
+      if (!ta || ta.selectionStart === ta.selectionEnd) return toast('Selecione a palavra que vai virar link e clique de novo.', 'bad', 3500);
+      const url = prompt('Endereço do link (https://..., /pagina ou mailto:...)');
+      if (!url) return;
+      const [x, y] = [ta.selectionStart, ta.selectionEnd];
+      ta.value = `${ta.value.slice(0, x)}[${ta.value.slice(x, y)}](${url.trim()})${ta.value.slice(y)}`;
+      ta.dispatchEvent(new Event('input', { bubbles: true })); // runs the normal edit handler
+      return;
+    }
     case 'tool': {
       const page = pg(p);
       const tools = page.tools ?? [];

@@ -88,10 +88,14 @@ Campos de cada projeto em `src/data/projects.json` (o painel preenche tudo isto)
     link: { label: 'Ver o site', href: 'https://...' },
     cover: { src: '/projeto/capa.jpg', alt: 'Descrição' },   // aparece na proporção original
     layout: 'default',                    // modelo da página: default | masonry
-    content: [                            // imagens e textos, na ordem em que aparecem
-      { type: 'image', src: '/projeto/a.jpg' },
-      { type: 'text', eyebrow: 'O desafio', title: 'Frase\nem destaque', text: ['Parágrafo 1', 'Parágrafo 2'] },
-      { type: 'image', src: '/projeto/b.jpg' },
+    content: [                            // padrão: imagens e textos, na ordem em que aparecem
+      { type: 'image', src: '/projeto/a.jpg' },      // imagem ou vídeo (.mp4/.webm)
+      { type: 'text', eyebrow: 'O desafio', title: 'Frase
+em destaque', text: ['Parágrafo com [um link](https://...)'] },
+      // masonry: sections
+      { type: 'media', items: [{ src: '/a.jpg', ratio: '16:9' }, { src: '/b.mp4', ratio: '3:4' }],
+        text: { position: 'above', eyebrow: 'A solução', text: ['...'] }, caption: 'Legenda' },
+      { type: 'text', eyebrow: 'Resultado', text: ['...'], caption: 'Legenda' },
     ],
   },
 }
@@ -99,12 +103,18 @@ Campos de cada projeto em `src/data/projects.json` (o painel preenche tudo isto)
 
 **Modelos de página** (`page.layout`):
 
-- **Padrão (`default`):** as imagens ficam empilhadas e coladas, sem espaço vertical entre elas, na largura do conteúdo e sem corte. Os textos entram só onde você adicionar, entre as imagens, com títulos prontos (O desafio, A solução, O processo, Pesquisa, Resultado, Aprendizados, Contexto) ou um título seu.
-- **Masonry (`masonry`):** as imagens ficam em duas colunas (uma no celular), cada uma na sua proporção. Uma imagem muito alta é reduzida para não passar de 80% da altura da tela.
+- **Padrão (`default`):** imagens e vídeos empilhados e colados, sem espaço vertical entre eles, na largura do conteúdo e sem corte. Os textos entram só onde você adicionar, entre as mídias, com títulos prontos (O desafio, A solução, O processo, Pesquisa, Resultado, Aprendizados, Contexto) ou um título seu.
+- **Masonry (`masonry`):** a página é uma lista de sections, de dois tipos:
+  1. **Imagem/vídeo (`media`):** 1 mídia (centralizada) ou 2 (a da esquerda fica mais alta que a da direita). Cada mídia tem sua proporção: `original`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16` ou `21:9` (a mídia é cortada para caber). A section pode ter um texto acima ou abaixo (`text.position`).
+  2. **Texto (`text`):** só o texto.
+  Toda section aceita `caption`: uma legenda pequena e discreta no canto inferior esquerdo.
+- Trocar de modelo no painel converte o conteúdo: imagens soltas viram sections de mídia, e sections de mídia viram imagens empilhadas (com o texto no lugar).
 
-A capa ocupa a largura total do conteúdo, com a altura da própria imagem. Em qualquer modelo as imagens nunca são cortadas: o site lê o tamanho de cada arquivo ao gerar a página (`scripts/image-size.mjs`). A capa também mantém a proporção. Páginas antigas (`sections` + `gallery`) continuam funcionando e o painel as converte para `content` ao salvar.
+**Links nos textos:** em qualquer texto (resumo da página, parágrafos, legenda) escreva `[palavra](https://endereço)`. No painel, selecione a palavra e clique em "Inserir link". Aceita `https://`, `mailto:`, `tel:`, `/pagina` e `#secao`; o link sai em laranja e sublinhado.
 
-As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, o conteúdo e o link para o próximo projeto.
+A capa ocupa a largura total do conteúdo, com a altura da própria imagem. Fora do masonry as imagens nunca são cortadas: o site lê o tamanho de cada arquivo ao gerar a página (`scripts/image-size.mjs`). Páginas antigas (`sections` + `gallery`) continuam funcionando e o painel as converte para `content` ao salvar.
+
+As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, o conteúdo e o link para o próximo projeto. Vídeos tocam mudos e em loop, só enquanto estão na tela.
 
 **Hover dos cards** (home e portfolio, só com mouse): o card se inclina para longe do ponteiro e desliza um pouco com o movimento (`src/js/lib/push.js`), e a capa se quebra em blocos de pixel puxados na direção do mouse (`src/js/lib/mosaic.js`).
 

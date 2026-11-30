@@ -113,7 +113,7 @@ const visibleCards = (page) =>
   await page.screenshot({ path: 'reference/shots/footer.png' });
   ok((await page.$eval('#cookie', (c) => !c.hidden)), 'cookie: banner shown when no choice saved');
   await page.click('[data-choice="rejected"]');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1500);
   ok(await page.$eval('#cookie', (c) => c.hidden), 'cookie: hides after choice');
   ok((await page.evaluate(() => localStorage.getItem('cookie-choice'))) === 'rejected', 'cookie: choice saved');
   ok(errors.length === 0, `desktop (full run): no console errors ${errors.join(' | ')}`);
@@ -498,7 +498,7 @@ const visibleCards = (page) =>
       h1: !!document.querySelector('h1[data-pj-title]'),
       meta: document.querySelectorAll('.pj-meta > div').length,
       cover: !!document.querySelector('.pj-cover [data-glass]'),
-            gallery: document.querySelectorAll('.pj-gallery').length,
+            gallery: document.querySelectorAll('.pj-gallery, .pj-sec').length, // stacked images (default) or sections (masonry)
       next: !!document.querySelector('.pj-next .line-link'),
     }));
     ok(shape.h1 && shape.meta === 4 && shape.cover && shape.gallery >= 1 && shape.next, `project page ${n}: same structure ${JSON.stringify(shape)}`);

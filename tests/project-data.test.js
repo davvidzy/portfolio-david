@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { slugify, uniqueSlug, nextId, splitList, contentOf, cleanProject, validateProjects } from '../src/js/lib/project-data.js';
+import { slugify, uniqueSlug, nextId, splitList, contentOf, flattenForDefault, toSections, ratioValue, cleanProject, validateProjects } from '../src/js/lib/project-data.js';
 import { projects, CATEGORIES } from '../src/data/projects.js';
 
 test('slugify removes accents and symbols', () => {
@@ -24,6 +24,20 @@ test('contentOf: new content as it is, old sections/gallery as text followed by 
   expect(contentOf({})).toEqual([]);
 });
 
+test('ratioValue', () => {
+  expect(ratioValue('16:9')).toBeCloseTo(1.7778, 3);
+  expect(ratioValue('9:16')).toBeCloseTo(0.5625, 3);
+  expect(ratioValue('original')).toBeNull();
+});
+test('media sections: normalised, flattened for the default layout, and loose images turned into sections', () => {
+  const media = { type: 'media', items: ['/a.png', { src: '/b.png' }, {}], text: { position: 'below', eyebrow: 'O desafio', text: ['x'] }, caption: 'c' };
+  const [m] = contentOf({ content: [media, { type: 'media', items: [] }] });
+  expect(m.items).toEqual([{ src: '/a.png' }, { src: '/b.png' }]);
+  expect(flattenForDefault([m]).map((b) => b.type + (b.src ?? b.eyebrow))).toEqual(['image/a.png', 'image/b.png', 'textO desafio']);
+  expect(flattenForDefault([{ ...m, text: { ...m.text, position: 'above' } }])[0].type).toBe('text');
+  expect(toSections([{ type: 'image', src: '/c.png' }, { type: 'text', eyebrow: 'A' }])).toEqual([{ type: 'media', items: [{ src: '/c.png' }] }, { type: 'text', eyebrow: 'A' }]);
+});
+
 const ok = { id: 'p1', slug: 'meu-projeto', title: 'Meu projeto', year: '2026', category: 'apps', tags: [], tone: 'teal', size: 'wide', media: { type: 'image', src: '/ph.svg' } };
 
 test('cleanProject drops empty optional fields and keeps the filled ones', () => {
@@ -35,6 +49,10 @@ test('validateProjects accepts good data and the real project file', () => {
   expect(validateProjects([ok], CATEGORIES)).toEqual([]);
   expect(validateProjects(projects, CATEGORIES)).toEqual([]);
 });
+test('cleanProject tidies media sections', () => {
+  const c = cleanProject({ ...ok, page: { content: [{ type: 'media', items: [{ src: '/a.png', ratio: 'original', alt: '' }], text: { position: 'above', eyebrow: 'x', title: '', text: [] }, caption: '' }] } });
+  expect(c.page.content).toEqual([{ type: 'media', items: [{ src: '/a.png' }] }]);
+});
 test('validateProjects reports what would break the site', () => {
   const bad = (patch) => validateProjects([{ ...ok, ...patch }], CATEGORIES).join(' ');
   expect(bad({ title: ' ' })).toContain('título');
@@ -43,5 +61,8 @@ test('validateProjects reports what would break the site', () => {
   expect(bad({ category: 'x' })).toContain('categoria');
   expect(bad({ media: { src: 'ph.svg' } })).toContain('capa');
   expect(bad({ page: { layout: 'grid' } })).toContain('modelo');
+  expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a', ratio: '5:7' }] }] } })).toContain('proporção');
+  expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a' }, { src: '/b' }, { src: '/c' }] }] } })).toContain('1 ou 2');
+  expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a' }], text: { position: 'left' } }] } })).toContain('posição');
   expect(validateProjects([ok, { ...ok, id: 'p2' }], CATEGORIES).join(' ')).toContain('repetido');
 });

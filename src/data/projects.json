@@ -93,7 +93,8 @@
       "cover": {
         "src": "/projetos/forge-academy/capa-2.jpg",
         "alt": "Capa do Forge Academy"
-      }
+      },
+      "layout": "masonry"
     },
     "featured": true
   }

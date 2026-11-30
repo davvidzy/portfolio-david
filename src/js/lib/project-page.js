@@ -1,6 +1,6 @@
 import { CATEGORIES } from '../../data/projects.js';
 import { toolFor } from '../../data/tools.js';
-import { LAYOUTS, contentOf } from './project-data.js';
+import { LAYOUTS, contentOf, flattenForDefault, toSections, ratioValue, isVideo } from './project-data.js';
 
 export const PLACEHOLDER = '/ph.svg';
 
@@ -8,6 +8,24 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /** Titles accept "\n" for a line break. */
 const title = (s) => esc(s).replaceAll('\n', '<br>');
+
+/**
+ * Escaped text where [word](https://address) becomes a link (formatted by .pj-link). Only http(s),
+ * mailto, tel, "/page" and "#section" addresses are accepted: anything else stays plain text.
+ */
+export function inline(text) {
+  const s = String(text);
+  let out = '';
+  let last = 0;
+  for (const m of s.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+    const url = m[2];
+    if (!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(url)) continue;
+    out += esc(s.slice(last, m.index));
+    out += `<a class="pj-link" href="${esc(url)}"${/^https?:/i.test(url) ? ' target="_blank" rel="noopener"' : ''}>${esc(m[1])}</a>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+}
 
 /** Address of a project's page, or "#" while it has none. */
 export const hrefOf = (p) => p.href ?? (p.slug ? `/${p.slug}` : '#');
@@ -19,7 +37,10 @@ export function normalizePage(p) {
   const page = p.page ?? {};
   const label = CATEGORIES.find((c) => c.id === p.category)?.label ?? p.category;
   const ph = (alt) => ({ src: PLACEHOLDER, alt: `${alt} (imagem provisória)` });
-  const content = contentOf(page).map((b) => (b.type === 'image' ? { ...b, ...image(b, `Imagem do ${p.title}`) } : b));
+  const alt = `Imagem do ${p.title}`;
+  const content = contentOf(page).map((b) =>
+    b.type === 'image' ? { ...b, ...image(b, alt) } : b.type === 'media' ? { ...b, items: b.items.map((i) => ({ ...i, alt: i.alt ?? alt })) } : b
+  );
   return {
     lead: page.lead ?? `${p.description ?? ''}`,
     client: page.client ?? 'Cliente (preencher)',
@@ -34,38 +55,53 @@ export function normalizePage(p) {
   };
 }
 
-/** Width/height of an image as CSS: a ratio when the size is known (the layout reserves the space), or null. */
+/** Width/height as a ratio when the size is known (the layout reserves the space), or null. */
 const ratio = (dims) => (dims?.w > 0 && dims?.h > 0 ? Math.round((dims.w / dims.h) * 10000) / 10000 : null);
 
-/** Image that keeps its own proportions and the glass edges (cover, masonry). */
-const fitFigure = (img, tone, dims) =>
-  `<figure class="pj-media pj-media--fit tone-${esc(tone)}" style="--ar:${ratio(dims)}" data-glass><span class="glass-fill"><img src="${esc(img.src)}" alt="${esc(img.alt ?? '')}" width="${dims.w}" height="${dims.h}" loading="lazy"${img.src !== PLACEHOLDER ? ' class="real"' : ''}></span></figure>`;
-
-/** Plain image, no crop and no frame (stacked layout, or an image whose size is unknown). */
-const plainImage = (img, dims) =>
-  `<img class="pj-img${img.src !== PLACEHOLDER ? ' real' : ''}" src="${esc(img.src)}" alt="${esc(img.alt ?? '')}"${dims ? ` width="${dims.w}" height="${dims.h}"` : ''} loading="lazy">`;
-
-/** Legacy fixed-ratio frame, for images whose size is unknown. */
-const frame = (img, kind, tone) => {
-  const real = img.src !== PLACEHOLDER ? ' class="real"' : '';
-  return `<figure class="pj-media pj-media--${kind} tone-${esc(tone)}" data-glass><span class="glass-fill"><img src="${esc(img.src)}" alt="${esc(img.alt ?? '')}" loading="lazy"${real}></span></figure>`;
+/** <img> or <video> (videos play muted and in a loop while on screen: see project.js). */
+const mediaTag = (item, { dims, cls = '' } = {}) => {
+  const c = [cls, item.src !== PLACEHOLDER ? 'real' : ''].filter(Boolean).join(' ');
+  const attr = c ? ` class="${c}"` : '';
+  return isVideo(item.src)
+    ? `<video${attr} src="${esc(item.src)}" muted loop playsinline preload="metadata" data-autoplay aria-label="${esc(item.alt ?? '')}"></video>`
+    : `<img${attr} src="${esc(item.src)}" alt="${esc(item.alt ?? '')}"${dims ? ` width="${dims.w}" height="${dims.h}"` : ''} loading="lazy">`;
 };
 
-const coverFigure = (img, tone, dims) => (ratio(dims) ? fitFigure(img, tone, dims) : frame(img, 'wide', tone));
+/** Frame with a fixed ratio and the glass edges (cover, masonry). */
+const fitFigure = (item, tone, ar, dims) =>
+  `<figure class="pj-media pj-media--fit tone-${esc(tone)}" style="--ar:${Math.round(ar * 10000) / 10000}" data-glass><span class="glass-fill">${mediaTag(item, { dims })}</span></figure>`;
 
-const textBlock = (s, n) =>
-  `<section class="section pj-text"><div class="wrap pj-text-grid"><p class="eyebrow" data-reveal>${String(n).padStart(2, '0')} / ${esc(s.eyebrow ?? '')}</p><div class="pj-text-col">${s.title ? `<h2 data-split>${title(s.title)}</h2>` : ''}${(s.text ?? []).map((t) => `<p data-reveal>${esc(t)}</p>`).join('')}</div></div></section>`;
+/** Ratio of a masonry item: the chosen one, else the file's own, else a guess. */
+const arOf = (item, dims) => ratioValue(item.ratio) ?? ratio(dims) ?? (isVideo(item.src) ? 16 / 9 : 4 / 3);
 
-/** Runs of images become one section: stacked with no gap (default) or masonry. */
-const imageRun = (imgs, layout, tone, sizeOf) => {
-  if (layout === 'masonry') {
-    const items = imgs.map((i) => {
-      const d = sizeOf(i.src);
-      return ratio(d) ? fitFigure(i, tone, d) : `<div class="pj-masonry-plain">${plainImage(i, null)}</div>`;
-    });
-    return `<section class="pj-gallery"><div class="wrap pj-masonry">${items.join('')}</div></section>`;
-  }
-  return `<section class="pj-gallery"><div class="wrap pj-stack">${imgs.map((i) => plainImage(i, sizeOf(i.src))).join('')}</div></section>`;
+/** Legacy fixed-ratio frame, for images whose size is unknown. */
+const frame = (img, kind, tone) =>
+  `<figure class="pj-media pj-media--${kind} tone-${esc(tone)}" data-glass><span class="glass-fill">${mediaTag(img)}</span></figure>`;
+
+const coverFigure = (img, tone, dims) => (ratio(dims) ? fitFigure(img, tone, ratio(dims), dims) : frame(img, 'wide', tone));
+
+const caption = (c) => (c ? `<p class="pj-caption">${inline(c)}</p>` : '');
+
+/** Eyebrow on the left, title and paragraphs on the right. */
+const textGrid = (s, n) =>
+  `<div class="pj-text-grid"><p class="eyebrow" data-reveal>${String(n).padStart(2, '0')} / ${esc(s.eyebrow ?? '')}</p><div class="pj-text-col">${s.title ? `<h2 data-split>${title(s.title)}</h2>` : ''}${(s.text ?? []).map((t) => `<p data-reveal>${inline(t)}</p>`).join('')}</div></div>`;
+
+const textBlock = (s, n) => `<section class="section pj-text"><div class="wrap">${textGrid(s, n)}${caption(s.caption)}</div></section>`;
+
+/** Default layout: a run of images, stacked with no gap and no frame. */
+const imageRun = (imgs, sizeOf) =>
+  `<section class="pj-gallery"><div class="wrap pj-stack">${imgs.map((i) => mediaTag(i, { dims: sizeOf(i.src), cls: 'pj-img' })).join('')}</div></section>`;
+
+/** Masonry layout: one section = 1 media (centred) or 2 (the left one higher), optional text above or below, caption. */
+const mediaSection = (b, tone, sizeOf, nextNumber) => {
+  const figs = b.items.slice(0, 2).map((i) => {
+    const d = sizeOf(i.src);
+    return fitFigure(i, tone, arOf(i, d), d);
+  });
+  const media = figs.length === 2 ? `<div class="pj-duo">${figs.join('')}</div>` : `<div class="pj-solo">${figs[0]}</div>`;
+  const text = b.text ? `<div class="pj-sec-text">${textGrid(b.text, nextNumber())}</div>` : '';
+  const above = b.text?.position !== 'below';
+  return `<section class="pj-sec"><div class="wrap">${above ? text + media : media + text}${caption(b.caption)}</div></section>`;
 };
 
 const toolItem = (name) => {
@@ -99,25 +135,30 @@ export function renderProjectMain(p, all = [], sizeOf = () => null) {
   ].filter(([, v]) => v);
 
   const blocks = [];
-  let run = [];
   let n = 0;
-  const flush = () => {
-    if (run.length) blocks.push(imageRun(run, d.layout, tone, sizeOf));
-    run = [];
-  };
-  for (const b of d.content) {
-    if (b.type === 'image') run.push(b);
-    else {
-      flush();
-      blocks.push(textBlock(b, ++n));
+  const nextNumber = () => ++n;
+  if (d.layout === 'masonry') {
+    for (const b of toSections(d.content)) blocks.push(b.type === 'media' ? mediaSection(b, tone, sizeOf, nextNumber) : textBlock(b, nextNumber()));
+  } else {
+    let run = [];
+    const flush = () => {
+      if (run.length) blocks.push(imageRun(run, sizeOf));
+      run = [];
+    };
+    for (const b of flattenForDefault(d.content)) {
+      if (b.type === 'image') run.push(b);
+      else {
+        flush();
+        blocks.push(textBlock(b, nextNumber()));
+      }
     }
+    flush();
   }
-  flush();
 
   return `<section class="pj-hero" aria-labelledby="pj-title"><div class="wrap">` +
     `<a class="back-link" href="/portfolio" data-pj-in><span aria-hidden="true">←</span> Portfolio</a>` +
     `<h1 id="pj-title" data-pj-title>${title(p.title)}</h1>` +
-    `<div class="pj-meta-grid"><div class="pj-lead-col"><p class="pj-lead" data-pj-in>${esc(d.lead)}</p>` +
+    `<div class="pj-meta-grid"><div class="pj-lead-col"><p class="pj-lead" data-pj-in>${inline(d.lead)}</p>` +
     (d.link ? `<a class="button button--primary pj-visit" data-pj-in href="${esc(d.link.href)}" target="_blank" rel="noopener">${esc(d.link.label ?? 'Ver o projeto')}</a>` : '') +
     `</div><dl class="pj-meta" data-pj-in>${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div></section>` +
     `<section class="pj-cover"><div class="wrap">${coverFigure(d.cover, tone, sizeOf(d.cover.src))}</div></section>` +

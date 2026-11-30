@@ -86,3 +86,17 @@ label.check input{width:18px;height:18px;accent-color:var(--ac)}
 .blk-txt{border-color:#4d8dff66}
 .bar{display:flex;gap:4px}
 @media(max-width:900px){.lay-opts{grid-template-columns:1fr}}
+.txt{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.txt label{width:100%}
+.btn.small{height:30px;padding:0 10px;font-size:13px}
+.add-row{display:flex;gap:10px;flex-wrap:wrap}
+.blk-media{border-color:#ffffff33}
+.sec-kind{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.sec-kind small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;align-items:start}
+.slot .thumb{width:110px}
+.slot-info{display:flex;flex-direction:column;gap:8px;min-width:0}
+.slot-info b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-drop{min-height:110px}
+@media(max-width:900px){.slots{grid-template-columns:1fr}}
