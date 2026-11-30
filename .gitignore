@@ -5,5 +5,3 @@ reference
 .DS_Store
 .reanimate
 
-# generated from src/templates/projeto.html
-/projeto-*.html

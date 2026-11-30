@@ -21,7 +21,9 @@ portfolio.html        all projects with filters
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
 src/data/             projects.js, services.js, testimonials.js  <- edit content here
-src/styles/           tokens.css (colors, type scale, spacing) + one file per section
+src/styles/           tokens.css (colors, type scale, spacing) + one file per section;
+                      pages/{home,portfolio,project}.css list which files each page loads
+src/partials/         head.html (meta, fonts, boot script), curtain, header, footer, cookie
 src/js/lib/           pure helpers (filter, card rendering, scroll maths) - covered by tests
 src/js/hero/          scroll story (pin + scrub), 3D scene, monogram geometry
 src/js/sections/      work (filter), services (tabs), testimonials (carousel), footer
@@ -53,7 +55,7 @@ O site está em português (`lang="pt-BR"`). Os textos ficam em `index.html`, `p
 ## Portfolio e páginas de projeto
 
 - **`/portfolio.html`** lista todos os projetos, com filtros por categoria. A home mostra só os que têm `featured: true` em `src/data/projects.js`.
-- **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N.html`) são geradas pelo `vite.config.js` ao iniciar `npm run dev` ou `npm run build`, e não vão para o git. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
+- **Toda página de projeto sai do mesmo modelo** (`src/templates/projeto.html` + `src/js/lib/project-page.js`), preenchida pelos campos do projeto. As páginas (`/projeto-N.html`) são virtuais: nenhum arquivo é criado na raiz. O `vite.config.js` (plugin `project-pages`) responde por elas no dev e as inclui como entradas no `npm run build`. Ao editar `src/data/projects.js` com o dev rodando, o navegador recarrega sozinho.
 - **Para adicionar um projeto:** inclua um objeto em `src/data/projects.js` com um `slug` novo. Pronto: ele aparece no portfolio e ganha página. Tudo que você não preencher fica com texto e imagem provisórios.
 
 Campos de cada projeto em `src/data/projects.js`:
@@ -92,12 +94,13 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. As laterais abrem em curva perto do topo e do rodapé da tela.
 - Botão em linha (títulos dos cards e "Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.
 - "Scroll para baixo" no hero: `src/js/hero/hint.js`. Aparece 1 s depois de a página carregar e some no primeiro scroll.
-- Menu mobile em Liquid Glass (cápsula do header e painel do menu): `src/styles/header.css`, bloco `@media(max-width:1000px)`. Tem versão sólida para "reduzir transparência" e "alto contraste".
+- Menu mobile: tela cheia, fundo sólido `#0A0D14`, só os links (`src/styles/header.css`, bloco `@media(max-width:1000px)`).
+- **CSS:** cada página carrega seu CSS por `<link rel="stylesheet">` no `<head>` (não por `import` no JS), para o preloader ficar preto desde o primeiro paint, também no dev.
 
 ## Marca, cores e iluminação
 
 - **Logo "D":** azul `#4D8DFF` no header (com ponto laranja), gradiente azul metálico no preloader, favicon e rodapé. O caminho do SVG está em `src/partials/header.html` (sprite `#dmark`, gradiente `#metal`) e em `public/favicon.svg`. A versão 3D usa o mesmo desenho em `src/js/hero/monogram.js`. Header: o D + "avid." na fonte Sora (`public/fonts/sora700.woff2`).
-- **Metal verde:** o gradiente `#metal` gira sozinho e segue o mouse (`src/js/metal.js`), no header, no preloader e no rodapé. No hero, o 3D usa um material metálico verde (`src/js/hero/scene.js`). Durante as transições o logo do curtain inclina com o mouse e o 3D dá um giro rápido (evento `dmark:burst`).
+- **Metal azul:** o gradiente `#metal` gira sozinho e segue o mouse (`src/js/metal.js`), no header, no preloader e no rodapé. No hero, o 3D usa um material metálico azul (`src/js/hero/scene.js`). Ele gira sozinho no próprio eixo e pode ser arrastado em qualquer direção; depois do arraste volta devagar para a posição reta. Durante as transições o logo do curtain inclina com o mouse e o 3D dá um giro rápido (evento `dmark:burst`).
 - **Paleta 60/30/10** (`src/styles/tokens.css`): fundo `#0A0D14` (60%), superfícies e brilho no azul `#4D8DFF` (30%), destaque `#FF7A2F` (10%, botões, links e detalhes).
 - **Fundo:** colunas verticais finas (`body::before` em `base.css`) e brilhos por seção (`.glow`, `::before` de cada seção). No hero, o brilho lateral sai e um brilho atrás do 3D entra conforme o logo ganha foco (`src/js/hero/index.js`).
 - Títulos sem itálico. Cada serviço tem uma linha só (`src/data/services.js`).

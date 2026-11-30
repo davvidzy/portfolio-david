@@ -4,7 +4,6 @@
 .brand:hover .brand-mark{transform:rotate(-8deg) scale(1.06)}
 .brand-word{font:700 1.7rem/1 var(--brand);letter-spacing:-.045em;margin-top:2px}
 .brand-dot{color:var(--ac)}
-.menu-extra{display:none}
 .main-nav{display:flex;height:48px;padding:0 var(--s-3);background:#0a0d1473;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);align-items:center}
 .main-nav>a{display:flex;align-items:center;justify-content:center;min-width:96px;height:46px;padding:0 var(--s-3);font-size:.8rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;transition:color .5s var(--ease)}
 .main-nav>a:hover{color:var(--ac)}
@@ -15,45 +14,12 @@
 .social-rail a{width:44px;height:44px;background:#0a0d1473;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
 .social-rail a:hover{background:#ffffff1f;color:var(--ac)}
 @media(min-width:1280px){.social-rail{display:flex}}
-/* Mobile navigation: Liquid Glass. Glass is only the floating navigation layer (the header capsule and the
-   menu sheet); the content scrolls underneath. The glass sits on pseudo-elements so the header itself keeps no
-   backdrop-filter (that would trap the fixed menu sheet inside the header box). */
 @media(max-width:1000px){
-  .site-header{top:10px;left:10px;right:10px;height:60px;padding:0 8px 0 18px;grid-template-columns:1fr auto;border-radius:999px;transform-style:flat}
-  .site-header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
-    background:linear-gradient(135deg,#ffffff29 0,#ffffff0d 42%,#ffffff17 100%),#0a0d1447;
-    -webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.08);backdrop-filter:blur(18px) saturate(180%) brightness(1.08);
-    border:1px solid #ffffff2e;
-    box-shadow:inset 0 1px 0 #ffffff59,inset 0 -1px 0 #ffffff14,inset 0 0 20px #ffffff0d,0 8px 28px #00000059}
-  .site-header::after{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffffa6 30%,#ffffffa6 70%,transparent)}
+  .site-header{grid-template-columns:1fr auto}
   .header-cta{display:none}
-  .burger{display:flex;width:44px;height:44px;border-radius:50%;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff40;transition:background .5s var(--ease)}
-  .burger:active{background:#ffffff29}
-  .main-nav{position:fixed;left:10px;right:10px;top:80px;bottom:10px;z-index:-1;flex-direction:column;align-items:stretch;justify-content:center;height:auto;padding:var(--s-5) 26px var(--s-5);color:var(--cream);border-radius:34px;visibility:hidden;overflow:auto;
-    background:linear-gradient(140deg,#ffffff2e 0,#ffffff0f 38%,#ffffff0a 62%,#ffffff1f 100%),#0a0d1459;
-    -webkit-backdrop-filter:blur(30px) saturate(190%) brightness(1.1);backdrop-filter:blur(30px) saturate(190%) brightness(1.1);
-    border:1px solid #ffffff33;
-    box-shadow:inset 0 1px 0 #ffffff73,inset 0 -1px 0 #ffffff1a,inset 0 0 36px #ffffff0f,0 24px 60px #00000073}
-  .main-nav>a{justify-content:flex-start;height:auto;padding:var(--s-3) 0;font-size:clamp(1.9rem,8.4vw,2.6rem);font-weight:500;letter-spacing:-.03em;text-transform:none;border-bottom:1px solid #ffffff24}
-  .main-nav>a:last-of-type{border-bottom:0}
-  .menu-extra{display:flex;flex-direction:column;gap:var(--s-4);margin-top:var(--s-4)}
-  .menu-social{display:flex;gap:var(--s-3)}
-  .menu-social a{width:52px;height:52px;border-radius:50%;border:1px solid #ffffff2e;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff40;display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
-  .menu-social a:hover{background:#ffffff26;color:var(--ac)}
-  .menu-cta{width:100%;height:54px;border-radius:999px}
+  .burger{display:flex}
+  .main-nav{position:fixed;inset:0;z-index:-1;flex-direction:column;align-items:stretch;justify-content:center;height:auto;padding:96px var(--gutter) var(--s-6);background:var(--bg);color:var(--cream);border:0;backdrop-filter:none;-webkit-backdrop-filter:none;visibility:hidden}
+  .main-nav>a{justify-content:flex-start;height:auto;padding:var(--s-3) 0;font-size:clamp(2rem,9vw,3rem);font-weight:400;letter-spacing:-.03em;text-transform:none;border-bottom:1px solid var(--line)}
   body.menu .main-nav{visibility:visible}
-  body.menu::after{content:"";position:fixed;inset:0;z-index:55;background:#05070c80;animation:menu-scrim .5s var(--ease) both}
   body.menu{overflow:hidden}
 }
-@keyframes menu-scrim{from{opacity:0}to{opacity:1}}
-/* accessibility: no transparency or no extra contrast means solid surfaces */
-@media(max-width:1000px) and (prefers-reduced-transparency:reduce){
-  .site-header::before,.main-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#10151f}
-}
-@media(max-width:1000px) and (prefers-contrast:more){
-  .site-header::before,.main-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#10151f;border-color:#fff}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  @media(max-width:1000px){.site-header::before,.main-nav{background:#10151f}}
-}
-@media(max-width:1000px) and (prefers-reduced-motion:reduce){body.menu::after{animation:none}}

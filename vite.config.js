@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { services } from './src/data/services.js';
 import { testimonials } from './src/data/testimonials.js';
@@ -14,24 +14,51 @@ let projects = await loadProjects();
 
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
+const TEMPLATE = resolve('src/templates/projeto.html');
+const pageFile = (p) => resolve(`${p.slug}.html`);
+const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects);
+
 /**
  * Every project gets its page from one template (src/templates/projeto.html) and its fields in
- * src/data/projects.js. The files (/<slug>.html) are generated here, before the build or dev server
- * start, and are git-ignored.
+ * src/data/projects.js. The pages (/<slug>.html) are virtual: no file exists on disk. The dev server
+ * answers them from memory and the build takes them as inputs, so they go through the same Vite
+ * pipeline (CSS, scripts, markers) as index.html and portfolio.html.
  */
-function writeProjectPages(list) {
-  const template = readFileSync(resolve('src/templates/projeto.html'), 'utf8');
-  return list.map((p) => {
-    const file = resolve(`${p.slug}.html`);
-    writeFileSync(file, projectDocument(template, p, list));
-    return [p.slug, file];
-  });
+function projectPagesPlugin() {
+  const bySlug = () => new Map(projects.filter((p) => p.slug).map((p) => [pageFile(p), p]));
+  return {
+    name: 'project-pages',
+    enforce: 'pre',
+    resolveId: (id) => (bySlug().has(id) ? id : null),
+    load: (id) => (bySlug().has(id) ? pageHtml(bySlug().get(id)) : null),
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = (req.url ?? '').split('?')[0];
+        const page = [...bySlug()].find(([file]) => url === `/${basename(file)}`)?.[1];
+        if (!page) return next();
+        try {
+          const html = await server.transformIndexHtml(url, pageHtml(page), req.originalUrl);
+          res.setHeader('Content-Type', 'text/html');
+          res.end(html);
+        } catch (err) {
+          next(err);
+        }
+      });
+      // editing the project data or the template reloads the browser
+      server.watcher.add([DATA, TEMPLATE]);
+      server.watcher.on('change', async (f) => {
+        if (![DATA, TEMPLATE].includes(resolve(f))) return;
+        projects = await loadProjects(`?t=${Date.now()}`);
+        server.ws.send({ type: 'full-reload' });
+      });
+    },
+  };
 }
-let pages = writeProjectPages(projects);
 
 /** Fills the <!--MARKERS--> in every page: data-driven sections and the shared partials. */
 function sectionsPlugin() {
   const map = () => ({
+    '<!--HEAD-->': () => partial('head'),
     '<!--CURTAIN-->': () => partial('curtain'),
     '<!--HEADER-->': () => partial('header'),
     '<!--FOOTER-->': () => partial('footer'),
@@ -46,16 +73,6 @@ function sectionsPlugin() {
   });
   return {
     name: 'sections',
-    configureServer(server) {
-      // editing the project data regenerates the pages and reloads the browser
-      server.watcher.add([DATA, resolve('src/templates/projeto.html')]);
-      server.watcher.on('change', async (f) => {
-        if (![DATA, resolve('src/templates/projeto.html')].includes(resolve(f))) return;
-        projects = await loadProjects(`?t=${Date.now()}`);
-        pages = writeProjectPages(projects);
-        server.ws.send({ type: 'full-reload' });
-      });
-    },
     transformIndexHtml: {
       order: 'pre',
       handler(html, ctx) {
@@ -69,14 +86,15 @@ function sectionsPlugin() {
 }
 
 export default defineConfig({
-  plugins: [sectionsPlugin()],
+  plugins: [projectPagesPlugin(), sectionsPlugin()],
+  optimizeDeps: { include: ['gsap', 'gsap/ScrollTrigger', 'gsap/SplitText', 'gsap/Flip', 'lenis', 'three'] }, // pre-bundled up front: no mid-session reload when three.js loads lazily
   build: {
     chunkSizeWarningLimit: 700, // three.js is lazy-loaded in its own chunk
     rollupOptions: {
       input: {
         main: resolve('index.html'),
         portfolio: resolve('portfolio.html'),
-        ...Object.fromEntries(pages.filter(([, f]) => existsSync(f))),
+        ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },
     },
   },

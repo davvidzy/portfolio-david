@@ -381,7 +381,6 @@ const visibleCards = (page) =>
   ok((await p8.$eval('#dmark-flat path', (e) => e.getAttribute('fill'))) === '#4D8DFF', 'brand: header D is blue');
   ok((await p8.evaluate(() => getComputedStyle(document.body, '::before').display)) !== 'none', 'lines: vertical rules shown on desktop');
   ok((await p8.$eval('.header-cta', (a) => decodeURIComponent(a.href))).includes('?text=Oi, David!'), 'whatsapp: header button carries a message');
-  ok((await p8.$eval('.menu-cta', (a) => a.href.includes('wa.me/5561996727795?text='))), 'whatsapp: menu button carries a message');
   ok((await p8.$eval('.copy', (e) => e.textContent)).includes('David Anchieta'), 'footer: copyright with surname');
   ok((await p8.$eval('.brand-word', (e) => getComputedStyle(e).fontFamily)).includes('brand'), 'brand: wordmark uses its own font');
   ok((await p8.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(10, 13, 20)', 'palette: page background is #0A0D14');
@@ -495,24 +494,16 @@ const visibleCards = (page) =>
   ok(errs9.length === 0, `round 6 (desktop): no console errors ${errs9.join(' | ')}`);
   await ctx9.close();
 
-  // phone: glass navigation, services order
+  // phone: menu, services order
   const ctxM = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const pm = await ctxM.newPage();
-  // some CI browsers report "reduce transparency"; the glass needs the normal setting to be measured
-  const cdp = await ctxM.newCDPSession(pm);
-  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
   await pm.goto(url, { waitUntil: 'domcontentloaded' });
   await pm.waitForSelector('#curtain', { state: 'hidden', timeout: 12000 });
   await pm.waitForTimeout(1800);
-  const capsule = await pm.evaluate(() => {
-    const cs = getComputedStyle(document.querySelector('#hdr'), '::before');
-    return { filter: cs.backdropFilter || cs.webkitBackdropFilter, radius: cs.borderRadius };
-  });
-  ok(/blur/.test(capsule.filter) && /saturate/.test(capsule.filter), `mobile glass: header capsule blurs and saturates (${capsule.filter})`);
   await pm.click('#burger');
   await pm.waitForTimeout(1200);
-  const sheet = await pm.$eval('#nav', (n) => { const cs = getComputedStyle(n); return { f: cs.backdropFilter || cs.webkitBackdropFilter, r: cs.borderTopLeftRadius, h: n.getBoundingClientRect().height }; });
-  ok(/blur/.test(sheet.f) && parseFloat(sheet.r) >= 28 && sheet.h > 600, `mobile glass: menu is a rounded glass sheet (${sheet.f}, radius ${sheet.r}, ${Math.round(sheet.h)}px)`);
+  const sheet = await pm.$eval('#nav', (n) => { const cs = getComputedStyle(n); return { bg: cs.backgroundColor, w: n.getBoundingClientRect().width, h: n.getBoundingClientRect().height }; });
+  ok(sheet.bg === 'rgb(10, 13, 20)' && sheet.w >= 389 && sheet.h >= 843, `mobile menu: full-screen solid sheet (${sheet.bg}, ${Math.round(sheet.w)}x${Math.round(sheet.h)})`);
   const burger = await pm.$$eval('#burger rect', (rs) => rs.filter((r) => +getComputedStyle(r).opacity > 0.5).map((r) => { const b = r.getBoundingClientRect(); return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]; }));
   ok(burger.length === 2 && Math.abs(burger[0][0] - burger[1][0]) <= 1 && Math.abs(burger[0][1] - burger[1][1]) <= 1, 'mobile menu: burger forms a centred X');
   await pm.keyboard.press('Escape');

@@ -1,6 +1,6 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Mesh, MeshPhysicalMaterial, MeshBasicMaterial, PlaneGeometry, Group,
-  PMREMGenerator, ACESFilmicToneMapping, SRGBColorSpace, PointLight, DirectionalLight, HemisphereLight, MathUtils, Color, DoubleSide,
+  PMREMGenerator, ACESFilmicToneMapping, SRGBColorSpace, PointLight, DirectionalLight, HemisphereLight, MathUtils, Color, DoubleSide, Quaternion, Vector3,
 } from 'three';
 import gsap from 'gsap';
 import { createMonogramGeometry } from './monogram.js';
@@ -10,15 +10,19 @@ const TILT = MathUtils.degToRad(4); // pointer tilt stays subtle
 const AUTO_SPIN = 0.32; // rad/s about its own vertical axis (~18 deg/s, a full turn in ~20s)
 const CAMERA_Z = 7;
 const FOV = 35;
+const DRAG_SPEED = 0.012; // rad per dragged pixel
+const RIGHTING = 0.5; // 1/s: how fast the logo settles upright again after a drag
+const AXIS_X = new Vector3(1, 0, 0);
+const AXIS_Y = new Vector3(0, 1, 0);
 
 /**
- * Studio of light panels. Reflected by the polished green metal, the panels become the bright bands
+ * Studio of light panels. Reflected by the polished blue metal, the panels become the bright bands
  * that sweep across the surface as the logo turns. Light comes from the left (as the hero glow) with
  * a thin orange kicker on the right, the accent of the palette.
  */
 function createStudio() {
   const studio = new Scene();
-  studio.background = new Color(0x0a1d3d); // deep teal room: faces reflect colour instead of going black
+  studio.background = new Color(0x0a1d3d); // deep navy room: faces reflect colour instead of going black
   const panel = (w, h, color, power, pos) => {
     const m = new Mesh(
       new PlaneGeometry(w, h),
@@ -28,12 +32,12 @@ function createStudio() {
     m.lookAt(0, 0, 0);
     studio.add(m);
   };
-  panel(14, 4, 0xe6fff6, 9, [0, 7, 3]); // top softbox
-  panel(4, 12, 0xbff5e6, 9, [-7.5, 0, 2]); // tall strip, left: the main light
+  panel(14, 4, 0xe8f1ff, 9, [0, 7, 3]); // top softbox
+  panel(4, 12, 0xbcd6ff, 9, [-7.5, 0, 2]); // tall strip, left: the main light
   panel(3, 9, 0xff7a2f, 7, [7.5, 1, 3]); // orange kicker, right
   panel(10, 2.4, 0x4d8dff, 6, [0, -5.5, 4]); // blue glow below (palette Cor 1)
   panel(3, 7, 0xffffff, 10, [3, 3, -7]); // back rim
-  panel(8, 6, 0xcfeee6, 1.3, [0, 0, 8]); // soft front fill so faces facing the camera are never black
+  panel(8, 6, 0xd3e3ff, 1.3, [0, 0, 8]); // soft front fill so faces facing the camera are never black
   return studio;
 }
 
@@ -51,7 +55,7 @@ function webglAvailable() {
 
 /**
  * Builds the hero 3D logo. Returns null when WebGL is unavailable.
- * Motion layers: root = scroll pose, drag = user rotation with inertia, tilt = pointer follow.
+ * Motion layers: root = scroll pose, drag = free rotation by hand (any axis, with inertia, settles upright), spin = automatic turn on its own axis, tilt = pointer follow.
  * @param {HTMLCanvasElement} canvas
  * @param {{ dragEl?: HTMLElement, onLost?: () => void }} [opts]
  */
@@ -80,25 +84,27 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
   const rim = new PointLight(0xff7a2f, 40, 25);
   rim.position.set(4, 1, 3);
   scene.add(rim);
-  const key = new DirectionalLight(0xdffff5, 2.6);
+  const key = new DirectionalLight(0xe2eeff, 2.6);
   key.position.set(-4, 4, 5);
   scene.add(key);
-  scene.add(new HemisphereLight(0xdffff5, 0x12306b, 0.7));
+  scene.add(new HemisphereLight(0xe2eeff, 0x12306b, 0.7));
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 50);
   camera.position.z = CAMERA_Z;
 
   const geometry = createMonogramGeometry();
   const material = new MeshPhysicalMaterial({
-    color: 0x2c9f80, metalness: 1, roughness: 0.14, clearcoat: 0.85, clearcoatRoughness: 0.06,
+    color: 0x3a7bf0, metalness: 1, roughness: 0.14, clearcoat: 0.85, clearcoatRoughness: 0.06,
     envMapIntensity: 1.8, transparent: true, opacity: 0,
   });
   const mesh = new Mesh(geometry, material);
   const tilt = new Group();
   const drag = new Group();
+  const spin = new Group();
   const root = new Group();
   tilt.add(mesh);
-  drag.add(tilt);
+  spin.add(tilt);
+  drag.add(spin);
   root.add(drag);
   root.visible = false;
   scene.add(root);
@@ -110,7 +116,15 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
   let active = true;
   let destroyed = false;
   let dragging = false;
-  let spinVel = 0; // extra angular velocity (rad/s) left by a drag
+  let spinVel = 0; // extra spin (rad/s) from the page-transition burst
+  let vx = 0; // angular velocity (rad/s) left by a drag, about the screen's x and y axes
+  let vy = 0;
+  const qStep = new Quaternion();
+  const qId = new Quaternion();
+  const rotateBy = (ax, ay) => {
+    if (ay) drag.quaternion.premultiply(qStep.setFromAxisAngle(AXIS_Y, ay));
+    if (ax) drag.quaternion.premultiply(qStep.setFromAxisAngle(AXIS_X, ax));
+  };
 
   const tiltX = gsap.quickTo(tilt.rotation, 'x', { duration: 0.8, ease: 'power3.out' });
   const tiltY = gsap.quickTo(tilt.rotation, 'y', { duration: 0.8, ease: 'power3.out' });
@@ -138,9 +152,14 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
     if (!active || !root.visible) return;
     const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05);
     mesh.position.y = Math.sin(gsap.ticker.time * 1.1) * 0.02; // barely-there float
+    spin.rotation.y += (AUTO_SPIN + spinVel) * dt; // slow automatic turn on its own axis, never interrupted
+    spinVel *= Math.pow(0.12, dt);
     if (!dragging) {
-      drag.rotation.y += (AUTO_SPIN + spinVel) * dt; // slow automatic turn on its own axis
-      spinVel *= Math.pow(0.12, dt); // throw from a drag fades back to the calm spin
+      rotateBy(vx * dt, vy * dt); // throw from a drag
+      const damp = Math.pow(0.04, dt);
+      vx *= damp;
+      vy *= damp;
+      drag.quaternion.slerp(qId, 1 - Math.exp(-dt * RIGHTING)); // then it settles upright again
     }
     const k = 1 - Math.exp(-dt * 7);
     for (const key of Object.keys(pose)) pose[key] += (target[key] - pose[key]) * k;
@@ -166,19 +185,21 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
   // drag to spin it by hand; on release the throw fades back into the calm automatic spin
   const cleanups = [];
   if (dragEl) {
-    let lx = 0, lt = 0;
+    let lx = 0, ly = 0, lt = 0;
     const onDown = (e) => {
-      dragging = true; lx = e.clientX; lt = performance.now(); spinVel = 0;
-      gsap.killTweensOf(drag.rotation);
+      dragging = true; lx = e.clientX; ly = e.clientY; lt = performance.now(); vx = 0; vy = 0;
       dragEl.setPointerCapture?.(e.pointerId);
     };
     const onDrag = (e) => {
       if (!dragging) return;
       const now = performance.now();
-      const dx = (e.clientX - lx) * 0.012;
-      drag.rotation.y += dx;
-      spinVel = MathUtils.clamp(dx / Math.max((now - lt) / 1000, 0.008), -12, 12);
-      lx = e.clientX; lt = now;
+      const ay = (e.clientX - lx) * DRAG_SPEED; // horizontal drag turns about the vertical axis
+      const ax = (e.clientY - ly) * DRAG_SPEED; // vertical drag turns about the horizontal axis
+      rotateBy(ax, ay);
+      const s = Math.max((now - lt) / 1000, 0.008);
+      vy = MathUtils.clamp(ay / s, -12, 12);
+      vx = MathUtils.clamp(ax / s, -12, 12);
+      lx = e.clientX; ly = e.clientY; lt = now;
     };
     const onUp = () => {
       if (!dragging) return;
@@ -228,7 +249,7 @@ export async function createScene(canvas, { dragEl, onLost } = {}) {
       removeEventListener('dmark:burst', onBurst);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       cleanups.forEach((fn) => fn());
-      gsap.killTweensOf([drag.rotation, tilt.rotation, hover]);
+      gsap.killTweensOf([tilt.rotation, hover]);
       geometry.dispose();
       material.dispose();
       scene.environment?.dispose();
