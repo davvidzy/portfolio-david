@@ -1,5 +1,108 @@
 [
   {
+    "id": "p11",
+    "slug": "cota-arquitetura",
+    "title": "Cota Arquitetura",
+    "year": "2026",
+    "category": "websites",
+    "tags": [
+      "Product design",
+      "Web Development"
+    ],
+    "tone": "ink",
+    "size": "wide",
+    "media": {
+      "type": "image",
+      "src": "/projetos/cota-arquitetura/frame-43.jpg"
+    },
+    "description": "Um projeto visualmente atrativo, com animações fluidas e diferenciadas.",
+    "page": {
+      "content": [
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/cota-arquitetura/video-homepage.mp4",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Home page - Desktop"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/cota-arquitetura/video-processo.mp4",
+              "ratio": "16:9"
+            },
+            {
+              "src": "/projetos/cota-arquitetura/video-projetos.mp4",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Página Processo | Projetos - Desktop"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/cota-arquitetura/video-escritorio.mp4",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Página Escritório - Desktop"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/cota-arquitetura/video-menu-responsive.mp4",
+              "ratio": "9:16"
+            },
+            {
+              "src": "/projetos/cota-arquitetura/video-homepage-responsive.mp4",
+              "ratio": "9:16"
+            }
+          ],
+          "caption": "Home page | Menu - Responsivo"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/cota-arquitetura/video-projetos-escritorio-responsive.mp4",
+              "ratio": "9:16"
+            }
+          ],
+          "caption": "Página Projetos, Escritório - Responsivo"
+        }
+      ],
+      "layout": "masonry",
+      "lead": "Projeto para a Cota Arquitetura (fictício) com o objetivo ser um template para projetos com escritórios reais.",
+      "client": "Cota Arquitetura",
+      "type": "Website institucional",
+      "link": {
+        "href": "https://cota-arquitetura-one.vercel.app/",
+        "label": "Ver Website"
+      },
+      "tools": [
+        "Vite",
+        "GSAP",
+        "Figma",
+        "HTML",
+        "Vercel",
+        "GitHub",
+        "Git",
+        "npm"
+      ],
+      "cover": {
+        "src": "/projetos/cota-arquitetura/frame-43.jpg",
+        "alt": "Capa do Cota Arquitetura"
+      }
+    },
+    "featured": true
+  },
+  {
     "id": "p9",
     "slug": "velo",
     "featured": true,
