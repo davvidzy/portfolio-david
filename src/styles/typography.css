@@ -40,7 +40,7 @@ h4,.cookie h2{font-size:var(--text-h4-size);line-height:var(--text-h4-lh);letter
 .sb-values p:last-child,.ct-check label,.sv-list li{font-size:var(--text-body-size);line-height:var(--text-body-lh);letter-spacing:var(--text-body-ls);font-weight:var(--text-body-weight)}
 
 /* ---- label: form labels, buttons, small interface text ---- */
-.ai-title,.ai-msg,.ai-label,.button,.filter,.ct-field label,.tool--text,.tool[data-tip]::after,.pj-meta dd,.foot-link,.foot-links a,.testimonial figcaption b,.vc-label,.ll-label,.sb-num,.sb-head,.tt-pager span b{font-size:var(--text-label-size);line-height:var(--text-label-lh);letter-spacing:var(--text-label-ls);font-weight:var(--text-label-weight)}
+.ai-title,.ai-msg,.ai-label,.ai-chip,.button,.filter,.ct-field label,.tool--text,.tool[data-tip]::after,.pj-meta dd,.foot-link,.foot-links a,.testimonial figcaption b,.vc-label,.ll-label,.sb-num,.sb-head,.tt-pager span b{font-size:var(--text-label-size);line-height:var(--text-label-lh);letter-spacing:var(--text-label-ls);font-weight:var(--text-label-weight)}
 .button{white-space:nowrap}
 
 /* ---- nav ---- */

@@ -2,7 +2,10 @@ import gsap from 'gsap';
 import { MQ, $ } from './lib/motion.js';
 import { askChat, SESSION_LIMIT } from './lib/chat.js';
 
-const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><line class="bot-eye" x1="15" x2="15" y1="13" y2="15"/><line class="bot-eye" x1="9" x2="9" y1="13" y2="15"/></svg>`;
+const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8"/><path d="M2 12h2"/><path d="M20 12h2"/><path class="bot-body" d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path class="bot-eye" d="M9 11v2"/><path class="bot-eye" d="M15 11v2"/><circle class="bot-dot" cx="10" cy="18" r=".5"/><circle class="bot-dot" cx="12" cy="18" r=".5"/><circle class="bot-dot" cx="14" cy="18" r=".5"/></svg>`;
+
+// Ready-made questions shown under the greeting until the visitor asks something.
+const SUGGESTIONS = ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?'];
 
 const GREETING = 'Oi! Sou o assistente do David. Pergunte sobre projetos, serviços ou como trabalhar com ele.';
 
@@ -64,6 +67,18 @@ export function initChat() {
   };
   add('model', GREETING);
 
+  const chips = document.createElement('li');
+  chips.className = 'ai-chips';
+  for (const q of SUGGESTIONS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ai-chip';
+    b.textContent = q;
+    b.addEventListener('click', () => ask(q));
+    chips.append(b);
+  }
+  log.append(chips);
+
   const motion = () => matchMedia(MQ.motion).matches;
   // Phone/tablet: the button sits in the middle of the header, so the island grows from the center to both sides.
   const place = (r, w) => (matchMedia(MQ.mobile).matches ? (innerWidth - w) / 2 : Math.min(r.left, innerWidth - w - 16));
@@ -113,10 +128,15 @@ export function initChat() {
   // Keep wheel/touch scroll inside the chat instead of moving the page (Lenis).
   island.setAttribute('data-lenis-prevent', '');
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const text = input.value.trim();
+    ask(input.value);
+  });
+
+  async function ask(raw) {
+    const text = raw.trim();
     if (!text || busy) return;
+    chips.remove();
     if (asked >= SESSION_LIMIT) {
       add('model', 'Você chegou ao limite de perguntas desta visita. Para continuar, fale direto com o David no WhatsApp ou pela página de contato.', 'is-error');
       return;
@@ -140,7 +160,7 @@ export function initChat() {
       busy = false;
       input.focus({ preventScroll: true });
     }
-  });
+  }
 }
 
 /** "Ajuda" typed, held, erased, in a loop. Static text when motion is reduced. */

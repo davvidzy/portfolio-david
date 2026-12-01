@@ -8,11 +8,23 @@
 .ai-label{min-width:5ch;text-align:left}
 .ai-label::after{content:"";display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--ac);animation:ai-caret 1s steps(1) infinite}
 @keyframes ai-caret{50%{opacity:0}}
-.bot-eye{transform-box:fill-box;transform-origin:center}
+.bot-eye,.bot-body{transform-box:fill-box;transform-origin:center}
+.bot-dot{opacity:.3}
 @media(prefers-reduced-motion:no-preference){
+  .bot-icon{animation:bot-wobble 3s ease-in-out infinite}
+  .bot-body{animation:bot-breathe 3s ease-in-out infinite}
   .bot-eye{animation:bot-blink 3s ease-in-out infinite}
+  .bot-eye+.bot-eye{animation-delay:.1s}
+  .bot-dot{animation:bot-dot 1.2s ease-in-out infinite}
+  .bot-dot:nth-of-type(2){animation-delay:.3s}
+  .bot-dot:nth-of-type(3){animation-delay:.6s}
+  .ai-btn{animation:ai-glow 3.2s ease-in-out infinite}
 }
-@keyframes bot-blink{0%,12%,100%{transform:none}6%{transform:scaleY(.01)}}
+@keyframes bot-wobble{0%,40%,100%{transform:none}10%{transform:rotate(-3deg) translateY(.5px) scale(1.03)}20%{transform:rotate(3deg) translateY(-.5px)}30%{transform:none}}
+@keyframes bot-breathe{0%,40%,100%{transform:none}10%,30%{transform:scale(1.04)}}
+@keyframes bot-blink{0%,45%,60%,100%{transform:none}52%{transform:scaleY(.1)}}
+@keyframes bot-dot{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes ai-glow{0%,100%{border-color:var(--line);box-shadow:0 0 0 0 #ff7a2f00}50%{border-color:#ff7a2f8c;box-shadow:0 0 14px -2px #ff7a2f59}}
 
 .ai-island{position:fixed;z-index:70;overflow:hidden;background:#05070cf2;border:1px solid var(--line);box-shadow:0 24px 60px #0009;color:var(--cream);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .ai-island[hidden]{display:none}
@@ -38,3 +50,6 @@
   .header-left .ai-btn{position:absolute;left:50%;top:20px;margin:0;transform:translateX(-50%);width:40px;padding:0}
   .ai-label{display:none}
 }
+.ai-chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:2px}
+.ai-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#ffffff0a;color:var(--soft);text-align:left;transition:background .3s,color .3s,border-color .3s}
+.ai-chip:hover{background:#ffffff1a;color:var(--cream);border-color:#ffffff40}
