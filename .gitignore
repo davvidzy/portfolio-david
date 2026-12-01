@@ -8,5 +8,3 @@ reference
 graphify-out/
 .vscode/
 
-# e-mail que recebe o formulário: fica só no servidor (o repositório é público)
-public/api/contato-destino.php

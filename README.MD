@@ -138,7 +138,7 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 
 - O formulário valida no navegador (`src/js/lib/contact-form.js`, com testes) e envia para `public/api/contato.php`, que roda na Hostinger e manda a mensagem por e-mail.
 - **Contra robôs:** campo escondido (honeypot), tempo mínimo de preenchimento (3 s), limite de 3 mensagens por hora por visitante, aceita só pedidos vindos do próprio site e confere tudo de novo no servidor. Se aparecer spam mesmo assim, o próximo passo é o Cloudflare Turnstile (grátis).
-- **Para ligar:** o e-mail que recebe fica em `public/api/contato-destino.php`, que **não vai para o GitHub** (`.gitignore`; o repositório é público). Envie esse arquivo para `public_html/api/` na Hostinger (modelo em `contato-destino.exemplo.php`). Crie também na Hostinger a caixa do `CONTACT_FROM` (`public/api/contato-config.php`, ex.: contato@daviddesignerweb.com). Sem o arquivo, o site mostra um aviso pedindo o WhatsApp. No `npm run dev` o PHP não roda, então o envio mostra esse aviso.
+- **Destino:** o e-mail que recebe fica em `public/api/contato-destino.php` e o remetente (`CONTACT_FROM`) em `public/api/contato-config.php`, que usa a caixa contato@daviddesignerweb.com criada na Hostinger. Os dois vão para o servidor no deploy normal. Atenção: o repositório é público, então esse e-mail aparece no GitHub. No `npm run dev` o PHP não roda, então o envio mostra o aviso do WhatsApp.
 - **Testar depois de ligar:** envie uma mensagem de verdade pelo site publicado e confira a caixa de entrada e o spam.
 - À direita ficam o WhatsApp e as redes. Também aparecem o e-mail (contato@daviddesignerweb.com) e a localização (Brasília, DF): são blocos `.ct-block` em `contato/index.html`.
 
@@ -171,7 +171,7 @@ O site é estático: o que vai para o servidor é o conteúdo de `dist/` (`npm r
 4. **Domínio:** aponte `daviddesignerweb.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.
 5. **Buscadores:** `SITE.indexable` em `vite.config.js` está `false` (noindex, `robots.txt` com Disallow, sem sitemap). Troque para `true` quando os projetos, depoimentos e textos forem reais: aí saem o `sitemap.xml` e o robots liberado. O domínio dos links canônicos fica em `SITE.url`.
 
-Antes de divulgar: projetos e depoimentos provisórios (`src/data`), enviar `contato-destino.php` e criar a caixa de e-mail na Hostinger (formulário). O banner diz que não há cookies de análise: se instalar analytics, atualize o banner (`src/partials/cookie.html`).
+Antes de divulgar: projetos e depoimentos provisórios (`src/data`), O banner diz que não há cookies de análise: se instalar analytics, atualize o banner (`src/partials/cookie.html`).
 
 ## Tipografia (design system)
 

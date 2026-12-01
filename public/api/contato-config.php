@@ -1,8 +1,7 @@
 <?php
 // Configuração do formulário de contato (usada por contato.php).
 
-// E-mail que RECEBE as mensagens do formulário. Fica num arquivo que NÃO vai para o GitHub (o repositório é
-// público): crie contato-destino.php nesta pasta, direto no servidor (veja contato-destino.exemplo.php).
+// E-mail que RECEBE as mensagens do formulário: definido em contato-destino.php (nesta pasta).
 if (is_file(__DIR__ . '/contato-destino.php')) {
     require __DIR__ . '/contato-destino.php';
 }
