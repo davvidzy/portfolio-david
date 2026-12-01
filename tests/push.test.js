@@ -13,7 +13,7 @@ test('centre of the card stays flat', () => {
   expect(v.ry).toBeCloseTo(0);
 });
 test('slides with the pointer, capped', () => {
-  expect(pushFor(0, 0, 10, -6).x).toBe(5);
-  expect(pushFor(0, 0, 500, 0).x).toBe(12);
+  expect(pushFor(0, 0, 10, -6).x).toBeCloseTo(1);
+  expect(pushFor(0, 0, 500, 0).x).toBe(3);
   expect(pushFor(5, -9).ry).toBeCloseTo(pushFor(1, -1).ry);
 });

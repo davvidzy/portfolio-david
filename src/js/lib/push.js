@@ -7,7 +7,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  * `mx`, `my`: pointer movement in px since the last event.
  * Returns rotation in degrees and translation in px.
  */
-export function pushFor(nx, ny, mx = 0, my = 0, { tilt = 3.4, slide = 0.5, max = 12 } = {}) {
+export function pushFor(nx, ny, mx = 0, my = 0, { tilt = 1.1, slide = 0.1, max = 3 } = {}) {
   const cx = clamp(nx, -1, 1);
   const cy = clamp(ny, -1, 1);
   return {

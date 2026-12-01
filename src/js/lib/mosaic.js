@@ -4,7 +4,7 @@ import gsap from 'gsap';
  * Pixel distortion trail (project cards on hover). A canvas over the media lights square tiles
  * around the pointer. Each tile shows a coarsely pixelated copy of the cover, sampled from a
  * spot pushed along the pointer's direction, so the picture seems to smear and break up where
- * the mouse passes. Tiles fade out in about 0.7s. Returns a detach function.
+ * the mouse passes. Tiles are densest under the pointer, thin out toward the edge of the trail and fade out softly in about 0.9s. Returns a detach function.
  * @param {HTMLElement} media
  */
 export function attachMosaic(media) {
@@ -25,7 +25,7 @@ export function attachMosaic(media) {
     const r = media.getBoundingClientRect();
     W = canvas.width = bg.width = Math.max(1, Math.round(media.offsetWidth || r.width));
     H = canvas.height = bg.height = Math.max(1, Math.round(media.offsetHeight || r.height));
-    ts = Math.max(18, Math.round(W / 26));
+    ts = Math.max(14, Math.round(W / 34));
     cols = Math.ceil(W / ts);
     rows = Math.ceil(H / ts);
     alpha = new Float32Array(cols * rows);
@@ -56,7 +56,7 @@ export function attachMosaic(media) {
       fctx.fillRect(0, 0, W, H);
     }
     // 2) the same picture in big square pixels: shrink it, then stretch it back with no smoothing
-    const px = Math.max(6, Math.round(ts / 2.2));
+    const px = Math.max(5, Math.round(ts / 2.2));
     const small = document.createElement('canvas');
     small.width = Math.ceil(W / px);
     small.height = Math.ceil(H / px);
@@ -78,18 +78,18 @@ export function attachMosaic(media) {
       const a = alpha[i];
       if (a <= 0.01) continue;
       any = true;
-      alpha[i] = a - dt * 1.5;
+      alpha[i] = a - dt * 1.1;
       const x = (i % cols) * ts;
       const y = Math.floor(i / cols) * ts;
       const s = seed[i];
       // the sample is pulled along the pointer's direction (a push), plus a little per-tile scatter
-      const reach = ts * (1.1 + 1.6 * speed) * (0.5 + s);
+      const reach = ts * (0.8 + 1.2 * speed) * (0.5 + s);
       const sx = Math.max(0, Math.min(W - ts, x - dirX * reach + (s - 0.5) * ts * 1.2));
       const sy = Math.max(0, Math.min(H - ts, y - dirY * reach + (((s * 7) % 1) - 0.5) * ts * 1.2));
-      const k = Math.min(1, a * 1.3);
+      const k = a * a * (3 - 2 * Math.min(1, a)); // smoothstep: eases in and out, no sudden vanish
       ctx.globalAlpha = k;
       ctx.drawImage(bg, sx, sy, ts, ts, x, y, ts, ts);
-      ctx.globalAlpha = k * 0.16;
+      ctx.globalAlpha = k * 0.12;
       ctx.fillStyle = s > 0.82 ? '#FF7A2F' : '#F2F0EA'; // a few warm tiles, the rest a light veil
       ctx.fillRect(x, y, ts, ts);
     }
@@ -124,11 +124,13 @@ export function attachMosaic(media) {
     const r = media.getBoundingClientRect();
     const cx = ((e.clientX - r.left) / r.width) * (W / ts);
     const cy = ((e.clientY - r.top) / r.height) * (H / ts);
-    const R = 3.2 + Math.min(Math.hypot(mx, my) / 14, 2.2); // faster mouse, wider trail
+    const R = 1.7 + Math.min(Math.hypot(mx, my) / 24, 1.1); // small trail around the pointer; a faster mouse widens it a little
     for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(rows - 1, Math.ceil(cy + R)); y++) {
       for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(cols - 1, Math.ceil(cx + R)); x++) {
         const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-        if (d < R && Math.random() < 1.15 - d / R) alpha[y * cols + x] = Math.max(alpha[y * cols + x], 0.7 + Math.random() * 0.3);
+        if (d >= R) continue;
+        const near = 1 - d / R; // 1 under the pointer, 0 at the edge of the trail
+        if (Math.random() < 0.5 + 0.5 * near) alpha[y * cols + x] = Math.max(alpha[y * cols + x], near * (0.75 + Math.random() * 0.25));
       }
     }
     start();

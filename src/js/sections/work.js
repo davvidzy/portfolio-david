@@ -36,24 +36,24 @@ export function initWork() {
 
       // the card gives way under the pointer: leans away from it and slides with its movement
       gsap.set(media, { transformPerspective: 900 });
-      const settle = gsap.delayedCall(0.1, () => gsap.to(media, { x: 0, y: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' })); // the slide fades when the pointer stops
+      const settle = gsap.delayedCall(0.1, () => gsap.to(media, { x: 0, y: 0, duration: 1.1, ease: 'power3.out', overwrite: 'auto' })); // the slide fades when the pointer stops
       settle.pause();
       const push = (e) => {
         const r = media.getBoundingClientRect();
         const v = pushFor(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1, e.movementX ?? 0, e.movementY ?? 0);
-        gsap.to(media, { rotationX: v.rx, rotationY: v.ry, x: v.x, y: v.y, duration: 0.8, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(media, { rotationX: v.rx, rotationY: v.ry, x: v.x, y: v.y, duration: 1.2, ease: 'power3.out', overwrite: 'auto' });
         settle.restart(true);
       };
       const enter = (e) => {
         cursor.show(e);
         video?.play().catch(() => {});
-        gsap.to(media, { scale: 1.02, duration: 0.7, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(media, { scale: 1.008, duration: 1, ease: 'power3.out', overwrite: 'auto' });
       };
       const leave = () => {
         cursor.hide();
         video?.pause();
         settle.pause();
-        gsap.to(media, { rotationX: 0, rotationY: 0, x: 0, y: 0, scale: 1, duration: 1.3, ease: 'elastic.out(1,0.5)', overwrite: 'auto' });
+        gsap.to(media, { rotationX: 0, rotationY: 0, x: 0, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', overwrite: 'auto' });
       };
       card.addEventListener('pointerenter', enter);
       card.addEventListener('pointermove', cursor.move);
