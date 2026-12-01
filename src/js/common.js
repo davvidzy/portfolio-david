@@ -6,6 +6,7 @@ import { Flip } from 'gsap/Flip';
 import { initCurtain, revealCurtain, bindPageLinks, cameFromPage } from './curtain.js';
 import { initSmoothScroll, getLenis } from './smooth-scroll.js';
 import { initHeader } from './header.js';
+import { initChat } from './chat.js';
 import { initButtons } from './buttons.js';
 import { initLineLinks } from './line-links.js';
 import { initGlassEdges } from './glass-edges.js';
@@ -32,6 +33,7 @@ export async function bootPage(setup) {
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
     initSmoothScroll();
     initHeader();
+    initChat();
     initButtons();
     initLineLinks();
     initGlassEdges();
