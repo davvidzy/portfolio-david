@@ -335,7 +335,7 @@ const visibleCards = (page) =>
   const polyBody = (glass.clip.match(/polygon\((.*)\)/) || [])[1] || '';
   const pts = polyBody.split(',');
   const xs = new Set(pts.slice(0, pts.length / 2).map((pt) => pt.trim().split(' ')[0]));
-  ok(glass.left.startsWith('-') && xs.size >= 2, `glass: image overshoots its box and the sides curve (${xs.size} distinct edge offsets, left ${glass.left})`);
+  ok(glass.left === '0px' && xs.size >= 2, `glass: the image keeps its size (no zoom) and the sides curve (${xs.size} distinct edge offsets, left ${glass.left})`);
   await p0.screenshot({ path: 'reference/shots/glass.png' });
   await p0.evaluate(() => window.scrollTo(0, 1500));
   await p0.waitForTimeout(1200);

@@ -34,7 +34,7 @@ export function initServices() {
     cardShown = i;
   };
 
-  /** Random tile wipe over the card cover (reference: blocky image change on tab switch). */
+  /** Random tile wipe over the card cover: the incoming image appears block by block (reference: blocky image change on tab switch). */
   function tileWipe(toIndex, onDone) {
     const fromMedia = $('.svc-media', cards[cardShown]);
     const toMedia = $('.svc-media', cards[toIndex]);
@@ -48,11 +48,26 @@ export function initServices() {
     const tone = [...$('.glass-fill', toMedia).classList].find((c) => c.startsWith('tone-')) ?? '';
     overlay.className = `svc-tiles ${tone}`;
     overlay.style.cssText = `width:${w}px;height:${h}px`;
+    // each tile shows its own slice of the image that is about to appear (cropped like the card's cover),
+    // so the new picture arrives block by block; without an image the tile falls back to the tone
+    const img = $('img', toMedia);
+    let bg = '';
+    let ox = 0;
+    let oy = 0;
+    if (img && img.complete && img.naturalWidth) {
+      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const bw = img.naturalWidth * k;
+      const bh = img.naturalHeight * k;
+      ox = (w - bw) / 2;
+      oy = (h - bh) / 2;
+      bg = `background:url("${encodeURI(img.currentSrc || img.src)}") no-repeat;background-size:${bw}px ${bh}px;`;
+    }
     const frag = document.createDocumentFragment();
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const t = document.createElement('i');
-        t.style.cssText = `left:${c * tw}px;top:${r * th}px;width:${tw + 0.5}px;height:${th + 0.5}px;background-size:${w}px ${h}px;background-position:${-c * tw}px ${-r * th}px;opacity:0`;
+        const pos = bg ? `${ox - c * tw}px ${oy - r * th}px` : `${-c * tw}px ${-r * th}px`;
+        t.style.cssText = `left:${c * tw}px;top:${r * th}px;width:${tw + 0.5}px;height:${th + 0.5}px;${bg}${bg ? '' : `background-size:${w}px ${h}px;`}background-position:${pos};opacity:0`;
         frag.appendChild(t);
       }
     }
