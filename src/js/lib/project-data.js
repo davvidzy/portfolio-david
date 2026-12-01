@@ -29,7 +29,7 @@ export const TEXT_PRESETS = ['O desafio', 'A solução', 'O processo', 'Pesquisa
 export const SIZES = ['wide', 'square', 'tall'];
 export const TONES = ['teal', 'orange', 'ink', 'sand'];
 /** Addresses that already belong to a page or a folder of the site: a project cannot use them as slug. */
-export const RESERVED = ['portfolio', 'servicos', 'sobre', 'contato', 'about', 'admin', 'index', '404', 'assets', 'fonts', 'projetos'];
+export const RESERVED = ['portfolio', 'servicos', 'sobre', 'contato', 'privacidade', 'about', 'admin', 'index', '404', 'assets', 'fonts', 'projetos'];
 
 export const slugify = (title) =>
   String(title)

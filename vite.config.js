@@ -24,7 +24,7 @@ const SITE = { url: 'https://daviddesignerweb.com', name: 'David', indexable: fa
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
-const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato'];
+const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade'];
 const TEMPLATE = resolve('src/templates/projeto.html');
 const pageFile = (p) => resolve(p.slug, 'index.html');
 const readSize = createSizeReader();
@@ -91,7 +91,7 @@ function notFoundPlugin() {
     if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
     const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
     if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
-    const known = ['/portfolio', '/servicos', '/sobre', '/contato', ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    const known = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
     return !known.includes(path);
   };
   const send = (res, html) => {
@@ -148,7 +148,7 @@ function adminPlugin() {
 /** Canonical and social tags in every page, plus robots.txt and sitemap.xml in the build. */
 function seoPlugin() {
   const attr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-  const pages = () => ['/', '/portfolio', '/servicos', '/sobre', '/contato', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+  const pages = () => ['/', '/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
   return {
     name: 'seo',
     transformIndexHtml: {
@@ -237,6 +237,7 @@ export default defineConfig({
         sobre: resolve('sobre/index.html'),
         notfound: resolve('404.html'),
         contato: resolve('contato/index.html'),
+        privacidade: resolve('privacidade/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },
     },
