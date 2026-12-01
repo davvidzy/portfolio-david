@@ -1,7 +1,7 @@
 /* AI chat: bot button next to the logo, opens as a "dynamic island" growing from the button */
 .header-left{display:flex;align-items:center;gap:var(--s-3);justify-self:stretch;min-width:0}
 .header-left .ai-btn{margin-inline:auto} /* desktop: centered between the logo and the nav */
-.ai-btn{height:40px;min-width:40px;padding:0 9px;gap:8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--cream);background:#0a0d1473;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:color .5s var(--ease),background .5s var(--ease),opacity .2s}
+.ai-btn{position:relative;height:40px;min-width:40px;padding:0 9px;gap:8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--cream);background:#0a0d1473;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:color .5s var(--ease),background .5s var(--ease),opacity .2s}
 .ai-btn:hover{color:var(--ac);background:#ffffff1f}
 .ai-btn.is-hidden{opacity:0;pointer-events:none}
 .bot-icon{flex:none}
@@ -82,3 +82,12 @@
 .ai-link{color:var(--ac);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .3s}
 .ai-link:hover{color:var(--ac-2)}
 .ai-msg--user .ai-link{color:inherit}
+.ai-notify{flex:none;height:1.5em;margin:0;padding:0 18px;color:var(--mut);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+.ai-notify:empty{opacity:0}
+.ai-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--ac);color:var(--on-ac);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)}
+.ai-badge[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .ai-notify:not(:empty){animation:ai-fade .5s ease both}
+  .ai-badge:not([hidden]){animation:ai-pop .5s cubic-bezier(.34,1.56,.64,1) both}
+}
+@keyframes ai-pop{from{transform:scale(0)}}

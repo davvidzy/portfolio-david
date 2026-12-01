@@ -42,6 +42,7 @@ export function initChat() {
         <button type="button" class="ai-close" aria-label="Fechar chat"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       </div>
       <ol class="ai-log" aria-live="polite"></ol>
+      <p class="ai-notify" aria-live="polite"></p>
       <form class="ai-form">
         <input class="ai-input" name="q" type="text" maxlength="1000" autocomplete="off" placeholder="Pergunte algo..." aria-label="Mensagem" required>
         <button class="ai-send" type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -52,6 +53,19 @@ export function initChat() {
   const log = $('.ai-log', island);
   const form = $('.ai-form', island);
   const input = $('.ai-input', island);
+  const notify = $('.ai-notify', island);
+  // Unread badge on the button: replies that arrive while the chat is closed.
+  const badge = document.createElement('span');
+  badge.className = 'ai-badge';
+  badge.hidden = true;
+  btn.append(badge);
+  let unread = 0;
+  const setUnread = (n) => {
+    unread = n;
+    badge.textContent = String(n);
+    badge.hidden = !n;
+    btn.setAttribute('aria-label', n ? `Abrir chat com o Fofo, ${n} resposta nova` : 'Abrir chat com o Fofo, assistente do portfólio');
+  };
   const history = [];
   let open = false;
   let busy = false;
@@ -123,6 +137,7 @@ export function initChat() {
         gsap.fromTo('.ai-inner', { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.2 });
       } else gsap.set(island, to);
       btn.classList.add('is-hidden');
+      setUnread(0);
       // Touch screens: don't pop the keyboard on open, it pushes the island around on iOS.
       if (matchMedia('(hover: hover)').matches) setTimeout(() => input.focus({ preventScroll: true }), 50);
     } else {
@@ -213,16 +228,20 @@ export function initChat() {
     add('user', text);
     history.push({ role: 'user', text });
     const typing = showTyping();
+    const slow = setTimeout(() => (notify.textContent = 'Pode fechar o chat, eu te aviso quando responder.'), 5000);
     try {
       const reply = await askChat(history);
       typing.remove();
       add('model', reply);
+      if (!open) setUnread(unread + 1);
       history.push({ role: 'model', text: reply });
     } catch (err) {
       typing.remove();
       history.pop(); // the unanswered question would confuse the next turn
       add('model', err.status === 429 ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.' : 'Não consegui responder agora. Tente de novo em instantes.', 'is-error');
     } finally {
+      clearTimeout(slow);
+      notify.textContent = '';
       busy = false;
       if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
     }
