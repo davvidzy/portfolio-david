@@ -79,3 +79,6 @@
 }
 @keyframes ai-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
 @keyframes ai-fade{from{opacity:0;transform:translateY(4px)}}
+.ai-link{color:var(--ac);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .3s}
+.ai-link:hover{color:var(--ac-2)}
+.ai-msg--user .ai-link{color:inherit}

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { toPayload, askChat, parseInline, parseReply, MAX_HISTORY, MAX_CHARS } from '../src/js/lib/chat.js';
+import { toPayload, askChat, parseInline, parseReply, safeHref, linkLabel, MAX_HISTORY, MAX_CHARS } from '../src/js/lib/chat.js';
 
 test('payload keeps only the last messages, trims them and drops empty ones', () => {
   const history = Array.from({ length: 14 }, (_, i) => ({ role: i % 2 ? 'model' : 'user', text: ` m${i} ` }));
@@ -31,4 +31,18 @@ test('replies become paragraphs and lists, never HTML', () => {
   expect(blocks[1].lines).toHaveLength(2);
   expect(blocks[3].lines[0][0]).toEqual({ text: 'Fim', b: true });
   expect(parseReply('<img src=x onerror=alert(1)>')[0].lines[0][0].text).toBe('<img src=x onerror=alert(1)>');
+});
+test('links: markdown and bare URLs become short labels; unsafe targets stay text', () => {
+  expect(parseInline('Fale no [WhatsApp](https://wa.me/5561996727795)!')).toEqual([
+    { text: 'Fale no ' }, { text: 'WhatsApp', href: 'https://wa.me/5561996727795' }, { text: '!' },
+  ]);
+  expect(parseInline('Veja https://www.linkedin.com/in/davidanchieta.')[1]).toEqual({ text: 'LinkedIn', href: 'https://www.linkedin.com/in/davidanchieta' });
+  expect(parseInline('[Formulário](/contato)')[0].href).toBe('/contato');
+  expect(parseInline('[clique](javascript:alert(1))')[0]).toEqual({ text: 'clique' });
+  expect(safeHref('//evil.com')).toBeNull();
+  expect(safeHref('http://x.com')).toBeNull();
+  expect(linkLabel('https://daviddesignerweb.com/contato')).toBe('Formulário de contato');
+});
+test('a bold link keeps its link', () => {
+  expect(parseInline('**[WhatsApp](https://wa.me/1)**')).toEqual([{ text: 'WhatsApp', href: 'https://wa.me/1', b: true }]);
 });

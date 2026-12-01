@@ -32,21 +32,60 @@ export async function askChat(history, fetchFn = fetch) {
   return reply;
 }
 
-/** Inline Markdown: **bold**, *italic* / _italic_. Leftover asterisks are dropped. */
+const SITE = 'https://daviddesignerweb.com';
+
+/**
+ * Only safe link targets: https URLs or paths on this site. Anything else (javascript:, data:, http:) is
+ * refused and shown as plain text. Returns the URL to use, or null.
+ */
+export function safeHref(url) {
+  const u = String(url).trim();
+  if (/^\/(?!\/)/.test(u)) return u; // "/contato", not "//evil.com"
+  try {
+    const parsed = new URL(u);
+    return parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Short label for a bare URL, so the chat shows "WhatsApp" instead of the whole link. */
+export function linkLabel(url) {
+  const u = String(url).toLowerCase();
+  if (u.includes('wa.me') || u.includes('whatsapp')) return 'WhatsApp';
+  if (u.includes('linkedin.com')) return 'LinkedIn';
+  if (u.includes('instagram.com')) return 'Instagram';
+  if (/\/contato\/?($|[?#])/.test(u)) return 'Formulário de contato';
+  if (/\/portfolio\/?($|[?#])/.test(u)) return 'Portfolio';
+  if (/\/servicos\/?($|[?#])/.test(u)) return 'Serviços';
+  if (/\/sobre\/?($|[?#])/.test(u)) return 'Sobre';
+  if (u.includes('figma.com')) return 'Protótipo no Figma';
+  return 'Ver site';
+}
+
+/** Inline Markdown: [label](url), bare https URLs, **bold**, *italic* / _italic_. Leftover asterisks are dropped. */
 export function parseInline(line) {
   const parts = [];
-  const re = /\*\*(.+?)\*\*|\*(?!\s)(.+?)\*|_(?!\s)(.+?)_/g;
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)|(https:\/\/[^\s)]+[^\s).,;:!?])|\*\*(.+?)\*\*|\*(?!\s)(.+?)\*|_(?!\s)(.+?)_/g;
   let last = 0;
   let m;
   while ((m = re.exec(line))) {
     if (m.index > last) parts.push({ text: line.slice(last, m.index) });
-    if (m[1] !== undefined) parts.push({ text: m[1], b: true });
-    else parts.push({ text: m[2] ?? m[3], i: true });
+    if (m[1] !== undefined) {
+      const href = safeHref(m[2]);
+      parts.push(href ? { text: m[1], href } : { text: m[1] });
+    } else if (m[3] !== undefined) {
+      const href = safeHref(m[3]);
+      parts.push(href ? { text: linkLabel(href), href } : { text: m[3] });
+    } else if (m[4] !== undefined) parts.push(...parseInline(m[4]).map((p) => ({ ...p, b: true }))); // bold may wrap a link
+    else parts.push({ text: m[5] ?? m[6], i: true });
     last = re.lastIndex;
   }
   if (last < line.length) parts.push({ text: line.slice(last) });
-  return parts.map((p) => ({ ...p, text: p.text.replace(/\*+/g, '') })).filter((p) => p.text);
+  return parts.map((p) => (p.href ? p : { ...p, text: p.text.replace(/\*+/g, '') })).filter((p) => p.text);
 }
+
+export const isExternal = (href) => !href.startsWith('/') && !href.startsWith(SITE);
 
 /**
  * Turns a model reply (light Markdown) into blocks the widget renders with textContent, never HTML:
