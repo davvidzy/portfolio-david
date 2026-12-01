@@ -5,9 +5,9 @@
 .ai-btn.is-hidden{opacity:0;pointer-events:none}
 .bot-eye{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
-  .ai-btn:hover .bot-eye,.ai-btn:focus-visible .bot-eye{animation:bot-blink .5s ease-in-out .2s}
+  .bot-eye{animation:bot-blink 3s ease-in-out infinite}
 }
-@keyframes bot-blink{50%{transform:scaleY(.01)}}
+@keyframes bot-blink{0%,12%,100%{transform:none}6%{transform:scaleY(.01)}}
 
 .ai-island{position:fixed;z-index:70;overflow:hidden;background:#05070cf2;border:1px solid var(--line);box-shadow:0 24px 60px #0009;color:var(--cream);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .ai-island[hidden]{display:none}
