@@ -66,3 +66,16 @@
 .ai-chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:2px}
 .ai-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#ffffff0a;color:var(--soft);text-align:left;transition:background .3s,color .3s,border-color .3s}
 .ai-chip:hover{background:#ffffff1a;color:var(--cream);border-color:#ffffff40}
+/* entrance: messages, chips and notices slide in softly instead of popping */
+@media(prefers-reduced-motion:no-preference){
+  .ai-msg,.ai-chip{animation:ai-in .45s cubic-bezier(.22,1,.36,1) both}
+  .ai-msg--model{transform-origin:0 100%}
+  .ai-msg--user{transform-origin:100% 100%}
+  .ai-chip{transform-origin:0 50%}
+  .ai-chip:nth-child(1){animation-delay:.25s}
+  .ai-chip:nth-child(2){animation-delay:.35s}
+  .ai-chip:nth-child(3){animation-delay:.45s}
+  .ai-secs:not(:empty),.ai-wait:not(:empty){animation:ai-fade .5s ease both}
+}
+@keyframes ai-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes ai-fade{from{opacity:0;transform:translateY(4px)}}
