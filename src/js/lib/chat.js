@@ -31,3 +31,44 @@ export async function askChat(history, fetchFn = fetch) {
   if (!reply) throw new Error('chat empty');
   return reply;
 }
+
+/** Inline Markdown: **bold**, *italic* / _italic_. Leftover asterisks are dropped. */
+export function parseInline(line) {
+  const parts = [];
+  const re = /\*\*(.+?)\*\*|\*(?!\s)(.+?)\*|_(?!\s)(.+?)_/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(line))) {
+    if (m.index > last) parts.push({ text: line.slice(last, m.index) });
+    if (m[1] !== undefined) parts.push({ text: m[1], b: true });
+    else parts.push({ text: m[2] ?? m[3], i: true });
+    last = re.lastIndex;
+  }
+  if (last < line.length) parts.push({ text: line.slice(last) });
+  return parts.map((p) => ({ ...p, text: p.text.replace(/\*+/g, '') })).filter((p) => p.text);
+}
+
+/**
+ * Turns a model reply (light Markdown) into blocks the widget renders with textContent, never HTML:
+ * { type: 'p' | 'ul' | 'ol', lines: [parts] }. Headings become bold paragraphs.
+ */
+export function parseReply(text) {
+  const blocks = [];
+  for (const raw of String(text).replace(/\r/g, '').split('\n')) {
+    const line = raw.trim();
+    if (!line) {
+      blocks.push(null); // paragraph break
+      continue;
+    }
+    const ul = line.match(/^[-*•]\s+(.*)$/);
+    const ol = line.match(/^\d+[.)]\s+(.*)$/);
+    const h = line.match(/^#{1,6}\s+(.*)$/);
+    const type = ul ? 'ul' : ol ? 'ol' : 'p';
+    const parts = h ? parseInline(h[1]).map((p) => ({ ...p, b: true })) : parseInline(ul?.[1] ?? ol?.[1] ?? line);
+    const prev = blocks.at(-1);
+    if (prev && prev.type === type && type !== 'p') prev.lines.push(parts);
+    else if (prev && prev.type === 'p' && type === 'p' && !h) prev.lines.push(parts);
+    else blocks.push({ type, lines: [parts] });
+  }
+  return blocks.filter(Boolean);
+}

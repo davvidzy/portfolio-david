@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { toPayload, askChat, MAX_HISTORY, MAX_CHARS } from '../src/js/lib/chat.js';
+import { toPayload, askChat, parseInline, parseReply, MAX_HISTORY, MAX_CHARS } from '../src/js/lib/chat.js';
 
 test('payload keeps only the last messages, trims them and drops empty ones', () => {
   const history = Array.from({ length: 14 }, (_, i) => ({ role: i % 2 ? 'model' : 'user', text: ` m${i} ` }));
@@ -18,4 +18,17 @@ test('askChat returns the reply and fails on errors or empty replies', async () 
   expect(await askChat([{ role: 'user', text: 'oi' }], ok)).toBe('Oi!');
   await expect(askChat([], async () => ({ ok: false, status: 502 }))).rejects.toThrow('502');
   await expect(askChat([], async () => ({ ok: true, json: async () => ({}) }))).rejects.toThrow('empty');
+});
+test('inline markdown: bold, italic, and stray asterisks are removed', () => {
+  expect(parseInline('O **David** faz *sites* e _apps_')).toEqual([
+    { text: 'O ' }, { text: 'David', b: true }, { text: ' faz ' }, { text: 'sites', i: true }, { text: ' e ' }, { text: 'apps', i: true },
+  ]);
+  expect(parseInline('preço * sob consulta **')).toEqual([{ text: 'preço  sob consulta ' }]);
+});
+test('replies become paragraphs and lists, never HTML', () => {
+  const blocks = parseReply('Serviços:\n\n* **Design**\n- Web\n\n1. Conversa\n2. Plano\n## Fim');
+  expect(blocks.map((b) => b.type)).toEqual(['p', 'ul', 'ol', 'p']);
+  expect(blocks[1].lines).toHaveLength(2);
+  expect(blocks[3].lines[0][0]).toEqual({ text: 'Fim', b: true });
+  expect(parseReply('<img src=x onerror=alert(1)>')[0].lines[0][0].text).toBe('<img src=x onerror=alert(1)>');
 });

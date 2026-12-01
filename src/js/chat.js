@@ -1,13 +1,13 @@
 import gsap from 'gsap';
 import { MQ, $ } from './lib/motion.js';
-import { askChat, SESSION_LIMIT } from './lib/chat.js';
+import { askChat, parseReply, SESSION_LIMIT } from './lib/chat.js';
 
 const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8"/><path d="M2 12h2"/><path d="M20 12h2"/><path class="bot-body" d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path class="bot-eye" d="M9 11v2"/><path class="bot-eye" d="M15 11v2"/><circle class="bot-dot" cx="10" cy="18" r=".5"/><circle class="bot-dot" cx="12" cy="18" r=".5"/><circle class="bot-dot" cx="14" cy="18" r=".5"/></svg>`;
 
 // Ready-made questions shown under the greeting until the visitor asks something.
 const SUGGESTIONS = ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?'];
 
-const GREETING = 'Oi! Sou o assistente do David. Pergunte sobre projetos, serviços ou como trabalhar com ele.';
+const GREETING = 'Oi! Eu sou o Fofo, o estagiário digital deste portfólio. Não sei mexer no Figma sem quebrar os grids, mas sei tudo sobre os projetos, processos e como chamar o dono daqui para conversar. Qual é a sua dúvida?';
 
 export function initChat() {
   const brand = $('#hdr .brand');
@@ -22,7 +22,7 @@ export function initChat() {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ai-btn';
-  btn.setAttribute('aria-label', 'Abrir chat com IA');
+  btn.setAttribute('aria-label', 'Abrir chat com o Fofo, assistente do portfólio');
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'ai-island');
   btn.innerHTML = `${BOT_SVG}<span class="ai-label" aria-hidden="true"></span>`;
@@ -34,11 +34,11 @@ export function initChat() {
   island.className = 'ai-island';
   island.hidden = true;
   island.setAttribute('role', 'dialog');
-  island.setAttribute('aria-label', 'Chat com IA');
+  island.setAttribute('aria-label', 'Chat com o Fofo');
   island.innerHTML = `
     <div class="ai-inner">
       <div class="ai-top">
-        <span class="ai-title">${BOT_SVG}<span>Assistente</span></span>
+        <span class="ai-title">${BOT_SVG}<span>Fofo</span></span>
         <button type="button" class="ai-close" aria-label="Fechar chat"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       </div>
       <ol class="ai-log" aria-live="polite"></ol>
@@ -60,10 +60,33 @@ export function initChat() {
   const add = (role, text, cls = '') => {
     const li = document.createElement('li');
     li.className = `ai-msg ai-msg--${role} ${cls}`.trim();
-    li.textContent = text; // never innerHTML: replies are untrusted text
+    if (role === 'model') renderReply(li, text);
+    else li.textContent = text;
     log.append(li);
     log.scrollTop = log.scrollHeight;
     return li;
+  };
+
+  // "Typing": bouncing dots; after 5s a subtle second counter; after 15s a "just a moment" line.
+  const showTyping = () => {
+    const li = document.createElement('li');
+    li.className = 'ai-msg ai-msg--model is-typing';
+    li.setAttribute('aria-label', 'Fofo está digitando');
+    li.innerHTML = '<span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ai-secs" aria-hidden="true"></span><span class="ai-wait"></span>';
+    log.append(li);
+    log.scrollTop = log.scrollHeight;
+    const secs = $('.ai-secs', li);
+    const wait = $('.ai-wait', li);
+    const t0 = Date.now();
+    const timer = setInterval(() => {
+      const s = Math.floor((Date.now() - t0) / 1000);
+      if (s >= 5) secs.textContent = `${s}s`;
+      if (s >= 15 && !wait.textContent) {
+        wait.textContent = 'Só mais um momento, estou caprichando na resposta...';
+        log.scrollTop = log.scrollHeight;
+      }
+    }, 250);
+    return { remove: () => (clearInterval(timer), li.remove()) };
   };
   add('model', GREETING);
 
@@ -100,7 +123,8 @@ export function initChat() {
         gsap.fromTo('.ai-inner', { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.2 });
       } else gsap.set(island, to);
       btn.classList.add('is-hidden');
-      setTimeout(() => input.focus({ preventScroll: true }), 50);
+      // Touch screens: don't pop the keyboard on open, it pushes the island around on iOS.
+      if (matchMedia('(hover: hover)').matches) setTimeout(() => input.focus({ preventScroll: true }), 50);
     } else {
       const done = () => {
         island.hidden = true;
@@ -120,11 +144,53 @@ export function initChat() {
   document.addEventListener('pointerdown', (e) => {
     if (open && !island.contains(e.target) && !btn.contains(e.target)) setOpen(false);
   });
-  addEventListener('resize', () => {
+  // Fit the island to the visible area: on iOS the keyboard shrinks the visual viewport and scrolls it,
+  // so the island follows the visible top and shrinks instead of being pushed off the screen.
+  const fit = () => {
     if (!open) return;
+    const vv = window.visualViewport;
+    const r = btn.getBoundingClientRect();
     const { w, h } = size();
-    gsap.set(island, { width: w, height: h, left: place(btn.getBoundingClientRect(), w) });
+    const visibleH = vv ? vv.height : innerHeight;
+    gsap.set(island, {
+      width: w,
+      left: place(r, w),
+      top: (vv ? vv.offsetTop : 0) + r.top,
+      height: Math.max(220, Math.min(h, visibleH - r.top - 12)),
+    });
+    log.scrollTop = log.scrollHeight;
+  };
+  addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('scroll', fit);
+
+  // Rubber band: dragging the island (or the chat at its scroll edges) stretches it a little, like iOS,
+  // and it springs back on release.
+  let drag = null;
+  island.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch' || e.target.closest('input,button')) return;
+    drag = {
+      y: e.clientY,
+      atTop: log.scrollTop <= 0,
+      atEnd: log.scrollTop + log.clientHeight >= log.scrollHeight - 1,
+      inLog: log.contains(e.target),
+    };
   });
+  island.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const d = e.clientY - drag.y;
+    // Inside the message list, only stretch when the list can't scroll further that way.
+    if (drag.inLog && !((d > 0 && drag.atTop) || (d < 0 && drag.atEnd))) return;
+    const pull = Math.sign(d) * Math.min(60, Math.abs(d) * 0.35);
+    gsap.set(island, { y: pull, scaleY: 1 + Math.abs(pull) / 1200, transformOrigin: d > 0 ? '50% 0%' : '50% 100%' });
+  });
+  const release = () => {
+    if (!drag) return;
+    drag = null;
+    gsap.to(island, { y: 0, scaleY: 1, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+  };
+  island.addEventListener('pointerup', release);
+  island.addEventListener('pointercancel', release);
   // Keep wheel/touch scroll inside the chat instead of moving the page (Lenis).
   island.setAttribute('data-lenis-prevent', '');
 
@@ -146,7 +212,7 @@ export function initChat() {
     input.value = '';
     add('user', text);
     history.push({ role: 'user', text });
-    const typing = add('model', 'Digitando...', 'is-typing');
+    const typing = showTyping();
     try {
       const reply = await askChat(history);
       typing.remove();
@@ -158,7 +224,7 @@ export function initChat() {
       add('model', err.status === 429 ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.' : 'Não consegui responder agora. Tente de novo em instantes.', 'is-error');
     } finally {
       busy = false;
-      input.focus({ preventScroll: true });
+      if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
     }
   }
 }
@@ -181,4 +247,23 @@ function typeLabel(el, word = 'Ajuda') {
     setTimeout(tick, wait);
   };
   setTimeout(tick, 1200);
+}
+
+/** Renders a reply's light Markdown with DOM nodes and textContent only (the model's text is untrusted). */
+function renderReply(li, text) {
+  for (const block of parseReply(text)) {
+    const el = document.createElement(block.type);
+    for (const [n, parts] of block.lines.entries()) {
+      const line = block.type === 'p' ? el : el.appendChild(document.createElement('li'));
+      if (block.type === 'p' && n) line.append(document.createElement('br'));
+      for (const p of parts) {
+        const node = p.b ? document.createElement('strong') : p.i ? document.createElement('em') : null;
+        if (node) {
+          node.textContent = p.text;
+          line.append(node);
+        } else line.append(p.text);
+      }
+    }
+    li.append(el);
+  }
 }
