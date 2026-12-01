@@ -1,6 +1,6 @@
 import { CATEGORIES } from '../../data/projects.js';
 import { toolFor } from '../../data/tools.js';
-import { LAYOUTS, contentOf, flattenForDefault, toSections, ratioValue, isVideo } from './project-data.js';
+import { LAYOUTS, contentOf, flattenForDefault, toSections, ratioValue, isVideo, posterOf } from './project-data.js';
 
 export const PLACEHOLDER = '/ph.svg';
 
@@ -58,18 +58,32 @@ export function normalizePage(p) {
 /** Width/height as a ratio when the size is known (the layout reserves the space), or null. */
 const ratio = (dims) => (dims?.w > 0 && dims?.h > 0 ? Math.round((dims.w / dims.h) * 10000) / 10000 : null);
 
-/** <img> or <video> (videos play muted and in a loop while on screen: see project.js). */
-const mediaTag = (item, { dims, cls = '' } = {}) => {
+const ICON_PAUSE = '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+const ICON_PLAY = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+/** Pause / play button of a video (see video-visible.js). Sits outside the clipped glass layer. */
+const VIDEO_BUTTON = `<button class="vid-btn" type="button" aria-label="Reproduzir vídeo">${ICON_PAUSE}${ICON_PLAY}</button>`;
+
+/** Size of an image, or of the poster of a video (which tells the video's own proportions). */
+const dimsOf = (src, sizeOf) => sizeOf(isVideo(src) ? posterOf(src) : src);
+
+/**
+ * <img> or <video>. A video is muted and loops; it shows its poster (first frame, made by the panel
+ * or `npm run videos`) until it plays, and loads only when it is about to play (see video-visible.js).
+ */
+const mediaTag = (item, { dims, cls = '', hasPoster = false } = {}) => {
   const c = [cls, item.src !== PLACEHOLDER ? 'real' : ''].filter(Boolean).join(' ');
   const attr = c ? ` class="${c}"` : '';
-  return isVideo(item.src)
-    ? `<video${attr} src="${esc(item.src)}" muted loop playsinline preload="metadata" data-autoplay aria-label="${esc(item.alt ?? '')}"></video>`
-    : `<img${attr} src="${esc(item.src)}" alt="${esc(item.alt ?? '')}"${dims ? ` width="${dims.w}" height="${dims.h}"` : ''} loading="lazy">`;
+  if (!isVideo(item.src)) return `<img${attr} src="${esc(item.src)}" alt="${esc(item.alt ?? '')}"${dims ? ` width="${dims.w}" height="${dims.h}"` : ''} loading="lazy">`;
+  const poster = hasPoster ? ` poster="${esc(posterOf(item.src))}"` : '';
+  const box = dims ? ` style="aspect-ratio:${dims.w}/${dims.h}"` : '';
+  return `<video${attr}${box} src="${esc(item.src)}"${poster} muted loop playsinline preload="${hasPoster ? 'none' : 'metadata'}" data-autoplay aria-label="${esc(item.alt ?? '')}"></video>`;
 };
 
-/** Frame with a fixed ratio and the glass edges (cover, masonry). */
-const fitFigure = (item, tone, ar, dims) =>
-  `<figure class="pj-media pj-media--fit tone-${esc(tone)}" style="--ar:${Math.round(ar * 10000) / 10000}" data-glass><span class="glass-fill">${mediaTag(item, { dims })}</span></figure>`;
+/** Frame with a fixed ratio and the glass edges (cover, masonry). The media fits inside it, never cropped. */
+const fitFigure = (item, tone, ar, dims) => {
+  const video = isVideo(item.src);
+  return `<figure class="pj-media pj-media--fit tone-${esc(tone)}" style="--ar:${Math.round(ar * 10000) / 10000}" data-glass${video ? ' data-vid data-state="paused"' : ''}><span class="glass-fill">${mediaTag(item, { dims: video ? null : dims, hasPoster: video && !!dims })}</span>${video ? VIDEO_BUTTON : ''}</figure>`;
+};
 
 /** Ratio of a masonry item: the chosen one, else the file's own, else a guess. */
 const arOf = (item, dims) => ratioValue(item.ratio) ?? ratio(dims) ?? (isVideo(item.src) ? 16 / 9 : 4 / 3);
@@ -88,14 +102,20 @@ const textGrid = (s, n) =>
 
 const textBlock = (s, n) => `<section class="section pj-text"><div class="wrap">${textGrid(s, n)}${caption(s.caption)}</div></section>`;
 
+const stackItem = (i, sizeOf) => {
+  const d = dimsOf(i.src, sizeOf);
+  if (!isVideo(i.src)) return mediaTag(i, { dims: d, cls: 'pj-img' });
+  return `<div class="pj-vid" data-vid data-state="paused">${mediaTag(i, { dims: d, cls: 'pj-img', hasPoster: !!d })}${VIDEO_BUTTON}</div>`;
+};
+
 /** Default layout: a run of images, stacked with no gap and no frame. */
 const imageRun = (imgs, sizeOf) =>
-  `<section class="pj-gallery"><div class="wrap pj-stack">${imgs.map((i) => mediaTag(i, { dims: sizeOf(i.src), cls: 'pj-img' })).join('')}</div></section>`;
+  `<section class="pj-gallery"><div class="wrap pj-stack">${imgs.map((i) => stackItem(i, sizeOf)).join('')}</div></section>`;
 
 /** Masonry layout: one section = 1 media (centred) or 2 (the left one higher), optional text above or below, caption. */
 const mediaSection = (b, tone, sizeOf, nextNumber) => {
   const figs = b.items.slice(0, 2).map((i) => {
-    const d = sizeOf(i.src);
+    const d = dimsOf(i.src, sizeOf);
     return fitFigure(i, tone, arOf(i, d), d);
   });
   const media = figs.length === 2 ? `<div class="pj-duo">${figs.join('')}</div>` : `<div class="pj-solo">${figs[0]}</div>`;
@@ -161,7 +181,7 @@ export function renderProjectMain(p, all = [], sizeOf = () => null) {
     `<div class="pj-meta-grid"><div class="pj-lead-col"><p class="pj-lead" data-pj-in>${inline(d.lead)}</p>` +
     (d.link ? `<a class="button button--primary pj-visit" data-pj-in href="${esc(d.link.href)}" target="_blank" rel="noopener">${esc(d.link.label ?? 'Ver o projeto')}</a>` : '') +
     `</div><dl class="pj-meta" data-pj-in>${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div></section>` +
-    `<section class="pj-cover"><div class="wrap">${coverFigure(d.cover, tone, sizeOf(d.cover.src))}</div></section>` +
+    `<section class="pj-cover"><div class="wrap">${coverFigure(d.cover, tone, dimsOf(d.cover.src, sizeOf))}</div></section>` +
     (d.tools.length
       ? `<section class="section pj-tools"><div class="wrap pj-tools-grid"><p class="eyebrow" data-reveal>Ferramentas utilizadas</p><ul class="tool-icons" data-reveal>${d.tools.map(toolItem).join('')}</ul></div></section>`
       : '') +

@@ -90,13 +90,23 @@ test('default layout flattens media sections into stacked images', () => {
   expect(html.match(/class="pj-img real"/g)).toHaveLength(2);
 });
 
-test('videos render as muted looping video, in both layouts', () => {
+test('videos: muted loop, poster when known, a pause button, one frame ratio, in both layouts', () => {
+  const vs = (src) => (src === '/v.poster.jpg' ? { w: 1920, h: 1080 } : null);
   const stack = { ...base, page: { content: [{ type: 'image', src: '/v.mp4' }] } };
-  expect(renderProjectMain(stack, [stack])).toContain('<video class="pj-img real" src="/v.mp4" muted loop playsinline');
-  const m = { ...base, page: { layout: 'masonry', content: [{ type: 'media', items: [{ src: '/v.webm', ratio: '4:3' }] }] } };
-  const html = renderProjectMain(m, [m]);
-  expect(html).toContain('<video class="real" src="/v.webm"');
-  expect(html).toContain('style="--ar:1.3333"');
+  const plain = renderProjectMain(stack, [stack]); // no poster file: no poster attribute, metadata preload
+  expect(plain).toContain('<video class="pj-img real" src="/v.mp4" muted loop playsinline preload="metadata"');
+  expect(plain).not.toContain('poster=');
+  const withPoster = renderProjectMain(stack, [stack], vs);
+  expect(withPoster).toContain('poster="/v.poster.jpg"');
+  expect(withPoster).toContain('preload="none"');
+  expect(withPoster).toContain('style="aspect-ratio:1920/1080"'); // no layout shift while it loads
+  expect(withPoster).toContain('class="vid-btn"');
+  const m = { ...base, page: { layout: 'masonry', content: [{ type: 'media', items: [{ src: '/v.mp4', ratio: '9:16' }, { src: '/w.webm' }] }] } };
+  const html = renderProjectMain(m, [m], vs);
+  expect(html).toContain('style="--ar:0.5625"'); // the chosen frame
+  expect(html).toContain('style="--ar:1.7778"'); // no ratio: the poster's own proportions
+  expect(html.match(/data-vid/g)).toHaveLength(2);
+  expect(html.match(/class="vid-btn"/g)).toHaveLength(2);
 });
 
 test('inline links: [word](address) becomes a link, unsafe addresses stay text, html is escaped', () => {

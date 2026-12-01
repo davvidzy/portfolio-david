@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { slugify, uniqueSlug, nextId, splitList, contentOf, flattenForDefault, toSections, ratioValue, cleanProject, validateProjects } from '../src/js/lib/project-data.js';
+import { slugify, uniqueSlug, nextId, splitList, contentOf, flattenForDefault, toSections, ratioValue, snapRatio, posterOf, cleanProject, validateProjects } from '../src/js/lib/project-data.js';
 import { projects, CATEGORIES } from '../src/data/projects.js';
 
 test('slugify removes accents and symbols', () => {
@@ -61,8 +61,19 @@ test('validateProjects reports what would break the site', () => {
   expect(bad({ category: 'x' })).toContain('categoria');
   expect(bad({ media: { src: 'ph.svg' } })).toContain('capa');
   expect(bad({ page: { layout: 'grid' } })).toContain('modelo');
-  expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a', ratio: '5:7' }] }] } })).toContain('proporção');
+  expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a', ratio: 'abc' }] }] } })).toContain('proporção');
   expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a' }, { src: '/b' }, { src: '/c' }] }] } })).toContain('1 ou 2');
   expect(bad({ page: { content: [{ type: 'media', items: [{ src: '/a' }], text: { position: 'left' } }] } })).toContain('posição');
   expect(validateProjects([ok, { ...ok, id: 'p2' }], CATEGORIES).join(' ')).toContain('repetido');
+});
+
+test('snapRatio picks the closest frame; posterOf names the poster of a video', () => {
+  expect(snapRatio(1920, 1080)).toBe('16:9');
+  expect(snapRatio(1080, 1920)).toBe('9:16');
+  expect(snapRatio(1000, 1000)).toBe('1:1');
+  expect(snapRatio(1200, 1600)).toBe('3:4');
+  expect(snapRatio(1600, 1000)).toBe('16:9');
+  expect(snapRatio(0, 0)).toBe('16:9');
+  expect(posterOf('/projetos/x/video-a.mp4')).toBe('/projetos/x/video-a.poster.jpg');
+  expect(posterOf('/a/b.WEBM')).toBe('/a/b.poster.jpg');
 });

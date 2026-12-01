@@ -5,8 +5,14 @@ export const LAYOUTS = [
   { id: 'default', label: 'Padrão', hint: 'Imagens empilhadas e coladas, sem espaço entre elas.' },
   { id: 'masonry', label: 'Masonry', hint: 'Sections de mídia (1 ou 2 imagens/vídeos, a da esquerda mais alta) e de texto, cada uma com legenda.' },
 ];
-/** Aspect ratios a media item of a masonry section can take ('original' keeps the file's own). */
-export const RATIOS = ['original', '16:9', '4:3', '3:2', '1:1', '2:3', '3:4', '9:16', '21:9'];
+/** Frame proportions a media item of a masonry section can take. The media is never cropped: it fits inside the frame. */
+export const RATIOS = ['16:9', '1:1', '3:4', '9:16'];
+/** The frame proportion closest to a file's own size (so a new upload starts in the right frame). */
+export function snapRatio(w, h) {
+  if (!(w > 0 && h > 0)) return '16:9';
+  const r = Math.log(w / h);
+  return RATIOS.reduce((best, x) => (Math.abs(Math.log(ratioValue(x)) - r) < Math.abs(Math.log(ratioValue(best)) - r) ? x : best));
+}
 /** Where the text of a media section goes. */
 export const TEXT_POSITIONS = ['above', 'below'];
 /** "16:9" gives 1.7778; anything else (or 'original') gives null. */
@@ -15,6 +21,8 @@ export function ratioValue(r) {
   return m ? Number(m[1]) / Number(m[2]) : null;
 }
 export const isVideo = (src) => /\.(mp4|webm)(\?|$)/i.test(String(src));
+/** Where the poster (first frame) of a video lives: "/a/b.mp4" gives "/a/b.poster.jpg". */
+export const posterOf = (src) => String(src).replace(/\.(mp4|webm)(\?.*)?$/i, '.poster.jpg');
 /** Ready-made headings for the text blocks placed between images. */
 export const TEXT_PRESETS = ['O desafio', 'A solução', 'O processo', 'Pesquisa', 'Resultado', 'Aprendizados', 'Contexto'];
 
@@ -158,7 +166,7 @@ export function validateProjects(list, categories) {
     (Array.isArray(p.page?.content) ? p.page.content : []).forEach((b) => {
       if (b?.type !== 'media') return;
       if (!b.items?.length || b.items.length > 2) errors.push(`Uma section de mídia do ${name} precisa de 1 ou 2 imagens/vídeos.`);
-      if ((b.items ?? []).some((i) => i.ratio && !RATIOS.includes(i.ratio))) errors.push(`Uma proporção do ${name} é inválida.`);
+      if ((b.items ?? []).some((i) => i.ratio && i.ratio !== 'original' && ratioValue(i.ratio) === null)) errors.push(`Uma proporção do ${name} é inválida.`);
       if (b.text && !TEXT_POSITIONS.includes(b.text.position)) errors.push(`A posição do texto de uma section do ${name} é inválida.`);
     });
     if (typeof p.media?.src !== 'string' || !p.media.src.startsWith('/')) errors.push(`A capa do ${name} é inválida.`);

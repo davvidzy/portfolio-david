@@ -1,5 +1,5 @@
 // Local projects panel (dev server only). Talks to /__admin (scripts/admin-api.mjs).
-import { uniqueSlug, slugify, nextId, splitList, contentOf, flattenForDefault, toSections, isVideo, validateProjects, SIZES, TONES, LAYOUTS, TEXT_PRESETS, RATIOS } from '/src/js/lib/project-data.js';
+import { uniqueSlug, slugify, nextId, splitList, contentOf, flattenForDefault, toSections, isVideo, validateProjects, SIZES, TONES, LAYOUTS, TEXT_PRESETS, RATIOS, snapRatio } from '/src/js/lib/project-data.js';
 import { TOOLS, TOOL_GROUPS, toolFor } from '/src/data/tools.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -187,7 +187,7 @@ function section(b, i, n) {
     const it = b.items[j];
     if (it) {
       return `<div class="slot"><div class="thumb">${media(it.src)}</div><div class="slot-info"><b>${esc(it.src.split('/').pop())}</b>
-        <label>Proporção<select data-f="ratio" data-i="${i}" data-j="${j}">${RATIOS.map((r) => opt(r, r === 'original' ? 'Original' : r, it.ratio ?? 'original')).join('')}</select></label>
+        <label>Proporção<select data-f="ratio" data-i="${i}" data-j="${j}">${RATIOS.includes(it.ratio) ? '' : `<option value=""${it.ratio ? '' : ' selected'}>${it.ratio ? esc(it.ratio) : 'Automática'}</option>`}${RATIOS.map((r) => opt(r, r.replace(':', ' x '), it.ratio ?? '')).join('')}</select></label>
         <button class="btn danger small" type="button" data-act="item-del" data-i="${i}" data-j="${j}">Remover</button></div></div>`;
     }
     return `<label class="drop slot-drop" data-drop="slot:${i}:${j}"><span><b>${j === 0 ? 'Imagem ou vídeo' : 'Segunda imagem ou vídeo'}</b>${j === 0 ? '' : ' (opcional)'}<br>Arraste ou clique</span><input type="file" data-file="slot:${i}:${j}" accept="${ACCEPT}" hidden></label>`;
@@ -300,10 +300,28 @@ const swap = (arr, i, j) => {
   [arr[i], arr[j]] = [arr[j], arr[i]];
 };
 
+/** Width and height of a picked image or video, read in the browser (null when it cannot be read). */
+function sizeOfFile(file) {
+  return new Promise((done) => {
+    const url = URL.createObjectURL(file);
+    const video = file.type.startsWith('video/');
+    const el = video ? document.createElement('video') : new Image();
+    const end = (size) => {
+      URL.revokeObjectURL(url);
+      done(size);
+    };
+    el.onload = () => end({ w: el.naturalWidth, h: el.naturalHeight });
+    el.onloadedmetadata = () => end({ w: el.videoWidth, h: el.videoHeight });
+    el.onerror = () => end(null);
+    el.src = url;
+  });
+}
+
 async function upload(file) {
   const p = cur();
   if (!p.slug) throw new Error('Preencha o título (ou o endereço) do projeto antes de enviar imagens.');
-  const { url } = await api(`/upload?slug=${encodeURIComponent(p.slug)}&name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
+  const { url, ffmpeg } = await api(`/upload?slug=${encodeURIComponent(p.slug)}&name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
+  if (ffmpeg === false) toast('ffmpeg não encontrado: o vídeo foi enviado sem poster. Instale o ffmpeg e rode "npm run videos".', 'bad', 7000);
   return url;
 }
 
@@ -312,13 +330,14 @@ async function handleFiles(kind, files) {
   try {
     toast(`Enviando ${files.length} arquivo(s)...`, 'ok', 0);
     for (const file of files) {
+      const size = await sizeOfFile(file); // the frame starts in the proportion closest to the file's own
       const url = await upload(file);
       const content = pg(p).content;
       if (kind === 'cover') p.media = { type: isVideo(url) ? 'video' : 'image', src: url };
-      else if (kind === 'sections') content.push({ type: 'media', items: [{ src: url }] });
+      else if (kind === 'sections') content.push({ type: 'media', items: [{ src: url, ratio: snapRatio(size?.w, size?.h) }] });
       else if (kind.startsWith('slot:')) {
         const [, i, j] = kind.split(':').map(Number);
-        content[i].items[j] = { ...(content[i].items[j] ?? {}), src: url };
+        content[i].items[j] = { ...(content[i].items[j] ?? {}), src: url, ratio: snapRatio(size?.w, size?.h) };
       } else content.push({ type: 'image', src: url });
       if (kind === 'cover' || kind.startsWith('slot:')) break;
     }

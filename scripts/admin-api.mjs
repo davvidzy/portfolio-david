@@ -2,7 +2,8 @@
 // the production build has no panel and no API.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
-import { validateProjects, cleanProject, slugify } from '../src/js/lib/project-data.js';
+import { validateProjects, cleanProject, slugify, isVideo } from '../src/js/lib/project-data.js';
+import { prepareVideo } from './video-tools.mjs';
 
 const EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg', '.mp4', '.webm']);
 const MAX_UPLOAD = 40 * 1024 * 1024;
@@ -79,7 +80,9 @@ export function createAdminApi({ dataFile, uploadRoot, categories }) {
         let name = file;
         for (let n = 2; existsSync(resolve(dir, name)); n++) name = file.replace(ext, `-${n}${ext}`);
         writeFileSync(resolve(dir, name), data);
-        return send(res, 200, { url: `/projetos/${slug}/${name}` });
+        // videos get a poster and a fast start (needs ffmpeg; without it the page still works, just without poster)
+        const video = isVideo(name) ? await prepareVideo(resolve(dir, name)) : null;
+        return send(res, 200, { url: `/projetos/${slug}/${name}`, poster: !!video?.poster, ffmpeg: video ? video.ffmpeg : undefined });
       }
 
       return send(res, 404, { error: 'Rota não encontrada.' });

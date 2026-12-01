@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",
+    "videos": "node scripts/videos.mjs",
     "check": "node scripts/check.mjs",
     "painel": "vite --open /admin"
   },

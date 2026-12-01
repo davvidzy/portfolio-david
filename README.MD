@@ -105,7 +105,7 @@ em destaque', text: ['Parágrafo com [um link](https://...)'] },
 
 - **Padrão (`default`):** imagens e vídeos empilhados e colados, sem espaço vertical entre eles, na largura do conteúdo e sem corte. Os textos entram só onde você adicionar, entre as mídias, com títulos prontos (O desafio, A solução, O processo, Pesquisa, Resultado, Aprendizados, Contexto) ou um título seu.
 - **Masonry (`masonry`):** a página é uma lista de sections, de dois tipos:
-  1. **Imagem/vídeo (`media`):** 1 mídia (centralizada) ou 2 (a da esquerda fica mais alta que a da direita). Cada mídia tem sua proporção: `original`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16` ou `21:9` (a mídia é cortada para caber). A section pode ter um texto acima ou abaixo (`text.position`).
+  1. **Imagem/vídeo (`media`):** 1 mídia (centralizada) ou 2 (a da esquerda fica mais alta que a da direita). Cada mídia tem a moldura na proporção `16:9`, `1:1`, `3:4` ou `9:16` (o painel já escolhe a mais próxima do arquivo enviado); a mídia cabe dentro da moldura, nunca é cortada. Pares de mídias altas ficam numa altura moderada. A section pode ter um texto acima ou abaixo (`text.position`).
   2. **Texto (`text`):** só o texto.
   Toda section aceita `caption`: uma legenda pequena e discreta no canto inferior esquerdo.
 - Trocar de modelo no painel converte o conteúdo: imagens soltas viram sections de mídia, e sections de mídia viram imagens empilhadas (com o texto no lugar).
@@ -114,7 +114,11 @@ em destaque', text: ['Parágrafo com [um link](https://...)'] },
 
 A capa ocupa a largura total do conteúdo, com a altura da própria imagem. Fora do masonry as imagens nunca são cortadas: o site lê o tamanho de cada arquivo ao gerar a página (`scripts/image-size.mjs`). Páginas antigas (`sections` + `gallery`) continuam funcionando e o painel as converte para `content` ao salvar.
 
-As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, o conteúdo e o link para o próximo projeto. Vídeos tocam mudos e em loop, só enquanto estão na tela.
+As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/capa.jpg`). A página mostra, nesta ordem: título, resumo e ficha, capa, ferramentas, o conteúdo e o link para o próximo projeto. Vídeos (mudos, em loop):
+- Mostram um **poster** (primeiro quadro, `nome.poster.jpg` ao lado do vídeo) e só carregam quando vão tocar.
+- **Só um toca por vez**: o mais próximo do meio da tela; os outros ficam no poster. Tudo pausa com a aba oculta.
+- Clique no vídeo ou no botão redondo pausa/toca; o que você pausa não volta sozinho. Com "reduzir movimento" ou economia de dados não há autoplay: o botão inicia.
+- O painel cria o poster e otimiza o `.mp4` (início rápido, sem áudio, sem recompressão) ao enviar, se o `ffmpeg` estiver instalado. Para vídeos já existentes: `npm run videos`.
 
 **Hover dos cards** (home e portfolio, só com mouse): o card se inclina para longe do ponteiro e desliza um pouco com o movimento (`src/js/lib/push.js`), e a capa se quebra em blocos de pixel puxados na direção do mouse (`src/js/lib/mosaic.js`).
 
