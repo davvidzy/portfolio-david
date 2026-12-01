@@ -113,7 +113,8 @@ $headers = [
     'X-Mailer: contato.php',
 ];
 
-if (!mail(CONTACT_TO, $subject, $body, implode("\r\n", $headers))) {
+// the 5th argument sets the envelope sender: without it many hosts accept the message and then never deliver it
+if (!mail(CONTACT_TO, $subject, $body, implode("\r\n", $headers), '-f' . CONTACT_FROM)) {
     reply(500, ['ok' => false, 'error' => 'send']);
 }
 
