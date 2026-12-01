@@ -1,9 +1,14 @@
 <?php
 // Configuração do formulário de contato (usada por contato.php).
-// Enquanto CONTACT_TO estiver vazio, o formulário responde "indisponível" e o site mostra o aviso com o WhatsApp.
 
-// E-mail que RECEBE as mensagens do formulário.
-const CONTACT_TO = '';
+// E-mail que RECEBE as mensagens do formulário. Fica num arquivo que NÃO vai para o GitHub (o repositório é
+// público): crie contato-destino.php nesta pasta, direto no servidor (veja contato-destino.exemplo.php).
+if (is_file(__DIR__ . '/contato-destino.php')) {
+    require __DIR__ . '/contato-destino.php';
+}
+if (!defined('CONTACT_TO')) {
+    define('CONTACT_TO', ''); // vazio: o formulário responde "indisponível" e o site pede o WhatsApp
+}
 
 // Remetente das mensagens. Use uma caixa de e-mail do próprio domínio (crie no painel da Hostinger,
 // por exemplo contato@daviddesignerweb.com): e-mail enviado de fora do domínio costuma cair no spam.
