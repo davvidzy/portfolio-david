@@ -17,5 +17,5 @@ const CONTACT_FROM = 'contato@daviddesignerweb.com';
 const CONTACT_ORIGINS = ['https://daviddesignerweb.com', 'https://www.daviddesignerweb.com'];
 
 // Limite por visitante (IP): no máximo MAX_PER_WINDOW mensagens a cada WINDOW_SECONDS.
-const MAX_PER_WINDOW = 3;
+const MAX_PER_WINDOW = 5;
 const WINDOW_SECONDS = 3600;

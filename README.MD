@@ -137,7 +137,7 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 ## Página Contato (`/contato`)
 
 - O formulário valida no navegador (`src/js/lib/contact-form.js`, com testes) e envia para `public/api/contato.php`, que roda na Hostinger e manda a mensagem por e-mail.
-- **Contra robôs:** campo escondido (honeypot), tempo mínimo de preenchimento (3 s), limite de 3 mensagens por hora por visitante, aceita só pedidos vindos do próprio site e confere tudo de novo no servidor. Se aparecer spam mesmo assim, o próximo passo é o Cloudflare Turnstile (grátis).
+- **Contra robôs:** campo escondido (honeypot), tempo mínimo de preenchimento (3 s), limite de 5 mensagens por hora por visitante, aceita só pedidos vindos do próprio site e confere tudo de novo no servidor. Se aparecer spam mesmo assim, o próximo passo é o Cloudflare Turnstile (grátis).
 - **Destino:** o e-mail que recebe fica em `public/api/contato-destino.php` e o remetente (`CONTACT_FROM`) em `public/api/contato-config.php`, que usa a caixa contato@daviddesignerweb.com criada na Hostinger. Os dois vão para o servidor no deploy normal. Atenção: o repositório é público, então esse e-mail aparece no GitHub. No `npm run dev` o PHP não roda, então o envio mostra o aviso do WhatsApp.
 - **Testar depois de ligar:** envie uma mensagem de verdade pelo site publicado e confira a caixa de entrada e o spam.
 - À direita ficam o WhatsApp e as redes. Também aparecem o e-mail (contato@daviddesignerweb.com) e a localização (Brasília, DF): são blocos `.ct-block` em `contato/index.html`.
