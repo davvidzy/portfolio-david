@@ -13,6 +13,7 @@ export const testimonials = [
     name: 'Gisele Souza',
     href: 'https://www.linkedin.com/in/giseleanchieta/',
     role: 'Senior Product Designer · Minsait',
+    avatar: '/avatares/gisele.jpg',
     project: 'gisele',
   },
 ];
