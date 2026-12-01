@@ -101,14 +101,14 @@ const visibleCards = (page) =>
   await page.waitForTimeout(1200);
   ok((await page.$eval('#svc-tab-0', (t) => t.getAttribute('aria-selected'))) === 'true', 'services: Home key selects first tab');
 
-  if (await page.$('#testimonials')) {
+  if ((await page.$$('.testimonial')).length > 1) {
     await page.evaluate(() => document.querySelector('#testimonials').scrollIntoView());
     await page.waitForTimeout(800);
     await page.click('#tt-next');
     await page.click('#tt-next', { force: true }).catch(() => {});
     await page.waitForTimeout(1000);
     ok((await page.$eval('#tt-next', (b) => b.disabled)) && !(await page.$eval('#tt-prev', (b) => b.disabled)), 'testimonials: bounds disable next, enable prev');
-  } else ok(!(await page.$('#tt-track')), 'testimonials: no section while there are no testimonials');
+  } else ok(await page.$$eval('.tt-pager', (p) => p.every((x) => x.hidden)), 'testimonials: with one (or none) there is no pager');
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(1500);

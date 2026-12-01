@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { validate, MESSAGES, outcomeMessage } from '../src/js/lib/contact-form.js';
+import { validate, MESSAGES, outcomeMessage, web3formsPayload } from '../src/js/lib/contact-form.js';
 
 const ok = { nome: 'Ana', sobrenome: 'Souza', empresa: '', email: 'ana@exemplo.com', tipo: 'website', mensagem: 'Quero um site novo para a minha marca.', aceite: true };
 
@@ -27,4 +27,14 @@ test('outcome messages: sent, too many, rejected, and no answer all say what to 
   expect(outcomeMessage(400, false).state).toBe('error');
   expect(outcomeMessage(0, false).text).toContain('WhatsApp');
   expect(outcomeMessage(503, false).text).toContain('WhatsApp'); // not configured yet
+});
+
+test('web3forms payload: key, readable subject, reply-to e-mail, message and the extra fields', () => {
+  const p = web3formsPayload({ nome: ' Ana ', sobrenome: 'Souza', empresa: '', email: 'ana@exemplo.com', tipo: 'produto', mensagem: ' Oi ' }, 'KEY');
+  expect(p.access_key).toBe('KEY');
+  expect(p.subject).toBe('Contato pelo site: Ana Souza (Design de produto / UX/UI)');
+  expect(p.email).toBe('ana@exemplo.com');
+  expect(p.empresa).toBe('-');
+  expect(p.message).toBe('Oi');
+  expect(p.botcheck).toBe('');
 });

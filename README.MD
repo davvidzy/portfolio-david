@@ -21,7 +21,7 @@ index.html            home shell; markers like <!--CARDS--> are filled at build 
 portfolio/index.html   all projects with filters
 servicos/index.html    Services page (blocks come from src/data/services.js)
 sobre/index.html       About page ("Sobre")
-contato/index.html     Contact page (form sends through public/api/contato.php)
+contato/index.html     Contact page (form sends through Web3Forms)
 404.html               Not found page (header + message, one screen, no footer)
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
@@ -136,9 +136,9 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 
 ## Página Contato (`/contato`)
 
-- O formulário valida no navegador (`src/js/lib/contact-form.js`, com testes) e envia para `public/api/contato.php`, que roda na Hostinger e manda a mensagem por e-mail.
-- **Contra robôs:** campo escondido (honeypot), tempo mínimo de preenchimento (3 s), limite de 5 mensagens por hora por visitante, aceita só pedidos vindos do próprio site e confere tudo de novo no servidor. Se aparecer spam mesmo assim, o próximo passo é o Cloudflare Turnstile (grátis).
-- **Destino:** o e-mail que recebe fica em `public/api/contato-destino.php` e o remetente (`CONTACT_FROM`) em `public/api/contato-config.php`, que usa a caixa contato@daviddesignerweb.com criada na Hostinger. Os dois vão para o servidor no deploy normal. Atenção: o repositório é público, então esse e-mail aparece no GitHub. No `npm run dev` o PHP não roda, então o envio mostra o aviso do WhatsApp.
+- O formulário valida no navegador (`src/js/lib/contact-form.js`, com testes) e envia pelo **Web3Forms** (web3forms.com), que repassa a mensagem por e-mail para o endereço cadastrado lá. Não há servidor nem PHP.
+- **Para ligar:** crie a chave em web3forms.com (informe o e-mail que vai receber, confirme o link que chega nele) e cole em `src/data/contact.js` (`WEB3FORMS_KEY`). A chave é pública por desenho: só permite enviar para esse e-mail. Sem a chave, o site avisa que não foi possível enviar e indica o WhatsApp.
+- **Contra robôs:** campo escondido, tempo mínimo de 3 s e os filtros do próprio Web3Forms. Se aparecer spam, ative o captcha no painel do Web3Forms. No painel também dá para limitar o domínio que pode usar a chave.
 - **Testar depois de ligar:** envie uma mensagem de verdade pelo site publicado e confira a caixa de entrada e o spam.
 - À direita ficam o WhatsApp e as redes. Também aparecem o e-mail (contato@daviddesignerweb.com) e a localização (Brasília, DF): são blocos `.ct-block` em `contato/index.html`.
 

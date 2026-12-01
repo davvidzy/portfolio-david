@@ -83,7 +83,7 @@
       "type": "Website institucional",
       "link": {
         "href": "https://cota-arquitetura-one.vercel.app/",
-        "label": "Ver website"
+        "label": "Ver projeto"
       },
       "tools": [
         "Vite",
@@ -98,6 +98,206 @@
       "cover": {
         "src": "/projetos/cota-arquitetura/frame-43.jpg",
         "alt": "Capa do Cota Arquitetura"
+      }
+    },
+    "featured": true
+  },
+  {
+    "id": "p13",
+    "slug": "veio-marmoraria",
+    "title": "Veio Marmoraria",
+    "year": "2026",
+    "category": "websites",
+    "tags": [
+      "Product Design",
+      "Web Development"
+    ],
+    "tone": "teal",
+    "size": "wide",
+    "media": {
+      "type": "image",
+      "src": "/projetos/veio-marmoraria/capa.jpg"
+    },
+    "description": "Website leve que põe o resultado do cliente em primeiro plano.",
+    "page": {
+      "content": [
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/veio-marmoraria/video-homepage-1.mp4",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Homepages"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/veio-marmoraria/frame-44.jpg",
+              "ratio": "16:9"
+            },
+            {
+              "src": "/projetos/veio-marmoraria/frame-46.jpg",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Painel ADM - CMS"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/veio-marmoraria/a.jpg",
+              "ratio": "16:9"
+            }
+          ],
+          "text": {
+            "eyebrow": "O processo",
+            "title": "Antes da implementação, cada pixel é medido.",
+            "text": [],
+            "position": "above"
+          }
+        }
+      ],
+      "layout": "masonry",
+      "client": "Veio",
+      "type": "Website institucional",
+      "link": {
+        "href": "https://velo-marmoraria.vercel.app/",
+        "label": "Ver projeto"
+      },
+      "tools": [
+        "Astro",
+        "GSAP",
+        "Tailwind CSS",
+        "Vercel",
+        "Figma"
+      ],
+      "cover": {
+        "src": "/projetos/veio-marmoraria/capa.jpg",
+        "alt": "Capa do Veio Marmoraria"
+      }
+    },
+    "featured": true
+  },
+  {
+    "id": "p9",
+    "slug": "velo",
+    "featured": true,
+    "tone": "teal",
+    "tags": [
+      "Product Design",
+      "UX/UI Design"
+    ],
+    "title": "Velo",
+    "year": "2026",
+    "category": "apps",
+    "size": "square",
+    "media": {
+      "type": "image",
+      "src": "/projetos/velo/velo-case-01.png"
+    },
+    "description": "App moderno e intuitivo, do conceito ao protótipo.",
+    "page": {
+      "lead": "Design completo de um app moderno e intuitivo: da definição do produto às telas e a um protótipo navegável no Figma.",
+      "client": "Velo",
+      "link": {
+        "label": "Ver projeto",
+        "href": "https://www.figma.com/proto/22Gmg93XOeCtsoXR0LQ7tO/Velo---App?node-id=2-2152&p=f&viewport=35%2C-964%2C0.27&t=kBc0ZaJOVwoIMSpM-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=2%3A2152&show-proto-sidebar=1&page-id=2%3A9"
+      },
+      "tools": [
+        "Figma"
+      ],
+      "cover": {
+        "src": "/projetos/velo/velo-case-01.png",
+        "alt": "Capa do Velo"
+      },
+      "content": [
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-02.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-03.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-04.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-05.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-06.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-07.png"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/velo/velo-case-08.png"
+        }
+      ]
+    }
+  },
+  {
+    "id": "p14",
+    "slug": "gisele",
+    "title": "Gisele",
+    "year": "2025",
+    "category": "websites",
+    "tags": [
+      "UX/UI Design",
+      "Web Developlment"
+    ],
+    "tone": "orange",
+    "size": "square",
+    "media": {
+      "type": "image",
+      "src": "/projetos/gisele/frame-81-2.jpg"
+    },
+    "description": "Portfólio criado para uma profissional UX Designer",
+    "page": {
+      "content": [
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/gisele/frame-82.jpg",
+              "ratio": "16:9"
+            }
+          ]
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/gisele/frame-83.jpg",
+              "ratio": "16:9"
+            }
+          ]
+        }
+      ],
+      "layout": "masonry",
+      "lead": "Portfólio website criado para a profissional [Gisele Anchieta](https://www.linkedin.com/in/giseleanchieta/)",
+      "client": "Gisele",
+      "link": {
+        "label": "Ver projeto",
+        "href": "https://giseleanchieta.com/"
+      },
+      "tools": [
+        "Figma",
+        "Framer"
+      ],
+      "cover": {
+        "src": "/projetos/gisele/frame-81-2.jpg",
+        "alt": "Capa do Gisele"
       }
     },
     "featured": true
@@ -171,150 +371,6 @@
     "featured": true
   },
   {
-    "id": "p9",
-    "slug": "velo",
-    "featured": true,
-    "tone": "teal",
-    "tags": [
-      "Product Design",
-      "UX/UI Design"
-    ],
-    "title": "Velo",
-    "year": "2026",
-    "category": "apps",
-    "size": "square",
-    "media": {
-      "type": "image",
-      "src": "/projetos/velo/velo-case-01.png"
-    },
-    "description": "App moderno e intuitivo, do conceito ao protótipo.",
-    "page": {
-      "lead": "Design completo de um app moderno e intuitivo: da definição do produto às telas e a um protótipo navegável no Figma.",
-      "client": "Velo",
-      "link": {
-        "label": "Ver o projeto",
-        "href": "https://www.figma.com/proto/22Gmg93XOeCtsoXR0LQ7tO/Velo---App?node-id=2-2152&p=f&viewport=35%2C-964%2C0.27&t=kBc0ZaJOVwoIMSpM-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=2%3A2152&show-proto-sidebar=1&page-id=2%3A9"
-      },
-      "tools": [
-        "Figma"
-      ],
-      "cover": {
-        "src": "/projetos/velo/velo-case-01.png",
-        "alt": "Capa do Velo"
-      },
-      "content": [
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-02.png"
-        },
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-03.png"
-        },
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-04.png"
-        },
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-05.png"
-        },
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-06.png"
-        },
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-07.png"
-        },
-        {
-          "type": "image",
-          "src": "/projetos/velo/velo-case-08.png"
-        }
-      ]
-    }
-  },
-  {
-    "id": "p13",
-    "slug": "veio-marmoraria",
-    "title": "Veio Marmoraria",
-    "year": "2026",
-    "category": "websites",
-    "tags": [
-      "Product Design",
-      "Web Development"
-    ],
-    "tone": "teal",
-    "size": "wide",
-    "media": {
-      "type": "image",
-      "src": "/projetos/veio-marmoraria/capa.jpg"
-    },
-    "description": "Website leve que põe o resultado do cliente em primeiro plano.",
-    "page": {
-      "content": [
-        {
-          "type": "media",
-          "items": [
-            {
-              "src": "/projetos/veio-marmoraria/video-homepage-1.mp4",
-              "ratio": "16:9"
-            }
-          ],
-          "caption": "Homepages"
-        },
-        {
-          "type": "media",
-          "items": [
-            {
-              "src": "/projetos/veio-marmoraria/frame-44.jpg",
-              "ratio": "16:9"
-            },
-            {
-              "src": "/projetos/veio-marmoraria/frame-46.jpg",
-              "ratio": "16:9"
-            }
-          ],
-          "caption": "Painel ADM - CMS"
-        },
-        {
-          "type": "media",
-          "items": [
-            {
-              "src": "/projetos/veio-marmoraria/a.jpg",
-              "ratio": "16:9"
-            }
-          ],
-          "text": {
-            "eyebrow": "O processo",
-            "title": "Antes da implementação, cada pixel é medido.",
-            "text": [],
-            "position": "above"
-          }
-        }
-      ],
-      "layout": "masonry",
-      "client": "Veio",
-      "type": "Website institucional",
-      "link": {
-        "href": "https://velo-marmoraria.vercel.app/",
-        "label": "Ver website"
-      },
-      "tools": [
-        "Astro",
-        "GSAP",
-        "Tailwind CSS",
-        "Vercel",
-        "Figma"
-      ],
-      "cover": {
-        "src": "/projetos/veio-marmoraria/capa.jpg",
-        "alt": "Capa do Veio Mármoraria"
-      }
-    },
-    "featured": true
-  },
-  {
     "id": "p10",
     "slug": "forge-academy",
     "title": "Forge Academy",
@@ -334,7 +390,7 @@
       "client": "Forge Academy (fictício)",
       "link": {
         "href": "https://forgeacademy.framer.ai/",
-        "label": "Ver website"
+        "label": "Ver projeto"
       },
       "type": "Landing Page",
       "tools": [

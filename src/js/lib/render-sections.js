@@ -38,14 +38,26 @@ export function renderServicePanels(services) {
     .join('');
 }
 
-export function renderTestimonials(list) {
+/**
+ * One slide per testimonial. `name` becomes a link when `href` is given. With `project` (a slug from
+ * projects.json) the slide shows, on the left, a square with that project's cover linking to its page.
+ */
+export function renderTestimonials(list, projects = []) {
   return list
-    .map(
-      (t, i) =>
-        `<figure class="testimonial" data-placeholder role="group" aria-roledescription="slide" aria-label="${i + 1} de ${list.length}">` +
-        `<blockquote class="tt-q"><p>${esc(t.quote)}</p></blockquote>` +
-        `<figcaption><b>${esc(t.name)}</b><span>${esc(t.role)}</span></figcaption></figure>`
-    )
+    .map((t, i) => {
+      const proj = t.project ? projects.find((p) => p.slug === t.project) : null;
+      const cover = proj?.media?.type === 'image' ? `<img src="${esc(proj.media.src)}" alt="" loading="lazy">` : '';
+      const card = proj
+        ? `<a class="tt-project" href="${esc(hrefOf(proj))}" data-page aria-label="Ver o projeto ${esc(proj.title)}"><span class="tt-cover tone-${esc(proj.tone ?? 'sand')}">${cover}</span><small>${esc(proj.title)}</small></a>`
+        : '';
+      const name = t.href ? `<a href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.name)}</a>` : esc(t.name);
+      return (
+        `<figure class="testimonial${proj ? ' has-project' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${list.length}">` +
+        card +
+        `<div class="tt-body"><blockquote class="tt-q"><p>${esc(t.quote)}</p></blockquote>` +
+        `<figcaption><b>${name}</b><span>${esc(t.role)}</span></figcaption></div></figure>`
+      );
+    })
     .join('');
 }
 

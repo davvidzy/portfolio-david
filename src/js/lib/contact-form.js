@@ -36,3 +36,23 @@ export function outcomeMessage(status, ok) {
   if (status === 400) return { state: 'error', text: 'Não consegui validar os campos. Confira e tente de novo.' };
   return { state: 'error', text: 'Não consegui enviar agora. Tente de novo em instantes ou fale comigo pelo WhatsApp.' };
 }
+
+export const TIPOS = { website: 'Website', app: 'App', dashboard: 'Dashboard', produto: 'Design de produto / UX/UI', outro: 'Outro' };
+
+/** Body sent to Web3Forms (https://docs.web3forms.com): the extra fields show up in the e-mail as they are. */
+export function web3formsPayload(data, key) {
+  const text = (k) => String(data[k] ?? '').trim();
+  const nome = `${text('nome')} ${text('sobrenome')}`;
+  const tipo = TIPOS[text('tipo')] ?? text('tipo');
+  return {
+    access_key: key,
+    subject: `Contato pelo site: ${nome} (${tipo})`,
+    from_name: 'daviddesignerweb.com',
+    name: nome,
+    email: text('email'),
+    empresa: text('empresa') || '-',
+    tipo,
+    message: text('mensagem'),
+    botcheck: '',
+  };
+}

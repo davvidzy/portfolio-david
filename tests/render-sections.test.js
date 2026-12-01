@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
 import { projects } from '../src/data/projects.js';
 import { services } from '../src/data/services.js';
-import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards } from '../src/js/lib/render-sections.js';
+import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderTestimonials } from '../src/js/lib/render-sections.js';
 
 test('filters show counts and All is pressed', () => {
   const html = renderFilters(projects);
@@ -61,4 +61,14 @@ test('services page: one block per service with its deliverables, and only the p
   });
   // the home keeps one short line per service
   expect(renderServicePanels(services)).not.toContain('sv-list');
+});
+
+test('testimonials: the name links when given, and a project shows its cover as a square that opens the page', () => {
+  const t = { quote: 'Ótimo.', name: 'Ana', href: 'https://exemplo.com/ana', role: 'Cargo · Empresa', project: projects[0].slug };
+  const html = renderTestimonials([t, { ...t, href: undefined, project: undefined }], projects);
+  expect(html).toContain('<a href="https://exemplo.com/ana" target="_blank" rel="noopener">Ana</a>');
+  expect(html.match(/class="tt-project"/g)).toHaveLength(1);
+  expect(html).toContain(`href="/${projects[0].slug}"`);
+  expect(html.match(/has-project/g)).toHaveLength(1);
+  expect(html).toContain('<b>Ana</b>');
 });

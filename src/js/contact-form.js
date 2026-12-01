@@ -1,20 +1,29 @@
 import { $, $$ } from './lib/motion.js';
-import { validate, outcomeMessage } from './lib/contact-form.js';
+import { validate, outcomeMessage, web3formsPayload } from './lib/contact-form.js';
+import { WEB3FORMS_KEY } from '../data/contact.js';
 
-const ENDPOINT = '/api/contato.php';
+const ENDPOINT = 'https://api.web3forms.com/submit';
 
 /**
- * Sends the message to public/api/contato.php (Hostinger). The server checks everything again, keeps
- * bots out (hidden field, minimum fill time, limit per visitor) and e-mails it.
+ * Sends the message through Web3Forms, which e-mails it to the address registered with the key
+ * (src/data/contact.js). Bots are stopped here (hidden field, minimum fill time) and by Web3Forms itself.
  * @returns {Promise<{ ok: boolean, status: number }>}
  */
 async function send(data, elapsed) {
+  // a filled hidden field or a form "filled" in under 3 s is a bot: say ok and send nothing
+  if (String(data.website ?? '').trim() !== '' || elapsed < 3000) return { ok: true, status: 200 };
+  if (!WEB3FORMS_KEY) return { ok: false, status: 503 }; // not connected yet
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 15000);
   try {
-    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, elapsed }), signal: abort.signal });
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(web3formsPayload(data, WEB3FORMS_KEY)),
+      signal: abort.signal,
+    });
     const body = await res.json().catch(() => ({}));
-    return { ok: res.ok && body.ok === true, status: res.status };
+    return { ok: body.success === true, status: res.status };
   } catch {
     return { ok: false, status: 0 };
   } finally {

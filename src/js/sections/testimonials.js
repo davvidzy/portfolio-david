@@ -9,6 +9,7 @@ export function initTestimonials() {
   const next = $('#tt-next');
   const count = $('#tt-count');
   const n = slides.length;
+  if (n < 2) $('.tt-pager').hidden = true; // a single testimonial needs no pager
   const pad = (k) => String(k).padStart(2, '0');
   let i = 0;
 

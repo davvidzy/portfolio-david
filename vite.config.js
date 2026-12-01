@@ -206,7 +206,7 @@ function sectionsPlugin() {
     '<!--SERVICE_PANELS-->': () => renderServicePanels(services),
     '<!--SERVICE_CARDS-->': () => renderServiceCards(services, projects),
     '<!--SERVICE_PAGE-->': () => renderServicePage(services),
-    '<!--TESTIMONIALS-->': () => renderTestimonials(testimonials),
+    '<!--TESTIMONIALS-->': () => renderTestimonials(testimonials, projects),
   });
   return {
     name: 'sections',
