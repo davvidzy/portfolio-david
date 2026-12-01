@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { MQ, $ } from './lib/motion.js';
-import { askChat } from './lib/chat.js';
+import { askChat, SESSION_LIMIT } from './lib/chat.js';
 
 const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><line class="bot-eye" x1="15" x2="15" y1="13" y2="15"/><line class="bot-eye" x1="9" x2="9" y1="13" y2="15"/></svg>`;
 
@@ -22,8 +22,9 @@ export function initChat() {
   btn.setAttribute('aria-label', 'Abrir chat com IA');
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'ai-island');
-  btn.innerHTML = BOT_SVG;
+  btn.innerHTML = `${BOT_SVG}<span class="ai-label" aria-hidden="true"></span>`;
   left.append(btn);
+  typeLabel($('.ai-label', btn));
 
   const island = document.createElement('section');
   island.id = 'ai-island';
@@ -51,6 +52,7 @@ export function initChat() {
   const history = [];
   let open = false;
   let busy = false;
+  let asked = 0;
 
   const add = (role, text, cls = '') => {
     const li = document.createElement('li');
@@ -63,6 +65,8 @@ export function initChat() {
   add('model', GREETING);
 
   const motion = () => matchMedia(MQ.motion).matches;
+  // Phone/tablet: the button sits in the middle of the header, so the island grows from the center to both sides.
+  const place = (r, w) => (matchMedia(MQ.mobile).matches ? (innerWidth - w) / 2 : Math.min(r.left, innerWidth - w - 16));
   const size = () => ({ w: Math.min(380, innerWidth - 32), h: Math.min(480, innerHeight - 32) });
 
   function setOpen(next) {
@@ -74,7 +78,7 @@ export function initChat() {
     if (open) {
       island.hidden = false;
       const { w, h } = size();
-      const left = Math.min(r.left, innerWidth - w - 16);
+      const left = place(r, w);
       const to = { left, top: r.top, width: w, height: h, borderRadius: 28 };
       if (motion()) {
         gsap.fromTo(island, from, { ...to, duration: 0.6, ease: 'expo.out', overwrite: true });
@@ -104,7 +108,7 @@ export function initChat() {
   addEventListener('resize', () => {
     if (!open) return;
     const { w, h } = size();
-    gsap.set(island, { width: w, height: h, left: Math.min(btn.getBoundingClientRect().left, innerWidth - w - 16) });
+    gsap.set(island, { width: w, height: h, left: place(btn.getBoundingClientRect(), w) });
   });
   // Keep wheel/touch scroll inside the chat instead of moving the page (Lenis).
   island.setAttribute('data-lenis-prevent', '');
@@ -113,6 +117,11 @@ export function initChat() {
     e.preventDefault();
     const text = input.value.trim();
     if (!text || busy) return;
+    if (asked >= SESSION_LIMIT) {
+      add('model', 'Você chegou ao limite de perguntas desta visita. Para continuar, fale direto com o David no WhatsApp ou pela página de contato.', 'is-error');
+      return;
+    }
+    asked++;
     busy = true;
     input.value = '';
     add('user', text);
@@ -123,13 +132,33 @@ export function initChat() {
       typing.remove();
       add('model', reply);
       history.push({ role: 'model', text: reply });
-    } catch {
+    } catch (err) {
       typing.remove();
       history.pop(); // the unanswered question would confuse the next turn
-      add('model', 'Não consegui responder agora. Tente de novo em instantes.', 'is-error');
+      add('model', err.status === 429 ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.' : 'Não consegui responder agora. Tente de novo em instantes.', 'is-error');
     } finally {
       busy = false;
       input.focus({ preventScroll: true });
     }
   });
+}
+
+/** "Ajuda" typed, held, erased, in a loop. Static text when motion is reduced. */
+function typeLabel(el, word = 'Ajuda') {
+  if (!el) return;
+  if (!matchMedia(MQ.motion).matches) {
+    el.textContent = word;
+    return;
+  }
+  let i = 0;
+  let dir = 1;
+  const tick = () => {
+    i += dir;
+    el.textContent = word.slice(0, i);
+    let wait = dir > 0 ? 120 : 60;
+    if (i === word.length) (dir = -1), (wait = 2600);
+    else if (i === 0) (dir = 1), (wait = 900);
+    setTimeout(tick, wait);
+  };
+  setTimeout(tick, 1200);
 }

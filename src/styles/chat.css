@@ -1,8 +1,13 @@
 /* AI chat: bot button next to the logo, opens as a "dynamic island" growing from the button */
-.header-left{display:flex;align-items:center;gap:var(--s-3);justify-self:start}
-.ai-btn{width:40px;height:40px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--cream);background:#0a0d1473;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:color .5s var(--ease),background .5s var(--ease),opacity .2s}
+.header-left{display:flex;align-items:center;gap:var(--s-3);justify-self:stretch;min-width:0}
+.header-left .ai-btn{margin-inline:auto} /* desktop: centered between the logo and the nav */
+.ai-btn{height:40px;min-width:40px;padding:0 9px;gap:8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--cream);background:#0a0d1473;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:color .5s var(--ease),background .5s var(--ease),opacity .2s}
 .ai-btn:hover{color:var(--ac);background:#ffffff1f}
 .ai-btn.is-hidden{opacity:0;pointer-events:none}
+.bot-icon{flex:none}
+.ai-label{min-width:5ch;text-align:left}
+.ai-label::after{content:"";display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--ac);animation:ai-caret 1s steps(1) infinite}
+@keyframes ai-caret{50%{opacity:0}}
 .bot-eye{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
   .bot-eye{animation:bot-blink 3s ease-in-out infinite}
@@ -28,3 +33,8 @@
 .ai-input:focus{outline:none;border-color:var(--ac)}
 .ai-send{width:42px;height:42px;flex:none;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--ac);color:var(--on-ac);transition:background .3s}
 .ai-send:hover{background:var(--ac-2)}
+@media(max-width:1000px){
+  /* phone/tablet: icon only, in the middle of the header */
+  .header-left .ai-btn{position:absolute;left:50%;top:20px;margin:0;transform:translateX(-50%);width:40px;padding:0}
+  .ai-label{display:none}
+}

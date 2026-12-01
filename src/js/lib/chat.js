@@ -2,6 +2,7 @@
 export const CHAT_URL = 'https://chat-proxy.davidanchieta-dev.workers.dev';
 export const MAX_HISTORY = 10;
 export const MAX_CHARS = 1000;
+export const SESSION_LIMIT = 20; // questions per page visit, to protect the API quota
 
 /** Keeps the last messages, trimmed, in the shape the Worker expects. */
 export function toPayload(history) {
@@ -20,7 +21,11 @@ export async function askChat(history, fetchFn = fetch) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(toPayload(history)),
   });
-  if (!res.ok) throw new Error(`chat ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`chat ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   const data = await res.json();
   const reply = typeof data?.reply === 'string' ? data.reply.trim() : '';
   if (!reply) throw new Error('chat empty');
