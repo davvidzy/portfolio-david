@@ -4,7 +4,7 @@
  * tokens.css (--text-<style>-size / -lh / -ls / -weight). A style that is missing is asked for first.
  *
  * Rules:
- *  - accent serif italic (.accent) only inside titles (display, h1, h2), 1 to 3 words, same size as the title
+ *  - no italics anywhere: a text keeps one style from start to end
  *  - uppercase only in nav, eyebrow and small buttons, always with positive letter-spacing
  *  - running text: at most 68ch per line; titles balance, paragraphs "pretty"
  *  - hierarchy by size and weight, not by colour
@@ -14,9 +14,6 @@
 body{font-family:var(--font-sans);font-size:var(--text-body-size);line-height:var(--text-body-lh);letter-spacing:var(--text-body-ls);font-weight:var(--text-body-weight)}
 p{max-width:68ch;text-wrap:pretty}
 h1,h2,h3,h4,.tt-q{text-wrap:balance}
-
-/* ---- accent: emotional highlight inside a title ---- */
-.accent{font-family:var(--font-accent);font-style:italic;font-weight:400;letter-spacing:-0.02em}
 
 /* ---- display / hero ---- */
 .hero-intro h1,.sb-big{font-size:var(--text-display-size);line-height:var(--text-display-lh);letter-spacing:var(--text-display-ls);font-weight:var(--text-display-weight)}

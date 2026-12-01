@@ -173,9 +173,9 @@ Antes de divulgar: projetos e depoimentos provisórios (`src/data`), textos "pro
 
 ## Tipografia (design system)
 
-- Fontes: **Geist** (UI, títulos e texto, pesos 400 a 700) e **Instrument Serif** itálico (só o destaque `<em class="accent">`). Arquivos em `public/fonts/`.
+- Fontes: **Geist** (UI, títulos e texto, pesos 400 a 700) e **Sora** (só a logo). Arquivos em `public/fonts/`.
 - Os valores ficam só em `src/styles/tokens.css` (`--text-<estilo>-size / -lh / -ls / -weight`: display, h1, h2, h3, h4, body-lg, body, label, nav, eyebrow, caption, data). **Qual elemento usa qual estilo** está só em `src/styles/typography.css`. Os outros CSS não escrevem font-size, line-height, letter-spacing, font-weight nem text-transform (um teste, `tests/typography.test.js`, falha se escreverem).
-- Regras: o accent só em títulos (display, h1, h2), de 1 a 3 palavras; caixa alta só em nav, eyebrow e botões pequenos; texto corrido até 68ch; títulos com `text-wrap: balance` e parágrafos com `pretty`.
+- Regras: sem itálico em lugar nenhum (um texto mantém o mesmo estilo do começo ao fim); caixa alta só em nav, eyebrow e botões pequenos; texto corrido até 68ch; títulos com `text-wrap: balance` e parágrafos com `pretty`.
 - Exceção: o logotipo ("avid." no header e o "avid" gigante do rodapé, fonte Sora) é arte, não estilo de texto.
 - Precisa de um estilo que não existe? Peça antes de criar (a regra do design system).
 

@@ -8,7 +8,6 @@
   --ac:#FF7A2F;--ac-base:#FF7A2F;--ac-2:#FF9457;--on-ac:#0A0D14;
   /* typography: tokens of the design system (see typography.css for which element uses which) */
   --font-sans:"Geist",system-ui,sans-serif;
-  --font-accent:"Instrument Serif",Georgia,serif;
   --brand:"brand",system-ui,sans-serif; /* logo lockup only, not a text style */
 
   /* display / hero */
