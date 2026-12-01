@@ -5,8 +5,8 @@ import { glassInsets, glassPolygon, scrollStrength } from './lib/glass.js';
 /**
  * Glass edges: every [data-glass] image flares outward as it nears the top or bottom of the screen,
  * but only while the page is scrolling, and by as much as the scroll speed asks for. At rest the
- * images are plain rectangles. The `.glass-fill` layer overshoots its box by `pad` on each side and
- * is clipped to the curve.
+ * images are plain rectangles. While it scrolls, the `.glass-fill` layer grows past its box on each side
+ * (the picture stretches with it) and is clipped to the curve.
  */
 export function initGlassEdges() {
   if (!matchMedia(MQ.motion).matches) return;
@@ -44,13 +44,14 @@ export function initGlassEdges() {
     const vh = innerHeight;
     for (const item of visible) {
       const r = item.host.getBoundingClientRect();
-      const key = `${Math.round(r.top)}|${Math.round(r.height)}|${vh}|${strengthKey}`;
+      const key = `${Math.round(r.top)}|${Math.round(r.height)}|${Math.round(r.width)}|${vh}|${strengthKey}`;
       if (key === item.key) continue;
       item.key = key;
-      const pad = Math.max(8, Math.min(18, r.width * 0.012));
+      // the layer grows past its box by `reach` on each side, so the flare is the picture itself bending outward
+      const reach = Math.max(12, Math.min(30, r.width * 0.022)) * strength;
       const samples = Math.max(8, Math.min(28, Math.round(r.height / 30)));
-      const rows = glassInsets(r.top, r.height, vh, { pad, band: vh * 0.16, samples, strength });
-      item.fill.style.left = item.fill.style.right = `${-pad}px`;
+      const rows = glassInsets(r.top, r.height, vh, { pad: reach, band: vh * 0.2, samples, strength: 1 });
+      item.fill.style.left = item.fill.style.right = `${-reach}px`;
       item.fill.style.clipPath = glassPolygon(rows);
     }
     shown = strength === 0 ? 0 : strengthKey;

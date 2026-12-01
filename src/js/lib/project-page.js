@@ -82,7 +82,10 @@ const mediaTag = (item, { dims, cls = '', hasPoster = false } = {}) => {
 /** Frame with a fixed ratio and the glass edges (cover, masonry). The media fits inside it, never cropped. */
 const fitFigure = (item, tone, ar, dims) => {
   const video = isVideo(item.src);
-  return `<figure class="pj-media pj-media--fit tone-${esc(tone)}" style="--ar:${Math.round(ar * 10000) / 10000}" data-glass${video ? ' data-vid data-state="paused"' : ''}><span class="glass-fill">${mediaTag(item, { dims: video ? null : dims, hasPoster: video && !!dims })}</span>${video ? VIDEO_BUTTON : ''}</figure>`;
+  // a file whose own proportions match the frame fills it edge to edge (so the glass effect bends the picture itself);
+  // any other proportion sits whole inside the frame, never cropped
+  const match = ratio(dims) && Math.abs(ratio(dims) / ar - 1) < 0.02 ? ' pj-media--match' : '';
+  return `<figure class="pj-media pj-media--fit${match} tone-${esc(tone)}" style="--ar:${Math.round(ar * 10000) / 10000}" data-glass${video ? ' data-vid data-state="paused"' : ''}><span class="glass-fill">${mediaTag(item, { dims: video ? null : dims, hasPoster: video && !!dims })}</span>${video ? VIDEO_BUTTON : ''}</figure>`;
 };
 
 /** Ratio of a masonry item: the chosen one, else the file's own, else a guess. */

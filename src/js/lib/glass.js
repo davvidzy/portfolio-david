@@ -33,6 +33,6 @@ export function glassPolygon(rows) {
  * Glass strength (0..1) from the scroll speed in px/s: nothing while the page is still, full when
  * scrolling fast. The square root makes a gentle scroll already visible without maxing out.
  */
-export function scrollStrength(speed, max = 2400) {
+export function scrollStrength(speed, max = 1800) {
   return Math.sqrt(clamp01(Math.abs(speed) / max));
 }

@@ -26,6 +26,8 @@
 .pj-media--square{aspect-ratio:1}
 .pj-media--fit{aspect-ratio:var(--ar);width:100%} /* own proportions; the cover takes the full content width */
 .pj-media--fit .glass-fill img,.pj-media--fit .glass-fill video{object-fit:contain} /* the frame has a fixed proportion; the picture inside is never cropped */
+.pj-media--fit .glass-fill:has(.real){background:var(--surface)} /* bars around a picture are dark, never the blue tone */
+.pj-media--match .glass-fill img,.pj-media--match .glass-fill video{object-fit:cover} /* same proportion as the frame: it fills it, and the glass bends the picture */
 .pj-img{display:block;width:100%;height:auto}
 .pj-stack{display:block} /* default layout: images glued, no gap (each image is display:block) */
 .pj-gallery{padding-block:var(--s-4)}
