@@ -167,7 +167,12 @@ function seoPlugin() {
           `<meta property="og:title" content="${title}">`,
           `<meta property="og:description" content="${desc}">`,
           `<meta property="og:url" content="${attr(url)}">`,
-          '<meta name="twitter:card" content="summary">',
+          `<meta property="og:image" content="${SITE.url}/og.jpg">`,
+          '<meta property="og:image:width" content="1200">',
+          '<meta property="og:image:height" content="630">',
+          `<meta property="og:image:alt" content="${attr(SITE.name)}: product designer, UX/UI e desenvolvedor web">`,
+          '<meta name="twitter:card" content="summary_large_image">',
+          `<meta name="twitter:image" content="${SITE.url}/og.jpg">`,
           ...(SITE.indexable ? [] : ['<meta name="robots" content="noindex,nofollow">']),
         ];
         return html.replace('</head>', `${tags.join('\n')}\n</head>`);

@@ -169,7 +169,7 @@ O site é estático: o que vai para o servidor é o conteúdo de `dist/` (`npm r
 4. **Domínio:** aponte `daviddesignerweb.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.
 5. **Buscadores:** `SITE.indexable` em `vite.config.js` está `false` (noindex, `robots.txt` com Disallow, sem sitemap). Troque para `true` quando os projetos, depoimentos e textos forem reais: aí saem o `sitemap.xml` e o robots liberado. O domínio dos links canônicos fica em `SITE.url`.
 
-Antes de divulgar: projetos e depoimentos provisórios (`src/data`), textos "provisório", foto em `/sobre`, destino do formulário de `/contato` (`send()` em `src/js/contact-form.js`), e-mail e localização, imagem de compartilhamento (og:image) e política de privacidade (o banner de cookies cita analytics, mas nenhum script de análise está instalado).
+Antes de divulgar: projetos e depoimentos provisórios (`src/data`), textos "provisório", foto em `/sobre`, destino do formulário de `/contato` (`send()` em `src/js/contact-form.js`), e-mail e localização, e política de privacidade (o banner de cookies cita analytics, mas nenhum script de análise está instalado).
 
 ## Tipografia (design system)
 
@@ -186,3 +186,5 @@ Antes de divulgar: projetos e depoimentos provisórios (`src/data`), textos "pro
 - **Paleta 60/30/10** (`src/styles/tokens.css`): fundo `#0A0D14` (60%), superfícies e brilho no azul `#4D8DFF` (30%), destaque `#FF7A2F` (10%, botões, links e detalhes).
 - **Fundo:** colunas verticais finas (`body::before` em `base.css`) e brilhos por seção (`.glow`, `::before` de cada seção). No hero, o brilho lateral sai e um brilho atrás do 3D entra conforme o logo ganha foco (`src/js/hero/index.js`).
 - Títulos sem itálico. Cada serviço tem uma linha só (`src/data/services.js`).
+
+**Imagem de compartilhamento** (a que aparece quando o link é enviado no WhatsApp, LinkedIn, etc.): `public/og.jpg`, 1200x630, com o fundo do hero e a logo. É gerada de `scripts/og/og.html`; para mudar o texto ou o visual, edite esse arquivo e rode `npm run og`. As tags `og:image` e `twitter:image` entram em todas as páginas pelo `vite.config.js`. Se trocar o domínio, atualize `SITE.url` lá e rode o build.

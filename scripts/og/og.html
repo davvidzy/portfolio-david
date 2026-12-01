@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Social thumb</title>
+<style>
+  @font-face{font-family:"Geist";src:url(../../public/fonts/geist-latin.woff2) format("woff2");font-weight:100 900}
+  @font-face{font-family:"Instrument Serif";font-style:italic;src:url(../../public/fonts/instrument-serif-italic.woff2) format("woff2");font-weight:400}
+  @font-face{font-family:"brand";src:url(../../public/fonts/sora700.woff2) format("woff2");font-weight:700}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;background:#0A0D14;overflow:hidden}
+  .og{position:relative;width:1200px;height:630px;overflow:hidden;font-family:"Geist",system-ui,sans-serif;color:#F2F0EA}
+  /* the hero's lighting: a wall of blue light along the left edge, brightest low down, fading to the right */
+  .glow{position:absolute;inset:0;background:linear-gradient(90deg,#4d8dffe6 0,#3b78e8c4 9%,#2f66d093 20%,#1a3f8f5c 36%,#1a3f8f26 50%,transparent 64%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#0006 22%,#000 62%,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#0006 22%,#000 62%,#000 100%)}
+  .core{position:absolute;left:50%;top:50%;width:1000px;height:1000px;margin:-500px 0 0 -500px;background:radial-gradient(circle,#4d8dff40 0,#2f66d02a 28%,#1a3f8f14 48%,transparent 68%)}
+  /* the faint vertical lines of the hero */
+  .lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent 119px,#ffffff0d 119px,#ffffff0d 120px)}
+  .brand{position:absolute;left:104px;top:50%;transform:translateY(-62%);display:flex;flex-direction:column;gap:34px}
+  .logo{display:flex;align-items:center;gap:20px}
+  .mark{width:156px;height:154px;flex:none}
+  .word{font:700 164px/1 "brand",sans-serif;letter-spacing:-.045em;margin-top:8px}
+  .word i{font-style:normal;color:#FF7A2F}
+  .tag{font:500 36px/1.3 "Geist",sans-serif;color:#F2F0EA;max-width:760px}
+  .tag em{font:italic 400 1.18em/1 "Instrument Serif",serif;color:#F2F0EA}
+  .url{position:absolute;left:104px;bottom:56px;font:500 22px/1 "Geist",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#98A2B3}
+</style>
+</head>
+<body>
+<div class="og">
+  <div class="glow"></div><div class="core"></div><div class="lines"></div>
+  <div class="brand">
+    <div class="logo">
+      <svg class="mark" viewBox="0 0 172 170" aria-hidden="true"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCE9FF"/><stop offset=".22" stop-color="#4D8DFF"/><stop offset=".45" stop-color="#12306B"/><stop offset=".62" stop-color="#3B78E8"/><stop offset=".8" stop-color="#A9C8FF"/><stop offset="1" stop-color="#10295C"/></linearGradient></defs><path fill="url(#m)" d="M12 0H87C134 0 172 38 172 85S134 170 87 170H55Q43 170 43 158V127H87C110 127 129 108 129 85S110 43 87 43H6Q0 43 0 37V12Q0 0 12 0ZM8 85H35Q43 85 43 93V119Q43 127 35 127H8Q0 127 0 119V93Q0 85 8 85Z"/></svg>
+      <span class="word">avid<i>.</i></span>
+    </div>
+    <p class="tag">Product designer, UX/UI e desenvolvedor web.<br>Websites, apps e dashboards.</p>
+  </div>
+  <p class="url">daviddesignerweb.com</p>
+</div>
+</body>
+</html>

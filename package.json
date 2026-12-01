@@ -11,6 +11,7 @@
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",
     "videos": "node scripts/videos.mjs",
+    "og": "node scripts/og.mjs",
     "check": "node scripts/check.mjs",
     "painel": "vite --open /admin"
   },
