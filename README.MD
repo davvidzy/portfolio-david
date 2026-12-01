@@ -120,7 +120,7 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - Clique no vídeo ou no botão redondo pausa/toca; o que você pausa não volta sozinho. Com "reduzir movimento" ou economia de dados não há autoplay: o botão inicia.
 - O painel cria o poster e otimiza o `.mp4` (início rápido, sem áudio, sem recompressão) ao enviar, se o `ffmpeg` estiver instalado. Para vídeos já existentes: `npm run videos`.
 
-**Hover dos cards** (home e portfolio, só com mouse): o card se inclina para longe do ponteiro e desliza um pouco com o movimento (`src/js/lib/push.js`), e a capa se quebra em blocos de pixel puxados na direção do mouse (`src/js/lib/mosaic.js`).
+**Hover dos cards** (home e portfolio, só com mouse): cursor "Ver" que segue o ponteiro; se a capa for vídeo, ele toca enquanto o mouse está sobre o card. Sem inclinação nem distorção.
 
 ## Página Serviços (`/servicos`)
 

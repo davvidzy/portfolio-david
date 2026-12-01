@@ -190,7 +190,7 @@ const visibleCards = (page) =>
   await ctx.close();
 }
 
-// 5. reference-driven details: scattered grid, hover cursor + mosaic, header theme, services layout and tile wipe
+// 5. reference-driven details: scattered grid, hover cursor, header theme, services layout and tile wipe
 {
   const { page, errors, ctx } = await open();
   await page.evaluate(() => document.querySelector('#work').scrollIntoView());
@@ -200,7 +200,7 @@ const visibleCards = (page) =>
   ok(rects[0].left > rects[1].left + 100, `grid: card 1 is indented, card 2 sits at the left edge (${Math.round(rects[0].left)} vs ${Math.round(rects[1].left)})`);
   ok(rects.length < 3 || Math.abs(rects[1].top - rects[2].top) < 4, 'grid: cards 2 and 3 share a row');
 
-  // hover the second card: cursor shows, mosaic draws, title takes the accent colour
+  // hover the second card: the cursor shows
   const box = await page.$eval('.project-card:nth-child(2) .project-media', (e) => e.getBoundingClientRect().toJSON());
   await page.evaluate(() => window.scrollTo(0, scrollY + document.querySelector('.project-card:nth-child(2)').getBoundingClientRect().top - 200));
   await page.waitForTimeout(1200);
@@ -209,22 +209,7 @@ const visibleCards = (page) =>
   await page.waitForTimeout(150);
   const cursorOpacity = await page.$eval('.view-cursor', (c) => +getComputedStyle(c).opacity);
   ok(cursorOpacity > 0.8, `hover: "View" cursor visible (${cursorOpacity.toFixed(2)})`);
-  const lit = await page.$eval('.project-card:nth-child(2) .mosaic', (cv) => {
-    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 10) n++;
-    return n;
-  });
-  ok(lit > 500, `hover: mosaic tiles drawn (${lit} lit pixels)`);
   await page.screenshot({ path: 'reference/shots/hover.png' });
-  await page.waitForTimeout(1400);
-  const after = await page.$eval('.project-card:nth-child(2) .mosaic', (cv) => {
-    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 10) n++;
-    return n;
-  });
-  ok(after < lit * 0.5, `hover: tiles fade out when the pointer rests (${lit} -> ${after})`);
   await page.mouse.move(5, 5);
   await page.waitForTimeout(500);
   ok((await page.$eval('.view-cursor', (c) => +getComputedStyle(c).opacity)) < 0.1, 'hover: cursor hides on leave');

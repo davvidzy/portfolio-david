@@ -22,7 +22,6 @@
 .project-card--wide .project-media{aspect-ratio:16/9}
 .project-card--square .project-media{aspect-ratio:1}
 .project-card--tall .project-media{aspect-ratio:4/5}
-.mosaic{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .project-row{display:block;margin-top:var(--s-4)}
 .project-row .ll-row{padding-top:var(--s-3)}
 .project-card h3,.svc-card h3{display:flex;align-items:center;gap:12px;transition:color .6s var(--ease)}
