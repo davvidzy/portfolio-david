@@ -38,9 +38,13 @@ export function renderServicePanels(services) {
     .join('');
 }
 
+const initials = (name) => String(name).trim().split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const TT_ARROW = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 13L13 5M6 5h7v7"/></svg>';
+
 /**
- * One slide per testimonial. `name` becomes a link when `href` is given. With `project` (a slug from
- * projects.json) the slide shows, on the left, a square with that project's cover linking to its page.
+ * One slide per testimonial. The quote is shown in quotation marks; `name` becomes an underlined link when
+ * `href` is given and is preceded by the avatar (`avatar`, or the initials). With `project` (a slug from
+ * projects.json) the slide shows, on the left, a square with that project's cover and an arrow, linking to its page.
  */
 export function renderTestimonials(list, projects = []) {
   return list
@@ -48,14 +52,15 @@ export function renderTestimonials(list, projects = []) {
       const proj = t.project ? projects.find((p) => p.slug === t.project) : null;
       const cover = proj?.media?.type === 'image' ? `<img src="${esc(proj.media.src)}" alt="" loading="lazy">` : '';
       const card = proj
-        ? `<a class="tt-project" href="${esc(hrefOf(proj))}" data-page aria-label="Ver o projeto ${esc(proj.title)}"><span class="tt-cover tone-${esc(proj.tone ?? 'sand')}">${cover}</span><small>${esc(proj.title)}</small></a>`
+        ? `<a class="tt-project" href="${esc(hrefOf(proj))}" data-page aria-label="Ver o projeto ${esc(proj.title)}"><span class="tt-cover tone-${esc(proj.tone ?? 'sand')}">${cover}<span class="tt-arrow">${TT_ARROW}</span></span><small>${esc(proj.title)}</small></a>`
         : '';
       const name = t.href ? `<a href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.name)}</a>` : esc(t.name);
+      const avatar = `<span class="tt-avatar" aria-hidden="true">${t.avatar ? `<img src="${esc(t.avatar)}" alt="" loading="lazy">` : esc(initials(t.name))}</span>`;
       return (
         `<figure class="testimonial${proj ? ' has-project' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${list.length}">` +
         card +
-        `<div class="tt-body"><blockquote class="tt-q"><p>${esc(t.quote)}</p></blockquote>` +
-        `<figcaption><b>${name}</b><span>${esc(t.role)}</span></figcaption></div></figure>`
+        `<div class="tt-body"><blockquote class="tt-q"><p>\u201c${esc(t.quote)}\u201d</p></blockquote>` +
+        `<figcaption>${avatar}<span class="tt-who"><b>${name}</b><span>${esc(t.role)}</span></span></figcaption></div></figure>`
       );
     })
     .join('');

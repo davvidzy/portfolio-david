@@ -71,4 +71,7 @@ test('testimonials: the name links when given, and a project shows its cover as 
   expect(html).toContain(`href="/${projects[0].slug}"`);
   expect(html.match(/has-project/g)).toHaveLength(1);
   expect(html).toContain('<b>Ana</b>');
+  expect(html).toContain('<p>“Ótimo.”</p>'); // the quote is in quotation marks
+  expect(html).toContain('class="tt-arrow"'); // the project square shows it is clickable
+  expect(html).toContain('<span class="tt-avatar" aria-hidden="true">A</span>'); // no photo: the initials
 });

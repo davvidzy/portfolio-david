@@ -590,10 +590,13 @@ const visibleCards = (page) =>
   await pc.check('#f-aceite');
   ok((await pc.$eval('#e-email', (e) => e.textContent)).includes('não parece válido'), 'form: a malformed e-mail gets its own message');
   await pc.fill('#f-email', 'ana@exemplo.com');
+  // Web3Forms is replaced by a stub: the check must never send a real e-mail
+  await pc.route('https://api.web3forms.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"success":true}' }));
+  await pc.waitForTimeout(3200); // the form ignores anything sent in under 3 s (bots)
   await pc.click('button[type=submit]');
-  await pc.waitForTimeout(400);
+  await pc.waitForTimeout(600);
   ok((await pc.$$eval('.ct-err:not([hidden])', (e) => e.length)) === 0, 'form: no errors once everything is valid');
-  ok((await pc.$eval('.ct-status', (e) => e.textContent)).includes('WhatsApp'), 'form: without the PHP endpoint (preview) it says to use WhatsApp instead of failing silently');
+  ok((await pc.$eval('.ct-status', (e) => e.textContent)).includes('Mensagem enviada'), 'form: a successful send says so');
   ok(errsC.length === 0, `contact: no console errors ${errsC.join(' | ')}`);
   await ctxC.close();
 }
