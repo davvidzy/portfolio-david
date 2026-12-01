@@ -22,7 +22,7 @@
           "type": "media",
           "items": [
             {
-              "src": "/projetos/cota-arquitetura/video-homepage.mp4",
+              "src": "/projetos/cota-arquitetura/video-homepage-2.mp4",
               "ratio": "16:9"
             }
           ],
@@ -103,6 +103,72 @@
     "featured": true
   },
   {
+    "id": "p12",
+    "slug": "marginal",
+    "title": "Marginal",
+    "year": "2025",
+    "category": "dashboards",
+    "tags": [],
+    "tone": "sand",
+    "size": "square",
+    "media": {
+      "type": "image",
+      "src": "/projetos/marginal/frame-16.png"
+    },
+    "description": "Dashboard intuitiva e luxuosa.",
+    "page": {
+      "content": [
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/marginal/frame-125.jpg",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Tela de login"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/marginal/frame-126.jpg",
+              "ratio": "16:9"
+            },
+            {
+              "src": "/projetos/marginal/frame-127.jpg",
+              "ratio": "16:9"
+            }
+          ]
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/marginal/frame-128.jpg",
+              "ratio": "16:9"
+            },
+            {
+              "src": "/projetos/marginal/frame-129.jpg",
+              "ratio": "16:9"
+            }
+          ]
+        }
+      ],
+      "layout": "masonry",
+      "lead": "Esse projeto foi criado com o objetivo de ser uma dashboard diferente.\n\nPriorizamos nesse design a leveza, clareza nas informações e ser mais objetiva. ",
+      "client": "Marginal",
+      "tools": [
+        "Figma"
+      ],
+      "cover": {
+        "src": "/projetos/marginal/frame-16.png",
+        "alt": "Capa do Marginal"
+      }
+    },
+    "featured": true
+  },
+  {
     "id": "p9",
     "slug": "velo",
     "featured": true,
@@ -167,6 +233,86 @@
     }
   },
   {
+    "id": "p13",
+    "slug": "veio-marmoraria",
+    "title": "Veio Mármoraria",
+    "year": "2026",
+    "category": "websites",
+    "tags": [
+      "Product Design",
+      "Web Development"
+    ],
+    "tone": "teal",
+    "size": "wide",
+    "media": {
+      "type": "image",
+      "src": "/projetos/veio-marmoraria/capa.jpg"
+    },
+    "description": "Projeto com o intuito de transmitir leveza, transmitindo o foco visualmente para o resultado que o cliente proporciona.",
+    "page": {
+      "content": [
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/veio-marmoraria/video-homepage-1.mp4",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Homepages"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/veio-marmoraria/frame-44.jpg",
+              "ratio": "16:9"
+            },
+            {
+              "src": "/projetos/veio-marmoraria/frame-46.jpg",
+              "ratio": "16:9"
+            }
+          ],
+          "caption": "Painel ADM - CMS"
+        },
+        {
+          "type": "media",
+          "items": [
+            {
+              "src": "/projetos/veio-marmoraria/a.jpg",
+              "ratio": "16:9"
+            }
+          ],
+          "text": {
+            "eyebrow": "O processo",
+            "title": "Antes da implementação, cada pixel é medido.",
+            "text": [],
+            "position": "above"
+          }
+        }
+      ],
+      "layout": "masonry",
+      "client": "Veio",
+      "type": "Website institucional",
+      "link": {
+        "href": "https://velo-marmoraria.vercel.app/",
+        "label": "Ver Website"
+      },
+      "tools": [
+        "Astro",
+        "GSAP",
+        "Tailwind CSS",
+        "Vercel",
+        "Figma"
+      ],
+      "cover": {
+        "src": "/projetos/veio-marmoraria/capa.jpg",
+        "alt": "Capa do Veio Mármoraria"
+      }
+    },
+    "featured": true
+  },
+  {
     "id": "p10",
     "slug": "forge-academy",
     "title": "Forge Academy",
@@ -197,7 +343,28 @@
         "src": "/projetos/forge-academy/capa-2.jpg",
         "alt": "Capa do Forge Academy"
       },
-      "layout": "masonry"
+      "content": [
+        {
+          "type": "image",
+          "src": "/projetos/forge-academy/case-study.jpg"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/forge-academy/the-project.webp"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/forge-academy/design-system.webp"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/forge-academy/gaalery.jpg"
+        },
+        {
+          "type": "image",
+          "src": "/projetos/forge-academy/galery-2.jpg"
+        }
+      ]
     },
     "featured": true
   }
