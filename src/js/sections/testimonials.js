@@ -3,6 +3,7 @@ import { MQ, $, $$ } from '../lib/motion.js';
 
 export function initTestimonials() {
   const track = $('#tt-track');
+  if (!track) return; // no testimonials: the section is not on the page
   const slides = $$('.testimonial');
   const prev = $('#tt-prev');
   const next = $('#tt-next');

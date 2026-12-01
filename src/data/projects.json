@@ -6,7 +6,7 @@
     "year": "2026",
     "category": "websites",
     "tags": [
-      "Product design",
+      "Product Design",
       "Web Development"
     ],
     "tone": "ink",
@@ -78,12 +78,12 @@
         }
       ],
       "layout": "masonry",
-      "lead": "Projeto para a Cota Arquitetura (fictício) com o objetivo ser um template para projetos com escritórios reais.",
-      "client": "Cota Arquitetura",
+      "lead": "Projeto conceitual para um escritório fictício, criado como template para escritórios de arquitetura reais.",
+      "client": "Cota Arquitetura (fictício)",
       "type": "Website institucional",
       "link": {
         "href": "https://cota-arquitetura-one.vercel.app/",
-        "label": "Ver Website"
+        "label": "Ver website"
       },
       "tools": [
         "Vite",
@@ -108,14 +108,16 @@
     "title": "Marginal",
     "year": "2025",
     "category": "dashboards",
-    "tags": [],
+    "tags": [
+      "UX/UI Design"
+    ],
     "tone": "sand",
     "size": "square",
     "media": {
       "type": "image",
       "src": "/projetos/marginal/frame-16.png"
     },
-    "description": "Dashboard intuitiva e luxuosa.",
+    "description": "Dashboard leve, clara e objetiva.",
     "page": {
       "content": [
         {
@@ -156,7 +158,7 @@
         }
       ],
       "layout": "masonry",
-      "lead": "Esse projeto foi criado com o objetivo de ser uma dashboard diferente.\n\nPriorizamos nesse design a leveza, clareza nas informações e ser mais objetiva. ",
+      "lead": "Esse projeto foi criado com o objetivo de ser uma dashboard diferente.\n\nPriorizei nesse design a leveza, a clareza nas informações e a objetividade.",
       "client": "Marginal",
       "tools": [
         "Figma"
@@ -185,10 +187,10 @@
       "type": "image",
       "src": "/projetos/velo/velo-case-01.png"
     },
-    "description": "Design moderno, intuitivo e pensado.",
+    "description": "App moderno e intuitivo, do conceito ao protótipo.",
     "page": {
-      "lead": "Design moderno, intuitivo e pensado.",
-      "client": "VELO",
+      "lead": "Design completo de um app moderno e intuitivo: da definição do produto às telas e a um protótipo navegável no Figma.",
+      "client": "Velo",
       "link": {
         "label": "Ver o projeto",
         "href": "https://www.figma.com/proto/22Gmg93XOeCtsoXR0LQ7tO/Velo---App?node-id=2-2152&p=f&viewport=35%2C-964%2C0.27&t=kBc0ZaJOVwoIMSpM-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=2%3A2152&show-proto-sidebar=1&page-id=2%3A9"
@@ -235,7 +237,7 @@
   {
     "id": "p13",
     "slug": "veio-marmoraria",
-    "title": "Veio Mármoraria",
+    "title": "Veio Marmoraria",
     "year": "2026",
     "category": "websites",
     "tags": [
@@ -248,7 +250,7 @@
       "type": "image",
       "src": "/projetos/veio-marmoraria/capa.jpg"
     },
-    "description": "Projeto com o intuito de transmitir leveza, transmitindo o foco visualmente para o resultado que o cliente proporciona.",
+    "description": "Website leve que põe o resultado do cliente em primeiro plano.",
     "page": {
       "content": [
         {
@@ -296,7 +298,7 @@
       "type": "Website institucional",
       "link": {
         "href": "https://velo-marmoraria.vercel.app/",
-        "label": "Ver Website"
+        "label": "Ver website"
       },
       "tools": [
         "Astro",
@@ -327,12 +329,12 @@
       "type": "image",
       "src": "/projetos/forge-academy/capa-2.jpg"
     },
-    "description": "",
+    "description": "Landing page para uma escola fictícia, feita no Framer.",
     "page": {
-      "client": "Forge Academy (fic.)",
+      "client": "Forge Academy (fictício)",
       "link": {
         "href": "https://forgeacademy.framer.ai/",
-        "label": "Ver Website"
+        "label": "Ver website"
       },
       "type": "Landing Page",
       "tools": [

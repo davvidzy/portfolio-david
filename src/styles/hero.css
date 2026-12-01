@@ -19,6 +19,7 @@ html:not(.js-motion) .orbit{display:none}
 .chapter{max-width:44rem;margin-top:var(--s-6);text-align:center;position:relative;z-index:3}
 .chapter h2{color:var(--cream);margin-bottom:var(--s-3)}
 .chapter p{color:var(--soft)}
+.chapter .eyebrow{color:var(--mut);margin-bottom:var(--s-3)}
 /* chapters sit opposite the object (as on the reference): 1 top centre, 2 right, 3 left, 4 lower centre */
 .js-motion .chapter{position:absolute;margin:0;width:min(30rem,calc(100% - var(--gutter)*2));opacity:0;pointer-events:none;will-change:opacity,transform,filter}
 .js-motion .chapter[data-i="0"]{left:0;right:0;margin-inline:auto;top:24%;width:min(44rem,calc(100% - var(--gutter)*2))}

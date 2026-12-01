@@ -95,7 +95,7 @@ function renderEditor() {
   <div class="ed-head"><h2>${esc(p.title || 'Novo projeto')}</h2>
     <div><a class="btn" id="view" href="/${esc(p.slug)}" target="_blank" rel="noopener" ${p.slug ? '' : 'hidden'}>Ver no site ↗</a><button class="btn danger" type="button" data-act="delete">Excluir</button></div></div>
 
-  <section class="card"><h3>Card (home e portfolio)</h3>
+  <section class="card"><h3>Card (home e portfólio)</h3>
     <label>Título *<input data-f="title" value="${esc(p.title)}" placeholder="Nome do projeto"></label>
     <div class="row">
       <label>Endereço (slug) *<input data-f="slug" value="${esc(p.slug)}" placeholder="nome-do-projeto"><small>A página fica em /${esc(p.slug || 'slug')}</small></label>

@@ -1,6 +1,7 @@
 import { CATEGORIES } from '../../data/projects.js';
 import { countByCategory } from './filter.js';
 import { chips, renderRow } from './render-card.js';
+import { hrefOf } from './project-page.js';
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -48,14 +49,23 @@ export function renderTestimonials(list) {
     .join('');
 }
 
-export function renderServiceCards(services) {
+/**
+ * One card per service, showing a real project (`service.project.slug`, from projects.json) with the
+ * service as its tag. The card opens that project's page.
+ */
+export function renderServiceCards(services, projects = []) {
   return services
-    .map(
-      (s, i) =>
-        `<a class="svc-card" data-line-link href="#work"${i === 0 ? ' data-active' : ''} aria-hidden="${i !== 0}" tabindex="${i === 0 ? 0 : -1}">` +
-        `<span class="svc-media" data-glass><span class="glass-fill tone-${esc(s.project.tone)}"></span>${chips([s.project.tag])}</span>` +
-        renderRow(s.project.title, s.project.year) + '</a>'
-    )
+    .map((s, i) => {
+      const real = projects.find((p) => p.slug === s.project.slug);
+      const p = { ...s.project, ...(real ?? {}) };
+      const href = real ? hrefOf(real) : '#work';
+      const img = real?.media?.type === 'image' ? `<img class="real" src="${esc(real.media.src)}" alt="" loading="lazy">` : '';
+      return (
+        `<a class="svc-card" data-line-link href="${esc(href)}"${real ? ' data-page' : ''}${i === 0 ? ' data-active' : ''} aria-hidden="${i !== 0}" tabindex="${i === 0 ? 0 : -1}">` +
+        `<span class="svc-media" data-glass><span class="glass-fill tone-${esc(p.tone ?? 'sand')}">${img}</span>${chips([s.project.tag])}</span>` +
+        renderRow(p.title, p.year) + '</a>'
+      );
+    })
     .join('');
 }
 

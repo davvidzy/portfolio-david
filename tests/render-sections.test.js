@@ -25,16 +25,27 @@ test('each service has one short line and no deliverable list', () => {
   services.forEach((sv) => expect(sv.summary.length).toBeLessThanOrEqual(60));
 });
 test('one card per service, only the first active', () => {
-  const html = renderServiceCards(services);
+  const html = renderServiceCards(services, projects);
   expect(html.match(/class="svc-card/g)).toHaveLength(3);
   expect(html.match(/data-active/g)).toHaveLength(1);
 });
 
+test('every service card shows a real project of the portfolio and links to its page', () => {
+  const html = renderServiceCards(services, projects);
+  services.forEach((sv) => {
+    const real = projects.find((p) => p.slug === sv.project.slug);
+    expect(real, `${sv.id} points to a project that exists`).toBeTruthy();
+    expect(html).toContain(`href="/${real.slug}"`);
+    expect(html).toContain(real.title);
+  });
+  expect(html).not.toContain('Projeto Cinco');
+});
+
 test('service card media is a glass-edge image', () => {
-  expect(renderServiceCards(services)).toContain('data-glass');
+  expect(renderServiceCards(services, projects)).toContain('data-glass');
 });
 test('service card title row has the line-link structure', () => {
-  const html = renderServiceCards(services);
+  const html = renderServiceCards(services, projects);
   expect(html).toContain('data-line-link');
   expect(html).toContain('<span class="ll-top"></span>');
 });

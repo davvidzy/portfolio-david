@@ -159,6 +159,6 @@ test('html in fields is escaped', () => {
 test('document: template markers are replaced', () => {
   const t = '<title><!--PJ_TITLE--></title><meta content="<!--PJ_DESC-->"><main><!--PJ_MAIN--></main>';
   const out = projectDocument(t, base, [base]);
-  expect(out).toContain('<title>X | David</title>');
+  expect(out).toContain('<title>X | David, Product Designer</title>');
   expect(out).not.toContain('<!--PJ_');
 });

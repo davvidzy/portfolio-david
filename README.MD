@@ -21,7 +21,7 @@ index.html            home shell; markers like <!--CARDS--> are filled at build 
 portfolio/index.html   all projects with filters
 servicos/index.html    Services page (blocks come from src/data/services.js)
 sobre/index.html       About page ("Sobre")
-contato/index.html     Contact page (form without destination yet)
+contato/index.html     Contact page (form sends through public/api/contato.php)
 404.html               Not found page (header + message, one screen, no footer)
 src/templates/        projeto.html: the one template every project page is generated from
 public/               fonts, favicon, placeholder image
@@ -40,8 +40,8 @@ reference/            original site used as a reference (git-ignored)
 ## Editing content
 
 - **Projects:** use the local panel (`npm run painel`) or edit `src/data/projects.json` by hand (fields documented below in "Portfolio e páginas de projeto"). Counts in the filter update automatically.
-- **Services:** `src/data/services.js` (tabs and panels are generated from it).
-- **Testimonials:** `src/data/testimonials.js`. The carousel adapts to the number of items.
+- **Services:** `src/data/services.js` (tabs and panels are generated from it). Each service shows a real project in its card (`project.slug`, from `projects.json`) and the card opens that project's page.
+- **Testimonials:** `src/data/testimonials.js`. While the list is empty the whole section is left out of the home (and the numbering adjusts); add items to turn it on. The carousel adapts to the number of items.
 - **Contact links:** `src/js/lib/contact.js` for the helpers; the links in `index.html` are plain URLs.
 
 ## Still placeholder
@@ -132,12 +132,14 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 
 - Segue o modelo da página de projeto (`src/styles/project.css` + `src/styles/sobre.css`): nome à esquerda, descrição à direita com o botão em linha (traço no topo e seta) que leva ao LinkedIn, e a foto retangular logo abaixo (hoje um placeholder, `/ph.svg`).
 - Abaixo: "Em resumo" (2 células: 3 roles em uma pessoa, estudante de engenharia de software) e "O que importa pra mim" (4 células numeradas).
-- Todo o texto está em `sobre/index.html`. Para pôr a sua foto, troque o `src` da imagem em `.pj-cover` (ex.: `/eu.jpg`, com o arquivo em `public/`) e tire o "(imagem provisória)" do `alt`.
+- Todo o texto está em `sobre/index.html`. A foto é `public/sobre-david.jpg` (16:9, na largura do conteúdo, com o efeito de vidro). Para trocar, substitua o arquivo; se a proporção mudar, ajuste `--ar`, `width` e `height` da imagem em `.pj-cover` (largura ÷ altura).
 
 ## Página Contato (`/contato`)
 
-- Formulário só de front: validação em português (`src/js/lib/contact-form.js`, com testes), mensagens ao lado dos campos e foco no primeiro erro. Com tudo certo, mostra "o envio ainda não está conectado a nenhum destino".
-- **Para ligar a um destino:** coloque o código de envio na função `send()` de `src/js/contact-form.js`. Ela recebe os valores por nome de campo e deve devolver `true` quando a mensagem foi entregue.
+- O formulário valida no navegador (`src/js/lib/contact-form.js`, com testes) e envia para `public/api/contato.php`, que roda na Hostinger e manda a mensagem por e-mail.
+- **Contra robôs:** campo escondido (honeypot), tempo mínimo de preenchimento (3 s), limite de 3 mensagens por hora por visitante, aceita só pedidos vindos do próprio site e confere tudo de novo no servidor. Se aparecer spam mesmo assim, o próximo passo é o Cloudflare Turnstile (grátis).
+- **Para ligar:** preencha `CONTACT_TO` (e-mail que recebe) em `public/api/contato-config.php` e crie na Hostinger a caixa de e-mail do `CONTACT_FROM` (ex.: contato@daviddesignerweb.com). Enquanto `CONTACT_TO` estiver vazio, o site mostra um aviso pedindo o WhatsApp. No `npm run dev` o PHP não roda, então o envio mostra esse aviso.
+- **Testar depois de ligar:** envie uma mensagem de verdade pelo site publicado e confira a caixa de entrada e o spam.
 - À direita ficam o WhatsApp e as redes. E-mail e localização não aparecem ainda (faltam os dados): é só incluir um bloco `.ct-block` em `contato/index.html`.
 
 ## Página 404
@@ -152,7 +154,7 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 ## Transições
 
 - Preloader e troca de página: `src/js/curtain.js` (grade de quadrados em pirâmide que sobe de baixo para cima, explosiva no começo e desacelerando bem no final, ~0,5 s; o logo aparece assim que a frente passa do meio da tela). A grade tem linhas extras abaixo da tela e o curtain usa `100dvh`, para tampar a área sob a barra do Safari no iPhone. Os tempos estão em `src/js/lib/curtain-math.js` (`SWEEP`, `POWER`). Links internos passam por ele; links `#` não.
-- Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. Só aparece enquanto a página rola, e a distorção cresce com a velocidade do scroll (parado, as imagens são retângulos normais). As laterais abrem em curva perto do topo e do rodapé da tela.
+- Efeito "vidro" nas imagens (`data-glass` + `.glass-fill`): `src/js/glass-edges.js`. Só aparece enquanto a página rola, e a distorção cresce com a velocidade do scroll (parado, as imagens são retângulos normais). As laterais se curvam para dentro perto do topo e do rodapé da tela; a imagem nunca é ampliada.
 - Hover dos botões e dos links do menu do header: o texto sobe letra por letra (`src/js/buttons.js`).
 - Botão em linha (títulos dos cards e "Ver todos os projetos"): `data-line-link`, animação em `src/js/line-links.js`.
 - "Scroll para baixo" no hero: `src/js/hero/hint.js`. Aparece 1 s depois de a página carregar e some no primeiro scroll.
@@ -169,7 +171,7 @@ O site é estático: o que vai para o servidor é o conteúdo de `dist/` (`npm r
 4. **Domínio:** aponte `daviddesignerweb.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.
 5. **Buscadores:** `SITE.indexable` em `vite.config.js` está `false` (noindex, `robots.txt` com Disallow, sem sitemap). Troque para `true` quando os projetos, depoimentos e textos forem reais: aí saem o `sitemap.xml` e o robots liberado. O domínio dos links canônicos fica em `SITE.url`.
 
-Antes de divulgar: projetos e depoimentos provisórios (`src/data`), textos "provisório", foto em `/sobre`, destino do formulário de `/contato` (`send()` em `src/js/contact-form.js`), e-mail e localização, e política de privacidade (o banner de cookies cita analytics, mas nenhum script de análise está instalado).
+Antes de divulgar: projetos e depoimentos provisórios (`src/data`),  e-mail de destino do formulário (`public/api/contato-config.php`), e-mail e localização. O banner diz que não há cookies de análise: se instalar analytics, atualize o banner (`src/partials/cookie.html`).
 
 ## Tipografia (design system)
 

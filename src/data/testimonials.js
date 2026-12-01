@@ -1,5 +1,4 @@
-// Provisório: troque por depoimentos reais antes de publicar.
-export const testimonials = [
-  { quote: 'Depoimento provisório. Substitua pela fala de um cliente.', name: 'Nome Sobrenome', role: 'Cargo · Empresa' },
-  { quote: 'Segundo depoimento provisório. Substitua pela fala de um cliente.', name: 'Nome Sobrenome', role: 'Cargo · Empresa' },
-];
+// Depoimentos reais dos clientes. Enquanto a lista estiver vazia, a seção "Depoimentos" não aparece no site
+// (e a numeração das seções se ajusta). Para ligar, adicione itens neste formato:
+//   { quote: 'Texto do depoimento.', name: 'Nome Sobrenome', role: 'Cargo · Empresa' },
+export const testimonials = [];

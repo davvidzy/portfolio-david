@@ -190,7 +190,7 @@ export function renderProjectMain(p, all = [], sizeOf = () => null) {
       : '') +
     blocks.join('') +
     `<section class="section pj-next"><div class="wrap"><p class="eyebrow" data-reveal>${next ? 'Próximo projeto' : 'Fim'}</p>` +
-    (next ? lineLink(hrefOf(next), next.title) : lineLink('/portfolio', 'Voltar ao portfolio')) +
+    (next ? lineLink(hrefOf(next), next.title) : lineLink('/portfolio', 'Voltar ao portfólio')) +
     `</div></section>`;
 }
 
@@ -199,7 +199,7 @@ export function projectDocument(template, p, all = [], sizeOf) {
   const d = normalizePage(p);
   const desc = `${p.title}: ${d.lead}`.slice(0, 200);
   return template
-    .replace('<!--PJ_TITLE-->', `${esc(p.title)} | David`)
+    .replace('<!--PJ_TITLE-->', `${esc(p.title)} | David, Product Designer`)
     .replace('<!--PJ_DESC-->', esc(desc))
     .replace('<!--PJ_MAIN-->', renderProjectMain(p, all, sizeOf));
 }

@@ -24,6 +24,7 @@
 .ct-check input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--ac);cursor:pointer}
 .ct-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-4);margin-top:var(--s-2)}
 .ct-actions .button{height:52px;padding-inline:var(--s-5)}
+.ct-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .ct-status{color:var(--soft);max-width:26rem}
 .ct-status[data-state=error]{color:#ff9d8a}
 .ct-status[data-state=ok]{color:#8fe0b0}

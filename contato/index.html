@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contato | David</title>
+<title>Contato | David, Product Designer</title>
 <meta name="description" content="Fale com David: conte o que você está construindo, o que precisa e o prazo. Websites, apps e dashboards.">
 <!--HEAD-->
 <link rel="stylesheet" href="/src/styles/pages/contato.css">
@@ -20,7 +20,7 @@
         <h1 id="ct-title" data-pj-title>Vamos fazer<br>algo juntos.</h1>
       </div>
 
-      <p class="ct-intro" data-pj-in>Conte o que você está construindo, o que precisa e o prazo. Um briefing, algumas referências ou só uma ideia inicial já são um bom começo.</p>
+      <p class="ct-intro" data-pj-in>Conte o que você está construindo, o que precisa e o prazo. Um resumo, algumas referências ou só uma ideia inicial já são um bom começo.</p>
 
       <form class="ct-form" id="contact-form" novalidate data-pj-in>
         <p class="ct-note">Campos marcados com * são obrigatórios.</p>
@@ -74,6 +74,11 @@
         <div class="ct-field ct-check">
           <label for="f-aceite"><input id="f-aceite" name="aceite" type="checkbox" aria-describedby="e-aceite"><span>Concordo em ser contatado por e-mail ou WhatsApp sobre esta mensagem. *</span></label>
           <p class="ct-err" id="e-aceite" hidden></p>
+        </div>
+
+        <div class="ct-hp" aria-hidden="true">
+          <label for="f-website">Não preencha este campo</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
 
         <div class="ct-actions">

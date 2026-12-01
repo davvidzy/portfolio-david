@@ -28,3 +28,11 @@ export function validate(data) {
   if (!data.aceite) errors.aceite = MESSAGES.aceite;
   return errors;
 }
+
+/** What the visitor reads after trying to send: from the HTTP status (0 = no answer) and whether the server said ok. */
+export function outcomeMessage(status, ok) {
+  if (ok) return { state: 'ok', text: 'Mensagem enviada. Obrigado! Respondo em breve.' };
+  if (status === 429) return { state: 'error', text: 'Muitas mensagens em pouco tempo. Tente de novo mais tarde ou fale comigo pelo WhatsApp.' };
+  if (status === 400) return { state: 'error', text: 'Não consegui validar os campos. Confira e tente de novo.' };
+  return { state: 'error', text: 'Não consegui enviar agora. Tente de novo em instantes ou fale comigo pelo WhatsApp.' };
+}

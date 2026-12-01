@@ -1,19 +1,33 @@
 import { $, $$ } from './lib/motion.js';
-import { validate } from './lib/contact-form.js';
+import { validate, outcomeMessage } from './lib/contact-form.js';
+
+const ENDPOINT = '/api/contato.php';
 
 /**
- * Contact form, front only: validates, shows the messages next to the fields and stops there.
- * To send the data somewhere, put the code in `send()` (it receives the values by field name).
+ * Sends the message to public/api/contato.php (Hostinger). The server checks everything again, keeps
+ * bots out (hidden field, minimum fill time, limit per visitor) and e-mails it.
+ * @returns {Promise<{ ok: boolean, status: number }>}
  */
-async function send(/* data */) {
-  // TODO: no destination yet. Return true when the message was delivered.
-  return false;
+async function send(data, elapsed) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 15000);
+  try {
+    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, elapsed }), signal: abort.signal });
+    const body = await res.json().catch(() => ({}));
+    return { ok: res.ok && body.ok === true, status: res.status };
+  } catch {
+    return { ok: false, status: 0 };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function initContactForm() {
   const form = $('#contact-form');
   if (!form) return;
   const status = $('.ct-status', form);
+  const button = $('button[type=submit]', form);
+  const opened = Date.now(); // a person takes a while to fill this in; a bot does not
   const fields = $$('[name]', form).filter((f) => f.type !== 'submit');
 
   const read = () =>
@@ -50,10 +64,17 @@ export function initContactForm() {
       status.dataset.state = 'error';
       return;
     }
-    const delivered = await send(read());
-    status.dataset.state = delivered ? 'ok' : 'info';
-    status.textContent = delivered
-      ? 'Mensagem enviada. Obrigado! Respondo em breve.'
-      : 'Campos conferidos. O envio ainda não está conectado a nenhum destino (versão de teste).';
+    if (button.disabled) return; // already sending
+    button.disabled = true;
+    status.textContent = 'Enviando...';
+    const { ok, status: code } = await send(read(), Date.now() - opened);
+    button.disabled = false;
+    const out = outcomeMessage(code, ok);
+    status.dataset.state = out.state;
+    status.textContent = out.text;
+    if (ok) {
+      form.reset();
+      fields.forEach((f) => delete f.dataset.touched);
+    }
   });
 }

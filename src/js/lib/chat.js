@@ -56,7 +56,7 @@ export function linkLabel(url) {
   if (u.includes('linkedin.com')) return 'LinkedIn';
   if (u.includes('instagram.com')) return 'Instagram';
   if (/\/contato\/?($|[?#])/.test(u)) return 'Formulário de contato';
-  if (/\/portfolio\/?($|[?#])/.test(u)) return 'Portfolio';
+  if (/\/portfolio\/?($|[?#])/.test(u)) return 'Portfólio';
   if (/\/servicos\/?($|[?#])/.test(u)) return 'Serviços';
   if (/\/sobre\/?($|[?#])/.test(u)) return 'Sobre';
   if (u.includes('figma.com')) return 'Protótipo no Figma';

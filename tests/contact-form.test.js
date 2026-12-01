@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { validate, MESSAGES } from '../src/js/lib/contact-form.js';
+import { validate, MESSAGES, outcomeMessage } from '../src/js/lib/contact-form.js';
 
 const ok = { nome: 'Ana', sobrenome: 'Souza', empresa: '', email: 'ana@exemplo.com', tipo: 'website', mensagem: 'Quero um site novo para a minha marca.', aceite: true };
 
@@ -19,4 +19,12 @@ test('e-mail: empty and malformed get different messages', () => {
 test('message needs 10 characters and the consent box must be checked', () => {
   expect(validate({ ...ok, mensagem: 'curto' }).mensagem).toBe(MESSAGES.mensagem);
   expect(validate({ ...ok, aceite: false }).aceite).toBe(MESSAGES.aceite);
+});
+
+test('outcome messages: sent, too many, rejected, and no answer all say what to do next', () => {
+  expect(outcomeMessage(200, true)).toEqual({ state: 'ok', text: 'Mensagem enviada. Obrigado! Respondo em breve.' });
+  expect(outcomeMessage(429, false).text).toContain('WhatsApp');
+  expect(outcomeMessage(400, false).state).toBe('error');
+  expect(outcomeMessage(0, false).text).toContain('WhatsApp');
+  expect(outcomeMessage(503, false).text).toContain('WhatsApp'); // not configured yet
 });

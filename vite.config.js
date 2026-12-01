@@ -197,14 +197,14 @@ function sectionsPlugin() {
     '<!--HEAD-->': () => partial('head'),
     '<!--CURTAIN-->': () => partial('curtain'),
     '<!--HEADER-->': () => partial('header'),
-    '<!--FOOTER-->': () => partial('footer'),
+    '<!--FOOTER-->': () => partial('footer').replace('05 / Contato', `${testimonials.length ? '05' : '04'} / Contato`), // the numbering follows the sections that exist
     '<!--COOKIE-->': () => partial('cookie'),
     '<!--FILTERS-->': () => renderFilters(projects),
     '<!--CARDS-->': () => projects.filter((p) => p.featured).map((p, i) => renderCard(p, i)).join(''), // home: featured only
     '<!--CARDS_ALL-->': () => projects.map((p, i) => renderCard(p, i)).join(''), // portfolio page
     '<!--SERVICE_TABS-->': () => renderServiceTabs(services),
     '<!--SERVICE_PANELS-->': () => renderServicePanels(services),
-    '<!--SERVICE_CARDS-->': () => renderServiceCards(services),
+    '<!--SERVICE_CARDS-->': () => renderServiceCards(services, projects),
     '<!--SERVICE_PAGE-->': () => renderServicePage(services),
     '<!--TESTIMONIALS-->': () => renderTestimonials(testimonials),
   });
@@ -214,7 +214,9 @@ function sectionsPlugin() {
       order: 'pre',
       handler(html, ctx) {
         const onHome = resolve(ctx.filename) === resolve('index.html') || ctx.path === '/';
-        const out = Object.entries(map()).reduce((h, [k, fn]) => (h.includes(k) ? h.replace(k, fn) : h), html);
+        let out = Object.entries(map()).reduce((h, [k, fn]) => (h.includes(k) ? h.replace(k, fn) : h), html);
+        // no testimonials yet: the whole section is left out instead of showing placeholders
+        if (!testimonials.length) out = out.replace(/<section class="section testimonials".*?<\/section>\s*/s, '');
         // links to home sections are "#x" on the home page and "/#x" elsewhere
         return out.replaceAll('__ROOT__', onHome ? '' : '/');
       },

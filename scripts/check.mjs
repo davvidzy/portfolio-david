@@ -101,21 +101,23 @@ const visibleCards = (page) =>
   await page.waitForTimeout(1200);
   ok((await page.$eval('#svc-tab-0', (t) => t.getAttribute('aria-selected'))) === 'true', 'services: Home key selects first tab');
 
-  await page.evaluate(() => document.querySelector('#testimonials').scrollIntoView());
-  await page.waitForTimeout(800);
-  await page.click('#tt-next');
-  await page.click('#tt-next', { force: true }).catch(() => {});
-  await page.waitForTimeout(1000);
-  ok((await page.$eval('#tt-next', (b) => b.disabled)) && !(await page.$eval('#tt-prev', (b) => b.disabled)), 'testimonials: bounds disable next, enable prev');
+  if (await page.$('#testimonials')) {
+    await page.evaluate(() => document.querySelector('#testimonials').scrollIntoView());
+    await page.waitForTimeout(800);
+    await page.click('#tt-next');
+    await page.click('#tt-next', { force: true }).catch(() => {});
+    await page.waitForTimeout(1000);
+    ok((await page.$eval('#tt-next', (b) => b.disabled)) && !(await page.$eval('#tt-prev', (b) => b.disabled)), 'testimonials: bounds disable next, enable prev');
+  } else ok(!(await page.$('#tt-track')), 'testimonials: no section while there are no testimonials');
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'reference/shots/footer.png' });
   ok((await page.$eval('#cookie', (c) => !c.hidden)), 'cookie: banner shown when no choice saved');
-  await page.click('[data-choice="rejected"]');
+  await page.click('[data-choice="ok"]');
   await page.waitForTimeout(1500);
   ok(await page.$eval('#cookie', (c) => c.hidden), 'cookie: hides after choice');
-  ok((await page.evaluate(() => localStorage.getItem('cookie-choice'))) === 'rejected', 'cookie: choice saved');
+  ok((await page.evaluate(() => localStorage.getItem('cookie-choice'))) === 'ok', 'cookie: choice saved');
   ok(errors.length === 0, `desktop (full run): no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }
@@ -286,7 +288,7 @@ const visibleCards = (page) =>
   const activeCard = () => p0.$eval('.svc-card[data-active] .ll-label > span', (h) => h.textContent.trim());
   await p0.hover('#svc-tab-2');
   await p0.waitForTimeout(1500);
-  ok((await panelOpen()) === 2 && (await activeCard()) === 'Projeto Sete', 'services: hover previews the panel and the card');
+  ok((await panelOpen()) === 2 && (await activeCard()) === 'Cota Arquitetura', 'services: hover previews the panel and the card');
   ok((await p0.$eval('#svc-tab-0', (t) => t.getAttribute('aria-selected'))) === 'true', 'services: hover does not change the pinned tab');
   await p0.mouse.move(700, 700);
   await p0.waitForTimeout(1500);
@@ -294,7 +296,7 @@ const visibleCards = (page) =>
   await p0.click('#svc-tab-1');
   await p0.mouse.move(700, 700);
   await p0.waitForTimeout(1500);
-  ok((await panelOpen()) === 1 && (await activeCard()) === 'Projeto Dois', 'services: click pins and it stays after leaving');
+  ok((await panelOpen()) === 1 && (await activeCard()) === 'Marginal', 'services: click pins and it stays after leaving');
   for (const i of [0, 2, 1, 2, 0]) await p0.hover(`#svc-tab-${i}`);
   await p0.mouse.move(700, 700);
   await p0.waitForTimeout(1800);
@@ -406,7 +408,7 @@ const visibleCards = (page) =>
   // services: lead and one line per service
   await p8.evaluate(() => document.querySelector('#services').scrollIntoView());
   await p8.waitForTimeout(1500);
-  ok((await p8.$eval('#services .lead', (e) => e.textContent.trim())) === 'Projeto interfaces e produtos, e também os construo.', 'services: only the short lead');
+  ok((await p8.$eval('#services .lead', (e) => e.textContent.trim())) === 'Desenho interfaces e produtos e também os construo.', 'services: only the short lead');
   const lines = await p8.$$eval('.svc-summary', (els) => els.map((e) => e.textContent.trim().length));
   ok(lines.length === 3 && lines.every((n) => n > 0 && n <= 60) && !(await p8.$('.svc-list')), `services: one short line per service (${lines.join(', ')})`);
 
@@ -453,7 +455,7 @@ const visibleCards = (page) =>
   ok((await hintOp()) < 0.1, 'hint: leaves on scroll');
 
   // nav says Portfolio and goes to the portfolio page
-  ok((await p9.$$eval('.main-nav > a', (as) => as.map((a) => a.textContent.trim().split('\n')[0].slice(0, 9)))).some((t) => t.startsWith('Portfolio')), 'nav: "Portfolio"');
+  ok((await p9.$$eval('.main-nav > a', (as) => as.map((a) => a.textContent.trim().split('\n')[0].slice(0, 9)))).some((t) => t.startsWith('Portfólio')), 'nav: "Portfólio"');
   ok((await p9.$eval('.main-nav > a', (a) => a.getAttribute('href'))) === '/portfolio', 'nav: Portfolio links to the portfolio page');
 
   // anchor links are quick (hero is pinned for ~3600px, the jump to #contact must still take about a second)
@@ -591,7 +593,7 @@ const visibleCards = (page) =>
   await pc.click('button[type=submit]');
   await pc.waitForTimeout(400);
   ok((await pc.$$eval('.ct-err:not([hidden])', (e) => e.length)) === 0, 'form: no errors once everything is valid');
-  ok((await pc.$eval('.ct-status', (e) => e.textContent)).includes('ainda não está conectado'), 'form: front only, says there is no destination yet');
+  ok((await pc.$eval('.ct-status', (e) => e.textContent)).includes('WhatsApp'), 'form: without the PHP endpoint (preview) it says to use WhatsApp instead of failing silently');
   ok(errsC.length === 0, `contact: no console errors ${errsC.join(' | ')}`);
   await ctxC.close();
 }
