@@ -4,6 +4,7 @@ export const MESSAGES = {
   sobrenome: 'Informe seu sobrenome.',
   emailVazio: 'Informe seu e-mail.',
   emailInvalido: 'Esse e-mail não parece válido.',
+  telefone: 'Esse número não parece válido. Use DDD e número, ex.: (61) 90000-0000.',
   tipo: 'Escolha o tipo de projeto.',
   mensagem: 'Conte um pouco sobre o projeto (mínimo de 10 caracteres).',
   aceite: 'Marque para eu poder responder.',
@@ -13,7 +14,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * @param {Record<string, string | boolean | undefined>} data  values by field name:
- *   nome, sobrenome, empresa, email, tipo, mensagem, aceite
+ *   nome, sobrenome, empresa, email, telefone (optional), tipo, mensagem, aceite
  * @returns {Record<string, string>}  field name -> error message (empty object when everything is valid)
  */
 export function validate(data) {
@@ -23,6 +24,7 @@ export function validate(data) {
   if (text('sobrenome').length < 2) errors.sobrenome = MESSAGES.sobrenome;
   if (!text('email')) errors.email = MESSAGES.emailVazio;
   else if (!EMAIL.test(text('email'))) errors.email = MESSAGES.emailInvalido;
+  if (text('telefone') && !/^\+?\d{10,13}$/.test(text('telefone').replace(/[\s().-]/g, ''))) errors.telefone = MESSAGES.telefone; // optional
   if (!text('tipo')) errors.tipo = MESSAGES.tipo;
   if (text('mensagem').length < 10) errors.mensagem = MESSAGES.mensagem;
   if (!data.aceite) errors.aceite = MESSAGES.aceite;
@@ -51,6 +53,7 @@ export function web3formsPayload(data, key) {
     name: nome,
     email: text('email'),
     empresa: text('empresa') || '-',
+    telefone: text('telefone') || '-',
     tipo,
     message: text('mensagem'),
     botcheck: '',

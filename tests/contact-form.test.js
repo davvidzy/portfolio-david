@@ -38,3 +38,11 @@ test('web3forms payload: key, readable subject, reply-to e-mail, message and the
   expect(p.message).toBe('Oi');
   expect(p.botcheck).toBe('');
 });
+
+test('phone is optional, but when given it needs an area code and a plausible length', () => {
+  expect(validate({ ...ok, telefone: '' }).telefone).toBeUndefined();
+  expect(validate({ ...ok, telefone: '(61) 99672-7795' }).telefone).toBeUndefined();
+  expect(validate({ ...ok, telefone: '+55 61 99672-7795' }).telefone).toBeUndefined();
+  expect(validate({ ...ok, telefone: '1234' }).telefone).toBe(MESSAGES.telefone);
+  expect(validate({ ...ok, telefone: 'abc' }).telefone).toBe(MESSAGES.telefone);
+});
