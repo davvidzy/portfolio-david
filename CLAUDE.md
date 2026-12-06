@@ -8,7 +8,7 @@
 
 ## Chatbot (Fofo) e domínio
 
-O chat chama o Worker `chat-proxy` (repo privado `davvidzy/chatbot-portfolio`, pasta local `C:\Projetos - code\chat-proxy`). Ele só aceita os domínios listados. Ao trocar o domínio do site:
+O chat chama o Worker `chat-proxy` (repo privado `davvidzy/chatbot-portfolio`, pasta local `C:\!Projetos - code\chat-proxy`). Ele só aceita os domínios listados. Ao trocar o domínio do site:
 
 1. Em `chat-proxy/src/index.js`, atualize `ALLOWED_ORIGINS` (com e sem `www`) e o domínio citado no `SYSTEM_PROMPT`.
 2. Rode `npx wrangler deploy` na pasta do Worker e faça commit/push lá.
