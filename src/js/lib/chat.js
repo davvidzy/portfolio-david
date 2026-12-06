@@ -32,7 +32,7 @@ export async function askChat(history, fetchFn = fetch) {
   return reply;
 }
 
-const SITE = 'https://daviddesignerweb.com';
+const SITE = 'https://davidanchieta.com';
 
 /**
  * Only safe link targets: https URLs or paths on this site. Anything else (javascript:, data:, http:) is

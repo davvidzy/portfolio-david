@@ -49,7 +49,7 @@ export function web3formsPayload(data, key) {
   return {
     access_key: key,
     subject: `Contato pelo site: ${nome} (${tipo})`,
-    from_name: 'daviddesignerweb.com',
+    from_name: 'davidanchieta.com',
     name: nome,
     email: text('email'),
     empresa: text('empresa') || '-',

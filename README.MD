@@ -140,7 +140,7 @@ As imagens ficam em `public/` (ex.: `public/projeto/capa.jpg` vira `/projeto/cap
 - **Para ligar:** crie a chave em web3forms.com (informe o e-mail que vai receber, confirme o link que chega nele) e cole em `src/data/contact.js` (`WEB3FORMS_KEY`). A chave é pública por desenho: só permite enviar para esse e-mail. Sem a chave, o site avisa que não foi possível enviar e indica o WhatsApp.
 - **Contra robôs:** campo escondido, tempo mínimo de 3 s e os filtros do próprio Web3Forms. Se aparecer spam, ative o captcha no painel do Web3Forms. No painel também dá para limitar o domínio que pode usar a chave.
 - **Testar depois de ligar:** envie uma mensagem de verdade pelo site publicado e confira a caixa de entrada e o spam.
-- À direita ficam o WhatsApp e as redes. Também aparecem o e-mail (contato@daviddesignerweb.com) e a localização (Brasília, DF): são blocos `.ct-block` em `contato/index.html`.
+- À direita ficam o WhatsApp e as redes. Também aparecem o e-mail (contato@davidanchieta.com) e a localização (Brasília, DF): são blocos `.ct-block` em `contato/index.html`.
 
 ## Página 404
 
@@ -168,7 +168,7 @@ O site é estático: o que vai para o servidor é o conteúdo de `dist/` (`npm r
 1. **Build automático no GitHub:** já existe em `.github/workflows/deploy.yml`. A cada push na `main` ele roda `npm ci`, `npm test`, `npm run build` e publica `dist/` na branch `deploy` (ação `peaceiris/actions-gh-pages@v4`). Depois do primeiro push, confira em GitHub > Actions que ele passou e que a branch `deploy` foi criada.
 2. **Hostinger (hPanel > Avançado > Git):** repositório `https://github.com/davvidzy/portfolip-david.git`, branch `deploy`, pasta de instalação vazia (raiz de `public_html`). Ative a implantação automática (webhook do hPanel em GitHub > Settings > Webhooks). Se o repositório for privado, cadastre a chave SSH que o hPanel mostra como *deploy key*.
 3. **Sem GitHub Actions:** rode `npm run build` e envie o conteúdo de `dist/` (com o `.htaccess`, arquivo oculto) para `public_html` pelo Gerenciador de Arquivos ou FTP.
-4. **Domínio:** aponte `daviddesignerweb.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.
+4. **Domínio:** aponte `davidanchieta.com` para a Hostinger e **ative o SSL gratuito antes de publicar**: o `.htaccess` redireciona tudo para https e o site fica fora do ar até o certificado existir.
 5. **Buscadores:** `SITE.indexable` em `vite.config.js` está `false` (noindex, `robots.txt` com Disallow, sem sitemap). Troque para `true` quando os projetos, depoimentos e textos forem reais: aí saem o `sitemap.xml` e o robots liberado. O domínio dos links canônicos fica em `SITE.url`.
 
 Antes de divulgar: projetos e depoimentos provisórios (`src/data`), O banner diz que não há cookies de análise: se instalar analytics, atualize o banner (`src/partials/cookie.html`).

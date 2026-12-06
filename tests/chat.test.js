@@ -41,7 +41,7 @@ test('links: markdown and bare URLs become short labels; unsafe targets stay tex
   expect(parseInline('[clique](javascript:alert(1))')[0]).toEqual({ text: 'clique' });
   expect(safeHref('//evil.com')).toBeNull();
   expect(safeHref('http://x.com')).toBeNull();
-  expect(linkLabel('https://daviddesignerweb.com/contato')).toBe('Formulário de contato');
+  expect(linkLabel('https://davidanchieta.com/contato')).toBe('Formulário de contato');
 });
 test('a bold link keeps its link', () => {
   expect(parseInline('**[WhatsApp](https://wa.me/1)**')).toEqual([{ text: 'WhatsApp', href: 'https://wa.me/1', b: true }]);

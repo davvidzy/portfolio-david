@@ -19,7 +19,7 @@ let projects = loadProjects();
  * Disallow, no sitemap): leave it false while the projects, testimonials and texts are placeholders,
  * and switch it to true when the content is real.
  */
-const SITE = { url: 'https://daviddesignerweb.com', name: 'David', indexable: true };
+const SITE = { url: 'https://davidanchieta.com', name: 'David', indexable: true };
 
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
