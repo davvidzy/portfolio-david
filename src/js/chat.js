@@ -248,8 +248,8 @@ export function initChat() {
   }
 }
 
-/** "Ajuda" typed, held, erased, in a loop. Static text when motion is reduced. */
-function typeLabel(el, word = 'Ajuda') {
+/** "Dúvidas?" typed, held, erased, in a loop. Static text when motion is reduced. */
+function typeLabel(el, word = 'Dúvidas?') {
   if (!el) return;
   if (!matchMedia(MQ.motion).matches) {
     el.textContent = word;

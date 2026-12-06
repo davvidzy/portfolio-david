@@ -5,7 +5,7 @@
 .ai-btn:hover{color:var(--ac);background:#ffffff1f}
 .ai-btn.is-hidden{opacity:0;pointer-events:none}
 .bot-icon{flex:none}
-.ai-label{min-width:5ch;text-align:left}
+.ai-label{min-width:8ch;text-align:left}
 .ai-label::after{content:"";display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--ac);animation:ai-caret 1s steps(1) infinite}
 @keyframes ai-caret{50%{opacity:0}}
 .bot-eye,.bot-body{transform-box:fill-box;transform-origin:center}
