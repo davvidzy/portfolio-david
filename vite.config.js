@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, basename, dirname } from 'node:path';
+import { resolve, relative, dirname, sep } from 'node:path';
 import { services } from './src/data/services.js';
 import { testimonials } from './src/data/testimonials.js';
 import { renderCard } from './src/js/lib/render-card.js';
-import { projectDocument } from './src/js/lib/project-page.js';
+import { projectDocument, SITE_SCOPE } from './src/js/lib/project-page.js';
 import { CATEGORIES } from './src/data/projects.js';
 import { createAdminApi } from './scripts/admin-api.mjs';
 import { createSizeReader } from './scripts/image-size.mjs';
@@ -26,14 +26,24 @@ const SITE = { url: 'https://davidanchieta.com', name: 'David', indexable: true 
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
-const SITE_PAGES = ['/site', '/site/projetos', '/site/servicos', '/site/contato']; // landing de anúncio e as páginas internas dela
+const SITE_PAGES = ['/site', '/site/projetos', '/site/servicos', '/site/sobre', '/site/contato', '/site/privacidade']; // landing de anúncio e as páginas internas dela
 const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', ...SITE_PAGES];
 const TEMPLATE = resolve('src/templates/projeto.html');
+const TEMPLATE_SITE = resolve('src/templates/projeto-site.html'); // a mesma página de projeto, com o cabeçalho e o rodapé de /site
 const pageFile = (p) => resolve(p.slug, 'index.html');
+const sitePageFile = (p) => resolve('site/projetos', p.slug, 'index.html');
 const readSize = createSizeReader();
 /** Size of an image in public/ ("/projetos/x/1.png"), so the pages keep each image's proportions. */
 const sizeOf = (src) => (typeof src === 'string' && src.startsWith('/') && !src.includes('..') ? readSize(resolve('public', src.slice(1))) : null);
 const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, projects, sizeOf);
+const siteHtml = (p) => projectDocument(readFileSync(TEMPLATE_SITE, 'utf8'), p, siteProjects(projects), sizeOf, SITE_SCOPE);
+/** Every virtual project page: file id -> its HTML. The main site has /<slug>, the /site pages have /site/projetos/<slug>. */
+const virtualPages = () =>
+  new Map([
+    ...projects.filter((p) => p.slug).map((p) => [pageFile(p), () => pageHtml(p)]),
+    ...siteProjects(projects).map((p) => [sitePageFile(p), () => siteHtml(p)]),
+  ]);
+const urlOf = (file) => `/${relative(process.cwd(), dirname(file)).replaceAll(sep, '/')}`;
 
 /**
  * Every project gets its page from one template (src/templates/projeto.html) and its fields in
@@ -42,17 +52,16 @@ const pageHtml = (p) => projectDocument(readFileSync(TEMPLATE, 'utf8'), p, proje
  * pipeline (CSS, scripts, markers) as index.html and portfolio/index.html.
  */
 function projectPagesPlugin() {
-  const bySlug = () => new Map(projects.filter((p) => p.slug).map((p) => [pageFile(p), p]));
   return {
     name: 'project-pages',
     enforce: 'pre',
-    resolveId: (id) => (bySlug().has(id) ? id : null),
-    load: (id) => (bySlug().has(id) ? pageHtml(bySlug().get(id)) : null),
+    resolveId: (id) => (virtualPages().has(id) ? id : null),
+    load: (id) => virtualPages().get(id)?.() ?? null,
     // /portfolio and /<slug> (no extension, no trailing slash) open the page in the folder of the same name
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
         const [path, query = ''] = (req.url ?? '').split('?');
-        if (CLEAN_PAGES.includes(path) || bySlug().has(resolve(path.slice(1), 'index.html'))) req.url = `${path}/${query && `?${query}`}`;
+        if (CLEAN_PAGES.includes(path) || virtualPages().has(resolve(path.slice(1), 'index.html'))) req.url = `${path}/${query && `?${query}`}`;
         next();
       });
     },
@@ -64,20 +73,20 @@ function projectPagesPlugin() {
       });
       server.middlewares.use(async (req, res, next) => {
         const url = (req.url ?? '').split('?')[0];
-        const page = [...bySlug()].find(([file]) => url.replace(/\/$/, '') === `/${basename(dirname(file))}`)?.[1];
-        if (!page) return next();
+        const render = [...virtualPages()].find(([file]) => url.replace(/\/$/, '') === urlOf(file))?.[1];
+        if (!render) return next();
         try {
-          const html = await server.transformIndexHtml(url, pageHtml(page), req.originalUrl);
+          const html = await server.transformIndexHtml(url, render(), req.originalUrl);
           res.setHeader('Content-Type', 'text/html');
           res.end(html);
         } catch (err) {
           next(err);
         }
       });
-      // editing the project data or the template reloads the browser
-      server.watcher.add([DATA, TEMPLATE]);
+      // editing the project data or the templates reloads the browser
+      server.watcher.add([DATA, TEMPLATE, TEMPLATE_SITE]);
       server.watcher.on('change', async (f) => {
-        if (![DATA, TEMPLATE].includes(resolve(f))) return;
+        if (![DATA, TEMPLATE, TEMPLATE_SITE].includes(resolve(f))) return;
         projects = loadProjects();
         server.ws.send({ type: 'full-reload' });
       });
@@ -94,7 +103,7 @@ function notFoundPlugin() {
     if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
     const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
     if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
-    const known = [...CLEAN_PAGES, ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    const known = [...CLEAN_PAGES, ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`), ...siteProjects(projects).map((p) => `/site/projetos/${p.slug}`)];
     return !known.includes(path);
   };
   const send = (res, html) => {
@@ -205,6 +214,7 @@ function sectionsPlugin() {
     '<!--SITE_PROJECTS-->': () => renderSiteProjects(siteProjects(projects)),
     '<!--FOOTER-->': () => partial('footer').replace('05 / Contato', `${testimonials.length ? '05' : '04'} / Contato`), // the numbering follows the sections that exist
     '<!--COOKIE-->': () => partial('cookie'),
+    '<!--SITE_COOKIE-->': () => partial('site-cookie'),
     '<!--FILTERS-->': () => renderFilters(projects),
     '<!--CARDS-->': () => projects.filter((p) => p.featured).map((p, i) => renderCard(p, i)).join(''), // home: featured only
     '<!--CARDS_ALL-->': () => projects.map((p, i) => renderCard(p, i)).join(''), // portfolio page
@@ -224,7 +234,8 @@ function sectionsPlugin() {
         // no testimonials yet: the whole section is left out instead of showing placeholders
         if (!testimonials.length) out = out.replace(/<section class="section testimonials".*?<\/section>\s*/s, '');
         // links to home sections are "#x" on the home page and "/#x" elsewhere
-        return out.replaceAll('__ROOT__', onHome ? '' : '/');
+        const onSite = resolve(ctx.filename) === resolve('site/index.html') || ctx.path === '/site' || ctx.path === '/site/';
+        return out.replaceAll('__ROOT__', onHome ? '' : '/').replaceAll('__SITE__', onSite ? '' : '/site');
       },
     },
   };
@@ -247,8 +258,11 @@ export default defineConfig({
         site: resolve('site/index.html'),
         siteProjetos: resolve('site/projetos/index.html'),
         siteServicos: resolve('site/servicos/index.html'),
+        siteSobre: resolve('site/sobre/index.html'),
         siteContato: resolve('site/contato/index.html'),
+        sitePrivacidade: resolve('site/privacidade/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
+        ...Object.fromEntries(siteProjects(projects).map((p) => [`site-${p.slug}`, sitePageFile(p)])),
       },
     },
   },

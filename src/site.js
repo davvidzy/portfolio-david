@@ -91,8 +91,8 @@ function initWork() {
   const sync = (first) => {
     const cur = sites[i];
     setTitle(cur.title, first);
-    link.href = `/${cur.slug}`;
-    link.textContent = `Abrir o projeto ${cur.title}`;
+    link.href = `/site/projetos/${cur.slug}`;
+    link.setAttribute('aria-label', `Ver o projeto ${cur.title}`);
     fallback.src = cur.cover;
     fallback.alt = cur.title;
   };

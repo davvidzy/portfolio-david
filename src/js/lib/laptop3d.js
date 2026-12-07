@@ -13,15 +13,20 @@ import {
   DirectionalLight,
   Raycaster,
   Vector2,
+  Vector3,
+  Quaternion,
   NoToneMapping,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { cardOffset, clamp01, damp, easeOutCubic, fitDistance, lerp, lidAngle, panelPose } from './laptop-math.js';
+import { cardOffset, clamp01, damp, dock, dockDepth, easeOutCubic, fitDistance, lerp, lidAngle, panelDocked, panelPose, smoothstep } from './laptop-math.js';
 
 const SCREEN = 1.5; // proporção da tela do modelo (30 x 20 cm)
 const VFOV = 26;
 const LOOK = [0, 9.5, 0];
+// centro da tela no espaço da tampa (o quadro do modelo vai de x -15,1 a 14,9 e y 0,7 a 20,7), um pouco à frente dela
+const SCREEN_CENTER = new Vector3(-0.129, 10.707, 0.45);
+const UP = new Vector3(0, 1, 0);
 
 /** Textura de uma mancha radial (sombra de contato ou luz) desenhada uma vez num canvas pequeno. */
 function blob(stops) {
@@ -39,8 +44,8 @@ function blob(stops) {
 
 /**
  * Os sites do notebook. Cada imagem é cortada uma vez, centralizada, na proporção da tela; a tela do
- * notebook é um canvas 2D onde essas imagens deslizam e as telas avulsas ao lado usam o mesmo recorte.
- * Nada é redesenhado quando a fila está parada.
+ * notebook é um canvas 2D que mostra o site do centro; na troca, as telas avulsas ao lado se encaixam nela
+ * (ou saem dela) e o canvas só muda por baixo delas. Nada é redesenhado quando a fila está parada.
  */
 export function createDeck(urls, width) {
   const w = Math.round(width);
@@ -72,10 +77,8 @@ export function createDeck(urls, width) {
     ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, w, h);
     const n = cards.length;
-    cards.forEach((c, g) => {
-      const off = cardOffset(g, deck.pos, n);
-      if (c.cv && Math.abs(off) < 1) ctx.drawImage(c.cv, Math.round(off * w), 0);
-    });
+    const c = cards[(((Math.round(deck.pos) % n) + n) % n)];
+    if (c.cv) ctx.drawImage(c.cv, 0, 0);
   };
   deck.draw();
   return deck;
@@ -135,10 +138,9 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
     const face = new Mesh(panelGeo, new MeshBasicMaterial({ color: 0x15171d, transparent: true, toneMapped: false, depthWrite: false }));
     g.add(frame, face);
     g.visible = false;
-    wall.add(g);
+    scene.add(g);
     return { g, face, frame, op: 0 };
   });
-  scene.add(wall);
   deck.onCard = (k, cv) => {
     const t = new CanvasTexture(cv); // com mipmap: a tela avulsa aparece menor que o canvas
     t.colorSpace = SRGBColorSpace;
@@ -174,6 +176,12 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
   const state = { open: reduced ? 1 : 0, sway: 0, px: 0, py: 0 };
   const cur = { rotY: 0, rotX: 0, open: state.open, wall: 0 };
   let target = deck.pos;
+  const sp = new Vector3();
+  const sq = new Quaternion();
+  const ss = new Vector3();
+  const sc = new Vector3();
+  const side = new Vector3();
+  const sideQ = new Quaternion();
   const ray = new Raycaster();
   const ndc = new Vector2();
 
@@ -214,16 +222,25 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
     shadow.scale.setScalar(lerp(0.8, 1, e));
     shadow.material.opacity = lerp(0.5, 1, e);
     wall.rotation.y = cur.wall;
+    // a tela do notebook no espaço do mundo: as telas avulsas saem dela e voltam para ela
+    rig.updateMatrixWorld(true);
+    screen.matrixWorld.decompose(sp, sq, ss);
+    sc.copy(SCREEN_CENTER).applyMatrix4(screen.matrixWorld);
     const n = panels.length;
     panels.forEach((p, k) => {
-      const q = panelPose(cardOffset(k, deck.pos, n));
+      const off = cardOffset(k, deck.pos, n);
+      const q = panelPose(off);
+      const t = dock(off);
+      const td = dockDepth(off);
       p.op = q.opacity * e;
-      p.g.visible = p.op > 0.01;
-      p.g.position.set(q.x, q.y, q.z);
-      p.g.rotation.y = q.ry;
-      p.g.scale.setScalar(q.scale);
+      p.g.visible = p.op > 0.01 && !panelDocked(off);
+      side.set(q.x, q.y, q.z).applyQuaternion(wall.quaternion);
+      p.g.position.set(lerp(sc.x, side.x, t), lerp(sc.y, side.y, t), lerp(sc.z, side.z, td));
+      sideQ.setFromAxisAngle(UP, q.ry).premultiply(wall.quaternion);
+      p.g.quaternion.copy(sq).slerp(sideQ, t);
+      p.g.scale.setScalar(lerp(ss.x, q.scale, t));
       p.face.material.opacity = p.op;
-      p.frame.material.opacity = p.op;
+      p.frame.material.opacity = p.op * smoothstep(0.1, 0.6, Math.abs(off)); // a moldura só aparece depois de sair da tela
     });
     return Math.abs(before - (cur.rotY + cur.rotX + cur.open + cur.wall)) > 1e-5;
   }
@@ -271,7 +288,7 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
       ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
       if (ray.intersectObject(screen, false).length) return { kind: 'screen' };
-      const faces = panels.filter((p) => p.op > 0.3).map((p) => p.face);
+      const faces = panels.filter((p) => p.g.visible && p.op > 0.3).map((p) => p.face);
       const hit = ray.intersectObjects(faces, false)[0];
       return hit ? { kind: 'panel', g: panels.findIndex((p) => p.face === hit.object) } : null;
     },

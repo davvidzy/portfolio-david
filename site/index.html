@@ -139,9 +139,11 @@
               <path d="M9 5l7 7-7 7" />
             </svg>
           </button>
-          <a class="sr-only" id="s-open" href="/portfolio"
-            >Abrir o projeto em destaque</a
-          >
+          <a class="s-open" id="s-open" href="/site/projetos" aria-label="Ver o projeto">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 17L17 7M8 7h9v9" />
+            </svg>
+          </a>
         </div>
         <div class="wrap s-work-row">
           <a class="button button--ghost" href="/site/projetos"
@@ -172,9 +174,6 @@
                 rel="noopener"
                 ><span class="s-n">01</span><span class="s-t">Landing page</span
                 ><span class="s-d">Uma página focada em uma única oferta.</span
-                ><span class="mi mi--lead" aria-hidden="true"
-                  ><b class="mi__field"><i></i></b
-                  ><b class="mi__send"></b></span
                 ><span class="s-go" aria-hidden="true">↗</span></a
               >
             </li>
@@ -188,9 +187,6 @@
                 ><span class="s-t">Site institucional</span
                 ><span class="s-d"
                   >A presença completa da sua empresa na internet.</span
-                ><span class="mi mi--site" aria-hidden="true"
-                  ><b class="mi__root"></b><b class="mi__n n1"></b
-                  ><b class="mi__n n2"></b><b class="mi__n n3"></b></span
                 ><span class="s-go" aria-hidden="true">↗</span></a
               >
             </li>
@@ -204,9 +200,6 @@
                 ><span class="s-t">Página de vendas</span
                 ><span class="s-d"
                   >Estrutura pensada para convencer e vender.</span
-                ><span class="mi mi--sales" aria-hidden="true"
-                  ><b class="mi__btn"></b><i class="mi__cursor"></i
-                  ><em class="mi__pop">+ venda</em></span
                 ><span class="s-go" aria-hidden="true">↗</span></a
               >
             </li>
@@ -219,9 +212,6 @@
                 ><span class="s-n">04</span><span class="s-t">E-commerce</span
                 ><span class="s-d"
                   >Loja virtual para vender seus produtos online.</span
-                ><span class="mi mi--shop" aria-hidden="true"
-                  ><b class="p1"></b><b class="p2"></b><b class="p3"></b
-                  ><em class="mi__pop">+ 1</em></span
                 ><span class="s-go" aria-hidden="true">↗</span></a
               >
             </li>
@@ -234,9 +224,6 @@
                 ><span class="s-n">05</span><span class="s-t">Tráfego pago</span
                 ><span class="s-d"
                   >Anúncios no Google para o site receber visitas.</span
-                ><span class="mi mi--ads" aria-hidden="true"
-                  ><b class="a1"></b><b class="a2"></b><b class="a3"></b
-                  ><b class="a4"></b></span
                 ><span class="s-go" aria-hidden="true">↗</span></a
               >
             </li>
@@ -257,7 +244,7 @@
       </section>
 
       <!-- 5. COMO FUNCIONA: quatro etapas que se empilham ao rolar, cada uma dizendo o que você recebe -->
-      <section class="s-sec s-proc" id="processo" aria-labelledby="proc-title">
+      <section class="s-sec s-round s-proc" id="processo" aria-labelledby="proc-title">
         <div class="fx" style="--x: 16%; --y: 40%" aria-hidden="true">
           <i class="g"></i>
         </div>
@@ -275,9 +262,7 @@
             <li class="s-step2" style="--i: 0">
               <div class="s-step2-top">
                 <span class="s-n">01</span
-                ><span class="mi mi--lead" aria-hidden="true"
-                  ><b class="mi__field"><i></i></b><b class="mi__send"></b
-                ></span>
+                >
               </div>
               <h3>Conversa</h3>
               <p>
@@ -289,9 +274,7 @@
             <li class="s-step2" style="--i: 1">
               <div class="s-step2-top">
                 <span class="s-n">02</span
-                ><span class="mi mi--design" aria-hidden="true"
-                  ><b class="g1"></b><i class="g2"></i
-                ></span>
+                >
               </div>
               <h3>Design</h3>
               <p>
@@ -303,9 +286,7 @@
             <li class="s-step2" style="--i: 2">
               <div class="s-step2-top">
                 <span class="s-n">03</span
-                ><span class="mi mi--blocks" aria-hidden="true"
-                  ><b class="k1"></b><b class="k2"></b><b class="k3"></b
-                ></span>
+                >
               </div>
               <h3>Desenvolvimento</h3>
               <p>
@@ -318,11 +299,7 @@
             <li class="s-step2" style="--i: 3">
               <div class="s-step2-top">
                 <span class="s-n">04</span
-                ><span class="mi mi--done" aria-hidden="true"
-                  ><svg viewBox="0 0 48 48" width="48" height="48">
-                    <circle cx="24" cy="24" r="19" />
-                    <path d="M14 25l7 7 14-15" /></svg
-                ></span>
+                >
               </div>
               <h3>No ar</h3>
               <p>
@@ -429,7 +406,7 @@
       </section>
 
       <!-- 7. ECOSSISTEMA -->
-      <section class="s-sec s-eco" id="ecossistema" aria-labelledby="eco-title">
+      <section class="s-sec s-round s-eco" id="ecossistema" aria-labelledby="eco-title">
         <div class="fx" style="--x: 78%; --y: 46%" aria-hidden="true">
           <i class="g"></i>
         </div>
@@ -462,10 +439,6 @@
               <li class="s-step">
                 <span class="s-node" aria-hidden="true"></span>
                 <p class="s-step-h"><span>01</span><b>Atrair</b></p>
-                <span class="mi mi--ads" aria-hidden="true"
-                  ><b class="a1"></b><b class="a2"></b><b class="a3"></b
-                  ><b class="a4"></b
-                ></span>
                 <p class="s-step-p">
                   Anúncios no Google levam quem já procura o seu serviço.
                 </p>
@@ -473,9 +446,6 @@
               <li class="s-step">
                 <span class="s-node" aria-hidden="true"></span>
                 <p class="s-step-h"><span>02</span><b>Convencer</b></p>
-                <span class="mi mi--blocks" aria-hidden="true"
-                  ><b class="k1"></b><b class="k2"></b><b class="k3"></b
-                ></span>
                 <p class="s-step-p">
                   Página clara, rápida e feita para a sua oferta.
                 </p>
@@ -483,10 +453,6 @@
               <li class="s-step">
                 <span class="s-node" aria-hidden="true"></span>
                 <p class="s-step-h"><span>03</span><b>Converter</b></p>
-                <span class="mi mi--sales" aria-hidden="true"
-                  ><b class="mi__btn"></b><i class="mi__cursor"></i
-                  ><em class="mi__pop">+ venda</em></span
-                >
                 <p class="s-step-p">
                   WhatsApp, formulário e orçamento sem atrito.
                 </p>
@@ -494,11 +460,6 @@
               <li class="s-step">
                 <span class="s-node" aria-hidden="true"></span>
                 <p class="s-step-h"><span>04</span><b>Medir</b></p>
-                <span class="mi mi--done" aria-hidden="true"
-                  ><svg viewBox="0 0 48 48" width="48" height="48">
-                    <circle cx="24" cy="24" r="19" />
-                    <path d="M14 25l7 7 14-15" /></svg
-                ></span>
                 <p class="s-step-p">
                   Acompanho cliques e contatos para saber o que funciona.
                 </p>
@@ -506,9 +467,6 @@
               <li class="s-step">
                 <span class="s-node" aria-hidden="true"></span>
                 <p class="s-step-h"><span>05</span><b>Melhorar</b></p>
-                <span class="mi mi--design" aria-hidden="true"
-                  ><b class="g1"></b><i class="g2"></i
-                ></span>
                 <p class="s-step-p">Ajustes contínuos com base nos números.</p>
               </li>
             </ol>
@@ -808,7 +766,7 @@
     </main>
 
     <!--SITE_FOOTER-->
-    <!--COOKIE-->
+    <!--SITE_COOKIE-->
 
     <script type="module" src="/src/site.js"></script>
   </body>

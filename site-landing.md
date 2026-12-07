@@ -12,6 +12,9 @@ Landing para tráfego pago: vender criação de sites para empresas. Referência
 | `/site/projetos` | `site/projetos/index.html` (grade gerada no build por `<!--SITE_PROJECTS-->`) |
 | `/site/servicos` | `site/servicos/index.html` |
 | `/site/contato` | `site/contato/index.html` (WhatsApp grande + formulário Web3Forms) |
+| `/site/sobre` | `site/sobre/index.html` (texto e foto da página Sobre do site principal) |
+| `/site/privacidade` | `site/privacidade/index.html` (política de privacidade, mesma do site principal) |
+| `/site/projetos/<slug>` | gerado no build a partir de `src/templates/projeto-site.html` |
 
 Todas usam `src/site.js` e `src/styles/pages/site.css`, o cabeçalho `src/partials/site-header.html` (igual ao do site, mas sem os ícones sociais dentro do menu aberto) e o rodapé `src/partials/site-footer.html` (igual ao do site, com o botão "Chamar no WhatsApp"). Abre no tema claro, a menos que o visitante já tenha escolhido o escuro; só português (`<body data-no-i18n>`).
 
@@ -39,6 +42,10 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - Botões: só duas variantes (`button--primary` laranja = WhatsApp, `button--ghost` contorno = navegação), mesmo tamanho em toda a página (`.page-site .button`: 52 px, mín. 184 px; o do cabeçalho fica menor). Copy fixa: "Pedir orçamento" (primária) e "Ver projetos" / "Ver serviços" / "Ver planos" (secundária). Sem setas nem `button--soft`.
 - Fundo das seções: só a luz (`.fx .g`); as listras verticais (`.fx .s`) foram removidas.
 - Celular: a foto aparece inteira (largura da tela, até 560 px, proporção 1198x1392), sem corte nas laterais; sobra céu acima da cabeça para o sol e o nome.
+- Sem ícones animados (`.mi`): saíram dos serviços, das etapas e do ecossistema.
+- Seções redondas (`.s-round`: "Do contato ao site no ar" e "Um site sozinho não traz clientes"): bloco com o tema oposto ao da página (escuro no claro, claro no escuro) por redefinição dos tokens em `html[data-theme] .s-round`.
+- Notebook: a tela avulsa do lado se encaixa na tela do notebook (e sai dela) em vez de sumir/entrar por fora. `panelPose` + `dock`/`dockDepth` em `laptop-math.js`; em `laptop3d.js` a pose de cada tela é a mistura da pose real da tela do notebook (matriz do nó `Screen`) com a pose de vizinho; o canvas da tela só mostra o site mais perto do centro. Botão redondo laranja com seta (`.s-open`) no canto inferior direito do palco abre o projeto (indica que é clicável no celular).
+- /site não linka o site principal: o menu usa `/site#projetos`, `/site#servicos`, `/site/sobre`, `/site/contato`; há `/site/sobre`, `/site/privacidade` e `/site/projetos/<slug>` (mesmo gerador do site principal, `src/templates/projeto-site.html` + `SITE_SCOPE`), o cookie usa `site-cookie.html` e o chat não renderiza links fora de `/site` (`safeHref`). O marcador `__SITE__` vira `` na landing e `/site` nas outras páginas.
 - Todo título de seção tem uma linha de descrição (`.s-head` + `.s-sub`). Sem rótulos acima dos títulos, sem rail social, sem grade de fundo.
 - Hero: texto, números (+20 projetos, páginas que vendem, entrega rápida) e botões (Pedir orçamento em destaque, Ver projetos como secundário) vêm primeiro. No celular a foto, o nome e a paisagem ficam abaixo e aparecem ao rolar; a paisagem só começa a pintar quando entra na tela.
 - Hero: sem pássaros; o fim da hero tem um gradiente forte para se misturar com a seção de texto. No celular a foto sobe logo abaixo dos botões.

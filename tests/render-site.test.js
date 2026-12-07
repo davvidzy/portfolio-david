@@ -22,7 +22,7 @@ describe('renderSiteProjects', () => {
   const html = renderSiteProjects(siteProjects(projects));
   it('gera um cartão por projeto, apontando para a página dele', () => {
     expect(html.match(/<li /g)).toHaveLength(2);
-    expect(html).toContain('href="/a"');
+    expect(html).toContain('href="/site/projetos/a"');
     expect(html).toContain('Site · 2026');
     expect(html).toContain('Dashboard · 2025');
   });

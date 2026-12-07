@@ -36,11 +36,12 @@ const SITE = 'https://davidanchieta.com';
 
 /**
  * Only safe link targets: https URLs or paths on this site. Anything else (javascript:, data:, http:) is
- * refused and shown as plain text. Returns the URL to use, or null.
+ * refused and shown as plain text (so are paths outside /site, when the chat runs on a /site page).
+ * Returns the URL to use, or null.
  */
-export function safeHref(url) {
+export function safeHref(url, inSite = typeof location !== 'undefined' && /^\/site(\/|$)/.test(location.pathname)) {
   const u = String(url).trim();
-  if (/^\/(?!\/)/.test(u)) return u; // "/contato", not "//evil.com"
+  if (/^\/(?!\/)/.test(u)) return inSite && !/^\/site(\/|$|[?#])/.test(u) ? null : u; // "/contato", not "//evil.com"; the /site pages never link to the main site
   try {
     const parsed = new URL(u);
     return parsed.protocol === 'https:' ? parsed.href : null;

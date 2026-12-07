@@ -40,6 +40,9 @@ test('links: markdown and bare URLs become short labels; unsafe targets stay tex
   expect(parseInline('[Formulário](/contato)')[0].href).toBe('/contato');
   expect(parseInline('[clique](javascript:alert(1))')[0]).toEqual({ text: 'clique' });
   expect(safeHref('//evil.com')).toBeNull();
+  expect(safeHref('/portfolio', true)).toBeNull(); // dentro de /site o chat não leva ao site principal
+  expect(safeHref('/site/projetos', true)).toBe('/site/projetos');
+  expect(safeHref('/portfolio', false)).toBe('/portfolio');
   expect(safeHref('http://x.com')).toBeNull();
   expect(linkLabel('https://davidanchieta.com/contato')).toBe('Formulário de contato');
 });

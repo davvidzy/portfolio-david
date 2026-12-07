@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!--PJ_TITLE--></title>
+<meta name="description" content="<!--PJ_DESC-->">
+<meta name="robots" content="noindex,nofollow">
+<!--HEAD-->
+<script>
+  // abre no tema claro, a menos que o visitante já tenha escolhido o escuro; é só em português
+  (function () {
+    var d = document.documentElement;
+    d.lang = 'pt-BR';
+    d.classList.remove('i18n-wait');
+    try {
+      if (localStorage.getItem('theme') === 'dark') return;
+    } catch (e) {}
+    d.dataset.theme = 'light';
+    document.querySelector('meta[name=theme-color]').content = '#F2F0EA';
+  })();
+</script>
+<link rel="stylesheet" href="/src/styles/pages/project.css">
+<link rel="stylesheet" href="/src/styles/pages/site.css">
+</head>
+<body class="page-project page-site" data-no-i18n>
+<!--CURTAIN-->
+<!--SITE_HEADER-->
+
+<main id="main">
+<!--PJ_MAIN-->
+</main>
+
+<!--SITE_FOOTER-->
+<!--SITE_COOKIE-->
+
+<script type="module" src="/src/project.js"></script>
+</body>
+</html>

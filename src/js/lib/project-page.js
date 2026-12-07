@@ -28,7 +28,11 @@ export function inline(text) {
 }
 
 /** Address of a project's page, or "#" while it has none. */
-export const hrefOf = (p) => p.href ?? (p.slug ? `/${p.slug}` : '#');
+export const hrefOf = (p, base = '') => p.href ?? (p.slug ? `${base}/${p.slug}` : '#');
+
+/** Where a project page lives and where its back links go: the main site by default, the /site pages with `SITE_SCOPE`. */
+export const MAIN_SCOPE = { base: '', back: '/portfolio', backLabel: 'Portfolio', end: 'Voltar ao portfólio' };
+export const SITE_SCOPE = { base: '/site/projetos', back: '/site/projetos', backLabel: 'Projetos', end: 'Voltar aos projetos' };
 
 const image = (v, alt) => (typeof v === 'string' ? { src: v, alt } : { alt, ...v });
 
@@ -145,7 +149,7 @@ const lineLink = (href, label) =>
  * `sizeOf(src)` gives { w, h } of an image (the build reads it from the file) so images keep their
  * proportions; without it every image falls back to a fixed frame.
  */
-export function renderProjectMain(p, all = [], sizeOf = () => null) {
+export function renderProjectMain(p, all = [], sizeOf = () => null, scope = MAIN_SCOPE) {
   const d = normalizePage(p);
   const tone = p.tone ?? 'sand';
   const i = all.findIndex((x) => x.id === p.id);
@@ -179,7 +183,7 @@ export function renderProjectMain(p, all = [], sizeOf = () => null) {
   }
 
   return `<section class="pj-hero" aria-labelledby="pj-title"><div class="wrap">` +
-    `<a class="back-link" href="/portfolio" data-pj-in><span aria-hidden="true">←</span> Portfolio</a>` +
+    `<a class="back-link" href="${scope.back}" data-pj-in><span aria-hidden="true">←</span> ${scope.backLabel}</a>` +
     `<h1 id="pj-title" data-pj-title>${title(p.title)}</h1>` +
     `<div class="pj-meta-grid"><div class="pj-lead-col"><p class="pj-lead" data-pj-in>${inline(d.lead)}</p>` +
     (d.link ? `<a class="button button--primary pj-visit" data-pj-in href="${esc(d.link.href)}" target="_blank" rel="noopener">${esc(d.link.label ?? 'Ver o projeto')}</a>` : '') +
@@ -190,16 +194,16 @@ export function renderProjectMain(p, all = [], sizeOf = () => null) {
       : '') +
     blocks.join('') +
     `<section class="section pj-next"><div class="wrap"><p class="eyebrow" data-reveal>${next ? 'Próximo projeto' : 'Fim'}</p>` +
-    (next ? lineLink(hrefOf(next), next.title) : lineLink('/portfolio', 'Voltar ao portfólio')) +
+    (next ? lineLink(hrefOf(next, scope.base), next.title) : lineLink(scope.back, scope.end)) +
     `</div></section>`;
 }
 
 /** Full HTML of a project page from the shared template (see src/templates/projeto.html). */
-export function projectDocument(template, p, all = [], sizeOf) {
+export function projectDocument(template, p, all = [], sizeOf, scope = MAIN_SCOPE) {
   const d = normalizePage(p);
   const desc = `${p.title}: ${d.lead}`.slice(0, 200);
   return template
     .replace('<!--PJ_TITLE-->', `${esc(p.title)} | David, Product Designer`)
     .replace('<!--PJ_DESC-->', esc(desc))
-    .replace('<!--PJ_MAIN-->', renderProjectMain(p, all, sizeOf));
+    .replace('<!--PJ_MAIN-->', renderProjectMain(p, all, sizeOf, scope));
 }

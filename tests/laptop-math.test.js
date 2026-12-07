@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { wrapDelta, cardOffset, panelPose, fitDistance, lidAngle, damp, smoothstep } from '../src/js/lib/laptop-math.js';
+import { wrapDelta, cardOffset, panelPose, dock, dockDepth, panelDocked, fitDistance, lidAngle, damp, smoothstep } from '../src/js/lib/laptop-math.js';
 
 describe('wrapDelta', () => {
   it('vai pelo caminho mais curto na fila circular', () => {
@@ -24,8 +24,8 @@ describe('cardOffset', () => {
 });
 
 describe('panelPose', () => {
-  it('some no centro, onde a imagem entra na tela do notebook', () => {
-    expect(panelPose(0).opacity).toBe(0);
+  it('no centro continua inteira: ela se encaixa na tela do notebook em vez de sumir', () => {
+    expect(panelPose(0).opacity).toBe(1);
   });
   it('os vizinhos ficam de cada lado, virados para o centro', () => {
     const l = panelPose(-1);
@@ -40,6 +40,25 @@ describe('panelPose', () => {
     expect(panelPose(2).scale).toBeLessThan(panelPose(1).scale);
     expect(panelPose(2).opacity).toBeLessThan(panelPose(1).opacity);
     expect(panelPose(2.5).opacity).toBe(0);
+  });
+});
+
+describe('encaixe na tela do notebook', () => {
+  it('encaixada em 0 e no lugar do vizinho em 1', () => {
+    expect(dock(0)).toBe(0);
+    expect(dock(1)).toBe(1);
+    expect(dock(-1)).toBe(1);
+    expect(dock(2)).toBe(1);
+  });
+  it('fica à frente da tela até a metade do caminho, depois vai para trás', () => {
+    expect(dockDepth(0.45)).toBe(0);
+    expect(dockDepth(0.2)).toBe(0);
+    expect(dockDepth(1)).toBe(1);
+  });
+  it('só some quando já parou no centro', () => {
+    expect(panelDocked(0)).toBe(true);
+    expect(panelDocked(0.01)).toBe(false);
+    expect(panelDocked(-1)).toBe(false);
   });
 });
 

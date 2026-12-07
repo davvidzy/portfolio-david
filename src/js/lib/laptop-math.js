@@ -22,7 +22,8 @@ export function cardOffset(g, pos, n) {
 
 /**
  * Pose da tela avulsa que fica ao lado do notebook. `off` é a posição dela em relação ao site do centro
- * (-1 e 1 são os vizinhos). Perto do centro ela some, porque quem entra na tela do notebook é a imagem do canvas.
+ * (-1 e 1 são os vizinhos). Em `off` 0 ela está no centro, onde a pose real vem da tela do notebook
+ * (veja `dock` e `dockDepth`): a tela avulsa se encaixa nela, não some nem entra por fora.
  */
 export function panelPose(off) {
   const a = Math.abs(off);
@@ -35,9 +36,18 @@ export function panelPose(off) {
     z: -8 - 10 * near - 7 * far,
     ry: -s * 0.34 * near,
     scale: lerp(1, 0.74, near) - 0.04 * far,
-    opacity: smoothstep(0.12, 0.7, a) * (1 - smoothstep(2.05, 2.45, a)) * lerp(1, 0.6, clamp01(far)),
+    opacity: (1 - smoothstep(2.05, 2.45, a)) * lerp(1, 0.6, clamp01(far)),
   };
 }
+
+/** Quanto a tela avulsa já saiu da tela do notebook (0 = encaixada nela, 1 = na posição do vizinho). */
+export const dock = (off) => smoothstep(0, 1, Math.abs(off));
+
+/** Profundidade: ela fica à frente da tela do notebook até passar da metade do caminho e só então vai para trás. */
+export const dockDepth = (off) => smoothstep(0.45, 1, Math.abs(off));
+
+/** A tela avulsa do centro some quando já parou: quem aparece é o canvas da tela do notebook, igual a ela. */
+export const panelDocked = (off) => Math.abs(off) < 0.004;
 
 /** Distância da câmera para o objeto (meia largura/altura em cm) caber no quadro, qualquer que seja a proporção. */
 export function fitDistance(aspect, vfovDeg, halfW, halfH) {
