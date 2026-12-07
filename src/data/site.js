@@ -10,9 +10,9 @@ export const SITE_LIST = [
   { slug: 'forge-academy', name: 'Forge Academy', tag: 'Autoral' },
 ];
 
-/** Projetos que aparecem nas páginas /site, na ordem de SITE_LIST, cada um com a capa (`cover`), o `name`, a `tag` e o endereço do site (`url`), que a janela de pré-visualização abre. */
+/** Projetos que aparecem nas páginas /site, na ordem de SITE_LIST, cada um com a capa leve (`cover`, 1280 px em webp, em public/site/covers; as capas originais do portfólio têm até 1 MB), o `name`, a `tag` e o endereço do site (`url`), que a janela de pré-visualização abre. */
 export const siteProjects = (projects) =>
   SITE_LIST.flatMap(({ slug, name, tag }) => {
     const p = projects.find((x) => x.slug === slug && x.category === 'websites' && x.media?.src);
-    return p ? [{ ...p, cover: p.media.src, name, tag, url: p.page?.link?.href ?? null }] : [];
+    return p ? [{ ...p, cover: `/site/covers/${slug}.webp`, name, tag, url: p.page?.link?.href ?? null }] : [];
   });

@@ -91,14 +91,19 @@ function initWork() {
       .add(() => paintTitle(cur))
       .fromTo(title, { y: 6 }, { filter: 'blur(0px)', opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', clearProps: 'filter,transform' });
   };
+  // a imagem de reserva (sem 3D) só é baixada quando o 3D falha: não gasta ~600 KB à toa
+  const paintFallback = () => {
+    if (!stage.classList.contains('no-3d')) return;
+    fallback.src = sites[i].cover;
+    fallback.alt = sites[i].name;
+  };
   const sync = (first) => {
     const cur = sites[i];
     setTitle(cur, first);
     link.href = `/site/projetos/${cur.slug}`;
     link.dataset.preview = cur.slug; // abre a janela de pré-visualização (initPreview)
     link.setAttribute('aria-label', `Ver o projeto ${cur.name}`);
-    fallback.src = cur.cover;
-    fallback.alt = cur.name;
+    paintFallback();
   };
   const loop = () => {
     clearInterval(timer);
@@ -147,6 +152,7 @@ function initWork() {
     } catch (err) {
       console.warn('notebook 3D indisponível, usando a imagem', err);
       stage.classList.add('no-3d');
+      paintFallback();
     }
   };
 
