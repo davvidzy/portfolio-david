@@ -51,7 +51,7 @@
 [data-vid][data-state="playing"] .i-play,[data-vid]:not([data-state="playing"]) .i-pause{display:none}
 @media(hover:none){.vid-btn{opacity:.7;transform:none}}
 .pj-caption{margin-top:var(--s-4);color:var(--mut);max-width:34rem}
-.pj-link{color:var(--ac);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;transition:color .4s var(--ease),text-decoration-color .4s var(--ease)}
+.pj-link{color:var(--ac-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;transition:color .4s var(--ease),text-decoration-color .4s var(--ease)}
 .pj-link:hover,.pj-link:focus-visible{color:var(--cream);text-decoration-color:var(--ac)}
 
 .pj-tools-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--s-5);align-items:start}
@@ -59,7 +59,7 @@
 .tool{position:relative;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid var(--line);border-radius:999px;color:var(--cream);background:transparent;cursor:default;transition:border-color .4s var(--ease),background .4s var(--ease),transform .4s var(--ease)}
 .tool svg{width:22px;height:22px;fill:currentColor}
 .tool--text{width:auto;padding:0 var(--s-4)}
-.tool:hover,.tool:focus-visible,.tool.is-tip{border-color:var(--cream);background:#ffffff14;transform:translateY(-2px)}
+.tool:hover,.tool:focus-visible,.tool.is-tip{border-color:var(--cream);background:var(--t2);transform:translateY(-2px)}
 .tool[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);padding:6px 12px;border-radius:6px;background:var(--cream);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .25s var(--ease),transform .25s var(--ease)}
 .tool:hover::after,.tool:focus-visible::after,.tool.is-tip::after{opacity:1;transform:translate(-50%,0)}
 .pj-text-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--s-5)}
@@ -73,3 +73,4 @@
   .pj-solo .pj-media--fit{width:100%}
   .pj-duo .pj-media--fit,.pj-duo>:last-child.pj-media--fit{width:min(100%,calc(70vh*var(--ar)));justify-self:center}
 }
+html[data-theme="light"] :is(.pj-hero,.pf-hero)::before{filter:opacity(.4)}

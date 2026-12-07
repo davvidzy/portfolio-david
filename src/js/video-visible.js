@@ -1,4 +1,5 @@
 import { pickPlaying } from './lib/video-pick.js';
+import { t } from './lib/i18n.js';
 
 /**
  * Project videos (muted, looping, with a poster). Calm by design:
@@ -18,7 +19,7 @@ export function initVideos() {
 
   const show = (h, playing) => {
     h.el.dataset.state = playing ? 'playing' : 'paused';
-    h.btn?.setAttribute('aria-label', playing ? 'Pausar vídeo' : 'Reproduzir vídeo');
+    h.btn?.setAttribute('aria-label', playing ? t('Pausar vídeo') : t('Reproduzir vídeo'));
   };
 
   const update = () => {

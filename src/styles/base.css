@@ -14,7 +14,7 @@ img,video,svg{display:block;max-width:100%}
 ul{list-style:none}
 i{font-style:normal}
 :focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-.skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--ac);color:var(--ink);padding:10px 14px}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--ac);color:var(--on-ac);padding:10px 14px}
 .skip-link:focus{top:12px}
 
 .wrap{position:relative;z-index:1;width:100%;padding-inline:var(--pad-x)} /* no max width: it follows the screen, with the same margin on both sides */
@@ -28,13 +28,15 @@ i{font-style:normal}
 @media(max-width:1000px){body::before{display:none}}
 
 .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 var(--s-4);border-radius:var(--r);border:1px solid transparent;white-space:nowrap;transition:background .5s var(--ease),color .5s var(--ease),border-color .5s var(--ease)}
-.button--primary{background:var(--ac);color:var(--ink)}
+.button--primary{background:var(--ac);color:var(--on-ac)}
 .button--primary:hover{background:var(--ac-2)}
 .button--ghost{background:transparent;border-color:var(--line);color:var(--fg)}
 .button--ghost:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
 /* translucent, fills with the accent on hover (reference hero button) */
-.button--soft{background:#ffffff1a;border-color:#ffffff2e;color:var(--cream)}
-.button--soft:hover{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+.button--soft{background:var(--t3);border-color:var(--t4);color:var(--cream)}
+.button--soft:hover{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+html[data-theme="light"] .button--soft{background:var(--cream);border-color:var(--cream);color:var(--ink)} /* on paper the translucent button would be a grey patch */
+html[data-theme="light"] .button--soft:hover{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .btn-roll{display:inline-flex}
 .btn-char{position:relative;display:inline-block;overflow:hidden;height:1lh;vertical-align:top;white-space:pre}

@@ -3,14 +3,14 @@
 .svc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-7);align-items:start}
 .svc-text .section-head{max-width:none;margin-bottom:var(--s-5)}
 .svc-tabs{border-top:1px solid var(--line)}
-.svc-tab{display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:88px;border-bottom:1px solid var(--line);text-align:left;color:#ffffff73;transition:color .6s var(--ease)}
+.svc-tab{display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:88px;border-bottom:1px solid var(--line);text-align:left;color:var(--dim);transition:color .6s var(--ease)}
 .svc-tab small{color:var(--mut);width:24px}
 .svc-tab:hover,.svc-tab[aria-selected="true"]{color:var(--cream)}
 /* hovering previews a service: the pinned one steps back while another is hovered */
-.svc-tabs:hover .svc-tab[aria-selected="true"]:not(:hover){color:#ffffff73}
+.svc-tabs:hover .svc-tab[aria-selected="true"]:not(:hover){color:var(--dim)}
 .svc-tabs:hover .svc-tab[aria-selected="true"]:not(:hover) small{color:var(--mut)}
-.svc-tab:hover small{color:var(--ac)}
-.svc-tab[aria-selected="true"] small{color:var(--ac)}
+.svc-tab:hover small{color:var(--ac-text)}
+.svc-tab[aria-selected="true"] small{color:var(--ac-text)}
 .svc-body{display:flex;flex-direction:column;gap:var(--s-5);align-items:flex-start;margin-top:var(--s-5);min-height:140px}
 .svc-summary{color:var(--soft);max-width:none}
 .svc-panel[hidden]{display:none}
@@ -21,8 +21,9 @@
 .svc-card{grid-area:1/1;display:block;visibility:hidden}
 .svc-card[data-active]{visibility:visible}
 .svc-media{position:relative;display:block;aspect-ratio:4/3}
-.svc-card h3{color:var(--ac)}
+.svc-card h3{color:var(--ac-text)}
 .svc-card .project-year{color:var(--cream)}
 .svc-tiles{position:absolute;left:0;top:0;z-index:5;pointer-events:none}
 .svc-tiles i{position:absolute;background:var(--cover);will-change:opacity}
 @media(max-width:1000px){.svc-grid{display:flex;flex-direction:column;align-items:stretch;gap:var(--s-5)}.svc-text{display:contents}.svc-text .section-head{order:1;margin-bottom:0}.svc-tabs{order:2}.svc-stage{order:3;position:static}.svc-body{order:4;margin-top:0;min-height:0}}
+html[data-theme="light"] .services::before{filter:opacity(.4)}

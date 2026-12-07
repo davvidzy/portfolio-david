@@ -11,7 +11,7 @@ import { setMetalSpeed } from './metal.js';
  */
 const COLS = 14;
 const ACCENT = '#FF7A2F';
-const BG = '#0A0D14';
+const bg = () => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0A0D14'; // the page colour: it follows the theme
 const KEY = 'curtain-from-page';
 const FLASH = 0.1; // seconds a tile stays in the accent colour
 const OVERSHOOT = 240; // px of tiles below the screen: on iPhone Safari the page shows through under the toolbar
@@ -126,7 +126,7 @@ export async function coverCurtain() {
   const tl = gsap.timeline();
   tiles.forEach(({ el: t, c, r }) => {
     const d = delayOf(c, r);
-    tl.fromTo(t, { opacity: 0, backgroundColor: ACCENT }, { opacity: 1, duration: 0.07, ease: 'power1.out' }, d).to(t, { backgroundColor: BG, duration: 0.2, ease: 'power1.inOut' }, d + FLASH * 0.5);
+    tl.fromTo(t, { opacity: 0, backgroundColor: ACCENT }, { opacity: 1, duration: 0.07, ease: 'power1.out' }, d).to(t, { backgroundColor: bg(), duration: 0.2, ease: 'power1.inOut' }, d + FLASH * 0.5);
   });
   // the logo appears as soon as the front passes the middle of the screen
   const middle = tileDelay((COLS - 1) / 2, visibleRows / 2, COLS, visibleRows);

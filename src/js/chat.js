@@ -1,13 +1,14 @@
 import gsap from 'gsap';
 import { MQ, $ } from './lib/motion.js';
 import { askChat, parseReply, isExternal, SESSION_LIMIT } from './lib/chat.js';
+import { t } from './lib/i18n.js';
 
 const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8"/><path d="M2 12h2"/><path d="M20 12h2"/><path class="bot-body" d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path class="bot-eye" d="M9 11v2"/><path class="bot-eye" d="M15 11v2"/><circle class="bot-dot" cx="10" cy="18" r=".5"/><circle class="bot-dot" cx="12" cy="18" r=".5"/><circle class="bot-dot" cx="14" cy="18" r=".5"/></svg>`;
 
 // Ready-made questions shown under the greeting until the visitor asks something.
-const SUGGESTIONS = ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?'];
+const SUGGESTIONS = ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?'].map(t);
 
-const GREETING = 'Oi! Eu sou o Fofo, o estagiário digital deste portfólio. Não sei mexer no Figma sem quebrar os grids, mas sei tudo sobre os projetos, processos e como chamar o dono daqui para conversar. Qual é a sua dúvida?';
+const GREETING = t('Oi! Eu sou o Fofo, o estagiário digital deste portfólio. Não sei mexer no Figma sem quebrar os grids, mas sei tudo sobre os projetos, processos e como chamar o dono daqui para conversar. Qual é a sua dúvida?');
 
 export function initChat() {
   const brand = $('#hdr .brand');
@@ -22,7 +23,7 @@ export function initChat() {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ai-btn';
-  btn.setAttribute('aria-label', 'Abrir chat com o Fofo, assistente do portfólio');
+  btn.setAttribute('aria-label', t('Abrir chat com o Fofo, assistente do portfólio'));
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'ai-island');
   btn.innerHTML = `${BOT_SVG}<span class="ai-label" aria-hidden="true"></span>`;
@@ -34,18 +35,18 @@ export function initChat() {
   island.className = 'ai-island';
   island.hidden = true;
   island.setAttribute('role', 'dialog');
-  island.setAttribute('aria-label', 'Chat com o Fofo');
+  island.setAttribute('aria-label', t('Chat com o Fofo'));
   island.innerHTML = `
     <div class="ai-inner">
       <div class="ai-top">
         <span class="ai-title">${BOT_SVG}<span>Fofo</span></span>
-        <button type="button" class="ai-close" aria-label="Fechar chat"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+        <button type="button" class="ai-close" aria-label="${t('Fechar chat')}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       </div>
       <ol class="ai-log" aria-live="polite"></ol>
       <p class="ai-notify" aria-live="polite"></p>
       <form class="ai-form">
-        <input class="ai-input" name="q" type="text" maxlength="1000" autocomplete="off" placeholder="Pergunte algo..." aria-label="Mensagem" required>
-        <button class="ai-send" type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <input class="ai-input" name="q" type="text" maxlength="1000" autocomplete="off" placeholder="${t('Pergunte algo...')}" aria-label="${t('Mensagem')}" required>
+        <button class="ai-send" type="submit" aria-label="${t('Enviar')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </form>
     </div>`;
   document.body.append(island);
@@ -64,7 +65,7 @@ export function initChat() {
     unread = n;
     badge.textContent = String(n);
     badge.hidden = !n;
-    btn.setAttribute('aria-label', n ? `Abrir chat com o Fofo, ${n} resposta nova` : 'Abrir chat com o Fofo, assistente do portfólio');
+    btn.setAttribute('aria-label', t(n ? `Abrir chat com o Fofo, ${n} resposta nova` : 'Abrir chat com o Fofo, assistente do portfólio'));
   };
   const history = [];
   let open = false;
@@ -85,7 +86,7 @@ export function initChat() {
   const showTyping = () => {
     const li = document.createElement('li');
     li.className = 'ai-msg ai-msg--model is-typing';
-    li.setAttribute('aria-label', 'Fofo está digitando');
+    li.setAttribute('aria-label', t('Fofo está digitando'));
     li.innerHTML = '<span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ai-secs" aria-hidden="true"></span><span class="ai-wait"></span>';
     log.append(li);
     log.scrollTop = log.scrollHeight;
@@ -96,7 +97,7 @@ export function initChat() {
       const s = Math.floor((Date.now() - t0) / 1000);
       if (s >= 5) secs.textContent = `${s}s`;
       if (s >= 15 && !wait.textContent) {
-        wait.textContent = 'Só mais um momento, estou caprichando na resposta...';
+        wait.textContent = t('Só mais um momento, estou caprichando na resposta...');
         log.scrollTop = log.scrollHeight;
       }
     }, 250);
@@ -219,7 +220,7 @@ export function initChat() {
     if (!text || busy) return;
     chips.remove();
     if (asked >= SESSION_LIMIT) {
-      add('model', 'Você chegou ao limite de perguntas desta visita. Para continuar, fale direto com o David no WhatsApp ou pela página de contato.', 'is-error');
+      add('model', t('Você chegou ao limite de perguntas desta visita. Para continuar, fale direto com o David no WhatsApp ou pela página de contato.'), 'is-error');
       return;
     }
     asked++;
@@ -228,7 +229,7 @@ export function initChat() {
     add('user', text);
     history.push({ role: 'user', text });
     const typing = showTyping();
-    const slow = setTimeout(() => (notify.textContent = 'Pode fechar o chat, eu te aviso quando responder.'), 5000);
+    const slow = setTimeout(() => (notify.textContent = t('Pode fechar o chat, eu te aviso quando responder.')), 5000);
     try {
       const reply = await askChat(history);
       typing.remove();
@@ -238,7 +239,7 @@ export function initChat() {
     } catch (err) {
       typing.remove();
       history.pop(); // the unanswered question would confuse the next turn
-      add('model', err.status === 429 ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.' : 'Não consegui responder agora. Tente de novo em instantes.', 'is-error');
+      add('model', t(err.status === 429 ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.' : 'Não consegui responder agora. Tente de novo em instantes.'), 'is-error');
     } finally {
       clearTimeout(slow);
       notify.textContent = '';
@@ -249,8 +250,9 @@ export function initChat() {
 }
 
 /** "Dúvidas?" typed, held, erased, in a loop. Static text when motion is reduced. */
-function typeLabel(el, word = 'Dúvidas?') {
+function typeLabel(el, word = t('Dúvidas?')) {
   if (!el) return;
+  el.style.minWidth = `${word.length}ch`; // the button keeps its width while the word is typed
   if (!matchMedia(MQ.motion).matches) {
     el.textContent = word;
     return;
@@ -286,7 +288,7 @@ function renderReply(li, text) {
           }
         }
         if (node) {
-          node.textContent = p.text;
+          node.textContent = p.href ? t(p.text) : p.text; // link labels ("Portfólio", "WhatsApp"...) are ours; the model's own words stay as they are
           line.append(node);
         } else line.append(p.text);
       }

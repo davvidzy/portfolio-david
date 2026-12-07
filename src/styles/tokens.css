@@ -1,11 +1,18 @@
 :root{
   /* palette 60/30/10: 60% background #0A0D14, 30% surfaces and glow (navy and the blue #4D8DFF), 10% accent #FF7A2F */
   --bg:#0A0D14;--surface:#111826;--surface-2:#182134;
-  --cream:#F2F0EA;--ink:#0A0D14; /* light text on dark, dark text on light or on the accent */
+  color-scheme:dark;
+  /* --cream is the main text colour and --ink its opposite: they swap in the light theme (see the end of this file) */
+  --cream:#F2F0EA;--ink:#0A0D14;
   --fg:var(--cream);--mut:#98A2B3;--soft:#C8CEDA;
   --line:#ffffff24;--faint:#ffffff0d;--grid:#ffffff0b;
   --glow:#4D8DFF;--glow-2:#1A3F8F; /* "Cor 1" blue: the glow behind the page */
-  --ac:#FF7A2F;--ac-base:#FF7A2F;--ac-2:#FF9457;--on-ac:#0A0D14;
+  --ac:#FF7A2F;--ac-base:#FF7A2F;--ac-2:#FF9457;--on-ac:#0A0D14; /* accent as a fill, with the text on it */
+  --ac-text:#FF7A2F;--ac-text-2:#FF9457; /* accent as text colour: darker in the light theme to stay readable */
+  /* translucent layers over the page: from the faintest (t1) to the strongest (t5), and the dimmed text of inactive tabs */
+  --t1:#ffffff0a;--t2:#ffffff14;--t3:#ffffff1f;--t4:#ffffff2e;--t5:#ffffff40;--dim:#ffffff73;
+  --glass:#0a0d1473;--island:#05070cf2;--shadow:#0009; /* header controls, chat window, its drop shadow */
+  --err:#ff9d8a;--err-soft:#ffb38a;--ok:#8fe0b0;
   /* typography: tokens of the design system (see typography.css for which element uses which) */
   --font-sans:"Geist",system-ui,sans-serif;
   --brand:"brand",system-ui,sans-serif; /* logo lockup only, not a text style */
@@ -57,3 +64,19 @@
   --ease:cubic-bezier(.22,.8,.24,1);
 }
 @media(min-width:1001px){:root{--pad-x:calc(var(--gutter) + var(--rail) + var(--rail-gap))}}
+
+/*
+ * Light theme: html[data-theme="light"] (set before the first paint by the script in partials/head.html, switched in header.js).
+ * Warm paper background, navy text, the same blue and orange. Only the tokens change, so the components do not know the theme.
+ */
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F2F0EA;--surface:#FBFAF6;--surface-2:#E4E1D8;
+  --cream:#0A0D14;--ink:#F2F0EA;
+  --mut:#566075;--soft:#323B4D;
+  --line:#0a0d1426;--faint:#0a0d140d;--grid:#0a0d140d;
+  --ac-2:#FF9457;--ac-text:#B63A06;--ac-text-2:#8C2B04;
+  --t1:#0a0d1409;--t2:#0a0d1412;--t3:#0a0d141c;--t4:#0a0d1428;--t5:#0a0d1440;--dim:#0a0d1473;
+  --glass:#ffffffa6;--island:#fbfaf6f2;--shadow:#0a0d1436;
+  --err:#b42318;--err-soft:#b3401a;--ok:#17693e;
+}

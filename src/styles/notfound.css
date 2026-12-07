@@ -4,3 +4,4 @@
 .nf-card{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);text-align:center}
 .nf-text{color:var(--soft)}
 .nf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-3);margin-top:var(--s-3)}
+html[data-theme="light"] .nf::before{filter:opacity(.5)}

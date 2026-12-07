@@ -5,6 +5,7 @@
 .glow--side{inset:0;background:linear-gradient(90deg,#4d8dffe6 0,#3b78e8c4 9%,#2f66d093 20%,#1a3f8f5c 36%,#1a3f8f26 50%,transparent 64%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#0006 22%,#000 62%,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#0006 22%,#000 62%,#000 100%);transition:opacity 1s var(--ease)}
 .glow--core{left:50%;top:50%;width:min(1100px,120vmin);height:min(1100px,120vmin);margin:calc(min(1100px,120vmin)/-2) 0 0 calc(min(1100px,120vmin)/-2);background:radial-gradient(circle,#4d8dff55 0,#2f66d038 28%,#1a3f8f1a 48%,transparent 68%);opacity:0;will-change:transform,opacity;transition:opacity 1s var(--ease)}
 html:not(.js-motion) .glow--core{display:none}
+html[data-theme="light"] .glow{filter:opacity(.4)} /* the blue light is a soft wash on paper */
 .hero-intro{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s-4)}
 .hero-intro h1{color:var(--cream)}
 .hero-sub{max-width:34rem;color:var(--cream)}

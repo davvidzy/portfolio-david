@@ -1,6 +1,7 @@
 import { $, $$ } from './lib/motion.js';
 import { validate, outcomeMessage, web3formsPayload } from './lib/contact-form.js';
 import { WEB3FORMS_KEY } from '../data/contact.js';
+import { t } from './lib/i18n.js';
 
 const ENDPOINT = 'https://api.web3forms.com/submit';
 
@@ -46,7 +47,7 @@ export function initContactForm() {
     const field = form.elements[name];
     const err = $(`#e-${name}`, form);
     if (!field || !err) return;
-    err.textContent = message ?? '';
+    err.textContent = t(message ?? '');
     err.hidden = !message;
     field.setAttribute('aria-invalid', message ? 'true' : 'false');
   };
@@ -69,18 +70,18 @@ export function initContactForm() {
     const first = Object.keys(errors)[0];
     if (first) {
       form.elements[first].focus();
-      status.textContent = 'Confira os campos marcados.';
+      status.textContent = t('Confira os campos marcados.');
       status.dataset.state = 'error';
       return;
     }
     if (button.disabled) return; // already sending
     button.disabled = true;
-    status.textContent = 'Enviando...';
+    status.textContent = t('Enviando...');
     const { ok, status: code } = await send(read(), Date.now() - opened);
     button.disabled = false;
     const out = outcomeMessage(code, ok);
     status.dataset.state = out.state;
-    status.textContent = out.text;
+    status.textContent = t(out.text);
     if (ok) {
       form.reset();
       fields.forEach((f) => delete f.dataset.touched);

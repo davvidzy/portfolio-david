@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { mm, MQ, $, $$ } from './lib/motion.js';
 import { getLenis, scrollToTarget } from './smooth-scroll.js';
+import { t } from './lib/i18n.js';
 
 export function initHeader() {
   const burger = $('#burger');
@@ -13,7 +14,7 @@ export function initHeader() {
 
   const syncAria = () => {
     burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    burger.setAttribute('aria-label', t(open ? 'Fechar menu' : 'Abrir menu'));
   };
 
   function setOpen(next) {

@@ -11,14 +11,14 @@
 /* 01 · summary: two cells */
 .sb-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-6)}
 .sb-stat{display:flex;flex-direction:column;gap:var(--s-3)}
-.sb-big{color:var(--ac)}
+.sb-big{color:var(--ac-text)}
 .sb-cap{color:var(--soft)}
 
 /* 02 · what matters to me: four cells */
 .sb-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-7) var(--s-6)}
 .sb-values article{display:flex;flex-direction:column;gap:var(--s-3)}
-.sb-num{color:var(--ac)}
-.sb-values h2{color:var(--ac)}
+.sb-num{color:var(--ac-text)}
+.sb-values h2{color:var(--ac-text)}
 .sb-values p:last-child{color:var(--soft);max-width:34rem}
 
 @media(max-width:1000px){

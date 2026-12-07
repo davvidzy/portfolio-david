@@ -7,7 +7,7 @@
 .sv-list{display:flex;flex-direction:column}
 .sv-list li{display:grid;grid-template-columns:3rem 1fr;gap:var(--s-3);padding:var(--s-3) 0;border-top:1px solid var(--line);color:var(--cream)}
 .sv-list li:last-child{border-bottom:1px solid var(--line)}
-.sv-list .sb-num{color:var(--ac)}
+.sv-list .sb-num{color:var(--ac-text)}
 @media(max-width:1000px){
   .sv-grid{grid-template-columns:1fr;gap:var(--s-5)}
 }

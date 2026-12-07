@@ -1,11 +1,11 @@
 /* AI chat: bot button next to the logo, opens as a "dynamic island" growing from the button */
 .header-left{display:flex;align-items:center;gap:var(--s-3);justify-self:stretch;min-width:0}
 .header-left .ai-btn{margin-inline:auto} /* desktop: centered between the logo and the nav */
-.ai-btn{position:relative;height:40px;min-width:40px;padding:0 9px;gap:8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--cream);background:#0a0d1473;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:color .5s var(--ease),background .5s var(--ease),opacity .2s}
-.ai-btn:hover{color:var(--ac);background:#ffffff1f}
+.ai-btn{position:relative;height:40px;min-width:40px;padding:0 9px;gap:8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--cream);background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:color .5s var(--ease),background .5s var(--ease),opacity .2s}
+.ai-btn:hover{color:var(--ac-text);background:var(--t3)}
 .ai-btn.is-hidden{opacity:0;pointer-events:none}
 .bot-icon{flex:none}
-.ai-label{min-width:8ch;text-align:left}
+.ai-label{text-align:left}
 .ai-label::after{content:"";display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--ac);animation:ai-caret 1s steps(1) infinite}
 @keyframes ai-caret{50%{opacity:0}}
 .bot-eye,.bot-body{transform-box:fill-box;transform-origin:center}
@@ -26,17 +26,17 @@
 @keyframes bot-dot{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes ai-glow{0%,100%{border-color:var(--line);box-shadow:0 0 0 0 #ff7a2f00}50%{border-color:#ff7a2f8c;box-shadow:0 0 14px -2px #ff7a2f59}}
 
-.ai-island{position:fixed;will-change:transform;touch-action:pan-y;z-index:70;overflow:hidden;background:#05070cf2;border:1px solid var(--line);box-shadow:0 24px 60px #0009;color:var(--cream);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ai-island{position:fixed;will-change:transform;touch-action:pan-y;z-index:70;overflow:hidden;background:var(--island);border:1px solid var(--line);box-shadow:0 24px 60px var(--shadow);color:var(--cream);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .ai-island[hidden]{display:none}
 .ai-inner{position:absolute;inset:0;display:flex;flex-direction:column;min-width:280px}
 .ai-top{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px 18px}
 .ai-title{display:inline-flex;align-items:center;gap:8px}
-.ai-title .bot-icon{color:var(--ac)}
+.ai-title .bot-icon{color:var(--ac-text)}
 .ai-close{width:32px;height:32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);transition:color .3s,background .3s}
-.ai-close:hover{color:var(--cream);background:#ffffff14}
+.ai-close:hover{color:var(--cream);background:var(--t2)}
 .ai-log{flex:1;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:6px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .ai-msg{max-width:85%;padding:9px 13px;border-radius:18px;overflow-wrap:anywhere}
-.ai-msg--model{align-self:flex-start;background:#ffffff12;border-bottom-left-radius:6px}
+.ai-msg--model{align-self:flex-start;background:var(--t2);border-bottom-left-radius:6px}
 .ai-msg--user{align-self:flex-end;background:var(--ac);color:var(--on-ac);border-bottom-right-radius:6px}
 .ai-msg.is-typing{color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:38px}
 .ai-dots{display:inline-flex;gap:4px;align-items:center;height:14px}
@@ -52,9 +52,9 @@
 .ai-msg ul,.ai-msg ol{padding-left:1.2em}
 .ai-msg ul{list-style:disc}
 .ai-msg ol{list-style:decimal}
-.ai-msg.is-error{color:#ffb38a}
+.ai-msg.is-error{color:var(--err-soft)}
 .ai-form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--faint)}
-.ai-input{flex:1;min-width:0;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#ffffff0a;color:var(--cream);font:inherit}
+.ai-input{flex:1;min-width:0;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--t1);color:var(--cream);font:inherit}
 .ai-input:focus{outline:none;border-color:var(--ac)}
 .ai-send{width:42px;height:42px;flex:none;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--ac);color:var(--on-ac);transition:background .3s}
 .ai-send:hover{background:var(--ac-2)}
@@ -64,8 +64,8 @@
   .ai-label{display:none}
 }
 .ai-chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:2px}
-.ai-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#ffffff0a;color:var(--soft);text-align:left;transition:background .3s,color .3s,border-color .3s}
-.ai-chip:hover{background:#ffffff1a;color:var(--cream);border-color:#ffffff40}
+.ai-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--t1);color:var(--soft);text-align:left;transition:background .3s,color .3s,border-color .3s}
+.ai-chip:hover{background:var(--t3);color:var(--cream);border-color:var(--t5)}
 /* entrance: messages, chips and notices slide in softly instead of popping */
 @media(prefers-reduced-motion:no-preference){
   .ai-msg,.ai-chip{animation:ai-in .45s cubic-bezier(.22,1,.36,1) both}
@@ -79,8 +79,8 @@
 }
 @keyframes ai-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
 @keyframes ai-fade{from{opacity:0;transform:translateY(4px)}}
-.ai-link{color:var(--ac);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .3s}
-.ai-link:hover{color:var(--ac-2)}
+.ai-link{color:var(--ac-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .3s}
+.ai-link:hover{color:var(--ac-text-2)}
 .ai-msg--user .ai-link{color:inherit}
 .ai-notify{flex:none;height:1.5em;margin:0;padding:0 18px;color:var(--mut);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
 .ai-notify:empty{opacity:0}

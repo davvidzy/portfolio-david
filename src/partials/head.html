@@ -1,10 +1,21 @@
 <meta name="theme-color" content="#0A0D14">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>html{background:#0A0D14}</style>
+<style>html{background:#0A0D14}html[data-theme=light]{background:#F2F0EA}html.i18n-wait body{visibility:hidden}html.js-failed.i18n-wait body{visibility:visible}</style>
 <script>
   (function () {
     var d = document.documentElement;
+    // saved choices (theme and language), applied before the first paint so nothing flashes
+    try {
+      if (localStorage.getItem('theme') === 'light') {
+        d.dataset.theme = 'light';
+        document.querySelector('meta[name=theme-color]').content = '#F2F0EA';
+      }
+      if (localStorage.getItem('lang') === 'en') {
+        d.lang = 'en';
+        d.classList.add('i18n-wait'); // the text is translated by i18n.js, which lifts this
+      }
+    } catch (e) {}
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-motion');
     setTimeout(function () { if (!d.dataset.ready) d.classList.add('js-failed'); }, 5000);
   })();
