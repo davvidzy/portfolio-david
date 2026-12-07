@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 740" width="560" height="740">
-  <!-- Placeholder da foto recortada. Troque por public/site/david.png (PNG com fundo transparente) e ajuste o src em site/index.html. -->
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dbe3"/><stop offset="1" stop-color="#aeb4c4"/></linearGradient></defs>
-  <path d="M0 740C0 570 90 470 205 440L355 440C470 470 560 570 560 740Z" fill="url(#g)" stroke="#0A0D14" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <rect x="228" y="318" width="104" height="130" fill="#c3c8d5"/>
-  <ellipse cx="280" cy="200" rx="108" ry="136" fill="url(#g)" stroke="#0A0D14" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <text x="280" y="570" text-anchor="middle" font-family="monospace" font-size="14" fill="#0A0D14">FOTO RECORTADA (PNG)</text>
-</svg>

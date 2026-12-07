@@ -28,15 +28,14 @@
 
   <!-- 1. HERO -->
   <section class="s-sec s-hero" id="hero" aria-labelledby="hero-title">
-    <div class="fx" style="--x:14%;--y:72%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <canvas class="s-ascii" id="s-ascii" aria-hidden="true"></canvas>
+    <canvas class="s-ink" id="s-ink" aria-hidden="true"></canvas>
     <div class="s-name" aria-hidden="true">
       <div class="s-track">
-        <div class="s-set"><span>DAVID</span><span class="is-out">DAVID</span><span>DAVID</span><span class="is-out">DAVID</span></div>
-        <div class="s-set"><span>DAVID</span><span class="is-out">DAVID</span><span>DAVID</span><span class="is-out">DAVID</span></div>
+        <div class="s-set"><span>DAVID</span><span>DAVID</span><span>DAVID</span><span>DAVID</span></div>
+        <div class="s-set"><span>DAVID</span><span>DAVID</span><span>DAVID</span><span>DAVID</span></div>
       </div>
     </div>
-    <div class="s-photo"><img src="/site/david-recorte.svg" alt="" width="560" height="740" fetchpriority="high"></div>
+    <div class="s-photo"><img src="/site/david.webp" alt="David, designer e desenvolvedor de sites" width="1198" height="1392" fetchpriority="high"></div>
     <div class="s-hero-fade" aria-hidden="true"></div>
     <div class="s-hero-in">
       <h1 id="hero-title" data-s-in>Sites e landing pages que fazem sua empresa vender mais.</h1>
@@ -48,19 +47,24 @@
     <div class="s-scroll" aria-hidden="true"><span></span></div>
   </section>
 
-  <!-- 5. CONCEITO -->
+  <!-- 2. CONCEITO -->
   <section class="s-sec s-concept" aria-label="Conceito">
     <div class="fx" style="--x:88%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap">
-      <p class="s-big" id="s-big">Site bonito não basta. Eu crio sites que apresentam sua empresa, atraem o cliente certo e fazem ele chamar no WhatsApp.</p>
+      <p class="s-big" id="s-big">“Site bonito não basta. Eu crio sites que apresentam sua empresa, atraem o cliente certo e fazem ele chamar no WhatsApp.”</p>
     </div>
   </section>
 
-  <!-- 2. PROJETOS -->
+  <!-- 3. PROJETOS -->
   <section class="s-sec s-work" id="projetos" aria-labelledby="work-title">
     <div class="fx" style="--x:50%;--y:46%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap"><h2 class="s-h2" id="work-title" data-split>Sites reais.</h2></div>
+    <div class="wrap s-head">
+      <h2 class="s-h2" id="work-title" data-split>Sites reais.</h2>
+      <p class="s-sub" data-reveal>Alguns dos sites que criei para clientes. Clique em um para ver o projeto completo.</p>
+    </div>
     <div class="s-stage" id="s-stage">
+      <button type="button" class="s-arrow s-prev" id="s-prev" aria-label="Projeto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="s-arrow s-next" id="s-next" aria-label="Próximo projeto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="s-lap" id="s-lap">
         <div class="s-tilt" id="s-tilt">
           <div class="s-rot" id="s-rot">
@@ -70,7 +74,7 @@
               <span class="s-glass" aria-hidden="true"></span>
               <div class="s-back" aria-hidden="true"><svg viewBox="0 0 172 170"><use href="#dmark-flat"/></svg></div>
             </div>
-            <div class="s-base"><span class="s-keys"></span><span class="s-pad"></span></div>
+            <div class="s-base"><span class="s-lip"></span></div>
           </div>
         </div>
       </div>
@@ -78,7 +82,8 @@
     <div class="wrap s-work-meta">
       <div class="s-work-title">
         <h3 id="s-pname"></h3>
-        <p id="s-ptag"></p>
+        <p class="s-pdesc2" id="s-pdesc"></p>
+        <p class="s-ptag" id="s-ptag"></p>
       </div>
       <div class="s-work-row">
         <div class="s-thumbs" id="s-thumbs" role="tablist" aria-label="Projetos"></div>
@@ -87,12 +92,14 @@
     </div>
   </section>
 
-  <!-- 3. SERVIÇOS -->
+  <!-- 4. O QUE EU FAÇO -->
   <section class="s-sec s-svc" id="servicos" aria-labelledby="svc-title">
     <div class="fx" style="--x:84%;--y:22%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap">
-      <h2 class="s-h2" id="svc-title" data-split>Entrega de ponta a ponta.</h2>
-      <p class="s-sub" data-reveal>Do primeiro contato até o site no ar e recebendo visitas.</p>
+      <div class="s-head">
+        <h2 class="s-h2" id="svc-title" data-split>O que eu faço.</h2>
+        <p class="s-sub" data-reveal>Cinco serviços para sua empresa aparecer, convencer e vender. Escolha um ou combine.</p>
+      </div>
       <ul class="s-rows">
         <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20landing%20page." target="_blank" rel="noopener"><span class="s-n">01</span><span class="s-t">Landing page</span><span class="s-d">Uma página focada em uma única oferta.</span><span class="mi mi--lead" aria-hidden="true"><b class="mi__field"><i></i></b><b class="mi__send"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
         <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20site%20institucional." target="_blank" rel="noopener"><span class="s-n">02</span><span class="s-t">Site institucional</span><span class="s-d">A presença completa da sua empresa na internet.</span><span class="mi mi--site" aria-hidden="true"><b class="mi__root"></b><b class="mi__n n1"></b><b class="mi__n n2"></b><b class="mi__n n3"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
@@ -104,11 +111,31 @@
     </div>
   </section>
 
-  <!-- 4. INVESTIMENTO (VALORES FICTÍCIOS: trocar pelos reais antes de publicar) -->
+  <!-- 5. PROCESSO: ENTREGA DE PONTA A PONTA -->
+  <section class="s-sec s-proc" id="processo" aria-labelledby="proc-title">
+    <div class="fx" style="--x:16%;--y:40%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
+    <div class="wrap">
+      <div class="s-head">
+        <h2 class="s-h2" id="proc-title" data-split>Entrega de ponta a ponta.</h2>
+        <p class="s-sub" data-reveal>Você fala com uma pessoa só, do primeiro contato até o site no ar.</p>
+      </div>
+      <ol class="s-proc-grid">
+        <li data-reveal><span class="s-n">01</span><span class="mi mi--lead" aria-hidden="true"><b class="mi__field"><i></i></b><b class="mi__send"></b></span><h3>Conversa</h3><p>Entendo seu negócio, seu público e o que o site precisa fazer por você.</p></li>
+        <li data-reveal><span class="s-n">02</span><span class="mi mi--design" aria-hidden="true"><b class="g1"></b><i class="g2"></i></span><h3>Design</h3><p>Desenho as telas com a identidade da sua empresa, antes de escrever uma linha de código.</p></li>
+        <li data-reveal><span class="s-n">03</span><span class="mi mi--blocks" aria-hidden="true"><b class="k1"></b><b class="k2"></b><b class="k3"></b></span><h3>Desenvolvimento</h3><p>Site rápido, responsivo e pronto para ser encontrado no Google.</p></li>
+        <li data-reveal><span class="s-n">04</span><span class="mi mi--done" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="19"/><path d="M14 25l7 7 14-15"/></svg></span><h3>No ar</h3><p>Publico o site, configuro domínio e WhatsApp e acompanho os primeiros dias.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. INVESTIMENTO (VALORES FICTÍCIOS: trocar pelos reais antes de publicar) -->
   <section class="s-sec s-plans" id="investimento" aria-labelledby="plans-title">
     <div class="fx" style="--x:10%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap">
-      <h2 class="s-h2" id="plans-title" data-split>Planos e valores.</h2>
+      <div class="s-head">
+        <h2 class="s-h2" id="plans-title" data-split>Planos e valores.</h2>
+        <p class="s-sub" data-reveal>Três formatos para começar. O valor final depende do que o seu projeto precisa.</p>
+      </div>
       <div class="s-plan-grid">
         <article class="s-plan" data-reveal>
           <h3>Landing page</h3>
@@ -145,7 +172,7 @@
     </div>
   </section>
 
-  <!-- 6. ECOSSISTEMA -->
+  <!-- 7. ECOSSISTEMA -->
   <section class="s-sec s-eco" id="ecossistema" aria-labelledby="eco-title">
     <div class="fx" style="--x:78%;--y:46%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap s-eco-grid">
@@ -170,14 +197,13 @@
     </div>
   </section>
 
-  <!-- 7. RESPONSIVO -->
+  <!-- 8. RESPONSIVO -->
   <section class="s-sec s-resp" aria-labelledby="resp-title">
     <div class="fx" style="--x:76%;--y:54%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap s-resp-grid">
       <div class="s-resp-copy">
-        <p class="s-3" aria-hidden="true">3</p>
-        <h2 class="s-resp-h" id="resp-title">telas, uma página</h2>
-        <p class="s-sub" data-reveal>Boa parte dos clientes vai abrir seu site pelo celular. Por isso cada página é desenhada para as três telas ao mesmo tempo, sem nada quebrado.</p>
+        <h2 class="s-h2" id="resp-title" data-split>Uma página, três telas.</h2>
+        <p class="s-sub" data-reveal>Boa parte dos clientes vai abrir seu site pelo celular. Por isso cada página é desenhada para desktop, tablet e celular ao mesmo tempo, sem nada quebrado.</p>
         <div class="s-chips" aria-hidden="true"><span>Desktop</span><span>Tablet</span><span>Celular</span></div>
       </div>
       <div class="rd" role="img" aria-label="Animação: a mesma página se adaptando a desktop, tablet e celular">

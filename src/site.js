@@ -3,21 +3,22 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bootPage } from './js/common.js';
 import { mm, MQ, $, $$ } from './js/lib/motion.js';
 import { createViewCursor } from './js/lib/cursor.js';
-import { initAscii } from './js/lib/ascii.js';
+import { initInkRidges } from './js/lib/ink-ridges.js';
 import projects from './data/projects.json';
 
-const sites = projects.filter((p) => p.category === 'websites' && p.media?.src);
+// o notebook mostra sites; o Marginal entra pelo tema (dashboard web) com uma tela de 16:9
+const COVER = { marginal: '/projetos/marginal/frame-126.jpg' };
+const KIND = { websites: 'Site', dashboards: 'Dashboard' };
+const sites = projects
+  .filter((p) => (p.category === 'websites' || p.slug === 'marginal') && (COVER[p.slug] || p.media?.src))
+  .map((p) => ({ ...p, cover: COVER[p.slug] || p.media.src }));
 
-/** Hero: letras ASCII na luz, o nome entra e reage ao scroll e ao mouse. */
+/** Hero: paisagem em nanquim no fundo, o nome passando atrás e a foto com parallax. */
 function initHero(entrance) {
-  const canvas = $('#s-ascii');
-  if (canvas) {
-    const lobes = [
-      { x: 0.14, y: 0.72, rx: 0.34, ry: 0.5, k: 1 },
-      { x: 0.84, y: 0.1, rx: 0.3, ry: 0.32, k: 0.7 },
-    ];
-    mm.add(MQ.motion, () => initAscii(canvas, { lobes }));
-    mm.add(MQ.reduce, () => initAscii(canvas, { lobes, reduced: true }));
+  const hero = $('#hero');
+  const canvas = $('#s-ink');
+  if (hero && canvas) {
+    initInkRidges(hero, canvas, { seed: 7, layers: 4, horizon: 0.58, sunColor: '#FF7A2F', sunPosition: [0.82, 0.74], sunSize: 0.075, paintIn: 2600, birds: 4 });
   }
   mm.add(MQ.motion, () => {
     entrance.started.then(() => {
@@ -53,7 +54,7 @@ function initWork() {
   strip.innerHTML = sites
     .map(
       (p, g) =>
-        `<div class="s-card" data-g="${g}"><a href="/${p.slug}" tabindex="${g === 0 ? 0 : -1}" aria-label="Abrir ${p.title}"><img src="${p.media.src}" alt="${g === 0 ? p.title : ''}" decoding="async" draggable="false" style="animation-delay:${-(g % 4) * 2.2}s"></a></div>`
+        `<div class="s-card" data-g="${g}"><a href="/${p.slug}" tabindex="${g === 0 ? 0 : -1}" aria-label="Abrir ${p.title}"><img src="${p.cover}" alt="${g === 0 ? p.title : ''}" decoding="async" draggable="false" style="animation-delay:${-(g % 4) * 2.2}s"></a></div>`
     )
     .join('');
   const cards = $$('.s-card', strip);
@@ -67,25 +68,30 @@ function initWork() {
 
   thumbs.style.setProperty('--ms', `${DUR}ms`);
   thumbs.innerHTML = sites
-    .map((p, g) => `<button type="button" class="s-thumb" role="tab" aria-selected="${g === 0}" aria-label="${p.title}" data-g="${g}"><img src="${p.media.src}" alt="" loading="lazy" decoding="async" draggable="false"></button>`)
+    .map((p, g) => `<button type="button" class="s-thumb" role="tab" aria-selected="${g === 0}" aria-label="${p.title}" data-g="${g}"><img src="${p.cover}" alt="" loading="lazy" decoding="async" draggable="false"></button>`)
     .join('');
   const tabs = $$('.s-thumb', thumbs);
 
+  // posição de cada site em relação ao ativo; só o do centro aparece na tela, os outros esperam fora dela
+  const pos = cards.map(() => null);
   const layout = () => {
     cards.forEach((c, g) => {
       const p = ((((g - i + n / 2) % n) + n) % n) - n / 2;
-      const a = Math.abs(p);
+      // quem dá a volta na fila reaparece do outro lado sem cruzar a tela
+      const jump = pos[g] !== null && Math.abs(p - pos[g]) > n / 2;
+      pos[g] = p;
+      c.classList.toggle('is-jump', jump);
       c.style.setProperty('--d', p);
-      c.style.setProperty('--sc', a === 0 ? 1 : a === 1 ? 0.86 : 0.72);
-      c.style.setProperty('--op', a === 0 ? 1 : a === 1 ? 0.6 : a === 2 ? 0.25 : 0);
-      c.setAttribute('aria-hidden', String(a > 1));
-      $('a', c).tabIndex = a === 0 ? 0 : -1;
+      if (jump) requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('is-jump')));
+      c.setAttribute('aria-hidden', String(p !== 0));
+      $('a', c).tabIndex = p === 0 ? 0 : -1;
     });
   };
   const sync = () => {
     const cur = sites[i];
     $('#s-pname').textContent = cur.title;
-    $('#s-ptag').textContent = `Site · ${cur.year}`;
+    $('#s-pdesc').textContent = cur.description || '';
+    $('#s-ptag').textContent = `${KIND[cur.category] || 'Projeto'} · ${cur.year}`;
     tabs.forEach((b, g) => {
       b.setAttribute('aria-selected', String(g === i));
       b.classList.toggle('is-run', g === i && inView && !userStopped && !matchMedia(MQ.reduce).matches);
@@ -102,6 +108,14 @@ function initWork() {
     sync();
   };
 
+  $('#s-prev').addEventListener('click', () => {
+    go(i - 1);
+    loop();
+  });
+  $('#s-next').addEventListener('click', () => {
+    go(i + 1);
+    loop();
+  });
   thumbs.addEventListener('click', (e) => {
     const b = e.target.closest('.s-thumb');
     if (!b) return;
