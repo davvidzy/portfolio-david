@@ -26,9 +26,9 @@ test('texts with a number or a name inside are translated by pattern', () => {
 // Texts that are already English or are names: no entry needed.
 const SAME = new Set([
   'David', 'avid', '.', 'Instagram', 'LinkedIn', 'WhatsApp', 'Figma', 'Websites', 'Apps', 'Dashboards', 'Website', 'App', 'Dashboard', 'E-mail', 'Email',
-  'Home page - Desktop', 'Homepages', 'Product Design', 'Web Development', 'UX/UI Design', 'Web Developlment', 'Cota Arquitetura', 'Veio Marmoraria', 'Veio',
+  'Home page - Desktop', 'Homepages', 'Product Design', 'Web Development', 'UX/UI Design', 'Cota Arquitetura', 'Veio Marmoraria', 'Veio',
   'Velo', 'Gisele', 'Marginal', 'Forge Academy', 'Brasília, DF', 'Portfolio', 'Gisele Souza', 'Senior Product Designer · Minsait', 'contato@davidanchieta.com',
-  'Gisele Anchieta', '© 2026 David Anchieta', 'Framer', '03 / Design', 'Design', 'Anchieta', 'UX/UI · Product Design · Web Development', '03 / Chat', '04 / Cookies', 'Vite', 'GSAP', 'HTML', 'Vercel', 'GitHub', 'Git', 'npm', 'Astro', 'Tailwind CSS',
+  'Gisele Anchieta', '© 2026 David Anchieta', 'Framer', 'Português', 'English', '03 / Design', 'Design', 'Anchieta', 'UX/UI · Product Design · Web Development', '03 / Chat', '04 / Cookies', 'Vite', 'GSAP', 'HTML', 'Vercel', 'GitHub', 'Git', 'npm', 'Astro', 'Tailwind CSS',
 ]);
 const covered = (s) => {
   const k = squash(s);

@@ -14,7 +14,7 @@ import { initMetal } from './metal.js';
 import { initFooter } from './sections/footer.js';
 import { initCookie } from './cookie.js';
 import { revealLines, revealFades } from './lib/reveal.js';
-import { translateDOM, initLangToggle } from './lib/i18n.js';
+import { translateDOM, initLangSelect } from './lib/i18n.js';
 import { initThemeSwitch } from './lib/theme.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
@@ -26,7 +26,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 export async function bootPage(setup) {
   translateDOM(); // English mode: swap the text first, so nothing below ever sees the Portuguese
   initThemeSwitch();
-  initLangToggle();
+  initLangSelect();
   initMetal();
   initCurtain(); // first, so the dark screen and logo are up before anything else runs
   let ready;

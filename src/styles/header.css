@@ -22,9 +22,18 @@ html.theme-fade *:not(.ts-thumb),html.theme-fade *::before,html.theme-fade *::af
 .menu-extra{display:none}
 .burger{display:none;justify-self:end;width:44px;height:44px;align-items:center;justify-content:center}
 .social-rail{position:fixed;left:var(--gutter);top:50%;transform:translateY(-50%);z-index:50;display:none;flex-direction:column;gap:var(--s-3);color:var(--cream);transition:opacity .8s var(--ease),visibility .8s}
-.social-rail :is(a,button){width:var(--rail);height:var(--rail);background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
-.social-rail :is(a,button):hover{background:var(--t3);color:var(--ac-text)}
+.social-rail>:is(a,button),.social-rail .lang-btn{width:var(--rail);height:var(--rail);background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
+.social-rail>:is(a,button):hover,.social-rail .lang-btn:hover{background:var(--t3);color:var(--ac-text)}
 @media(min-width:1001px){.social-rail{display:flex}}
+/* language select: the translate button opens a small list (lang.js behaviour in i18n.js) */
+.lang-select{position:relative}
+.lang-select .lang-btn{display:flex;align-items:center;justify-content:center}
+.lang-menu{position:absolute;z-index:5;left:calc(100% + var(--s-2));top:50%;transform:translateY(-50%);min-width:9.5rem;padding:var(--s-1);background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px var(--shadow)}
+.lang-menu[hidden]{display:none}
+.lang-menu li{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);height:40px;padding:0 var(--s-3);color:var(--cream);cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease)}
+.lang-menu li:hover,.lang-menu li:focus-visible{background:var(--t3);outline:0}
+.lang-menu li[aria-selected="true"]{color:var(--ac-text)}
+.lang-menu li[aria-selected="true"]::after{content:"";width:6px;height:10px;margin-right:2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
 @media(max-width:1000px){
   .site-header{grid-template-columns:1fr auto}
   .header-cta{display:none}
@@ -34,8 +43,9 @@ html.theme-fade *:not(.ts-thumb),html.theme-fade *::before,html.theme-fade *::af
   .main-nav>a:last-of-type{border-bottom:1px solid var(--line)}
   .menu-extra{display:flex;flex-direction:column;gap:var(--s-4);margin-top:var(--s-5)}
   .menu-social{display:flex;gap:var(--s-3)}
-  .menu-social :is(a,button){width:52px;height:52px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
-  .menu-social :is(a,button):hover{background:var(--t3);color:var(--ac-text)}
+  .menu-social .lang-menu{left:0;top:auto;bottom:calc(100% + var(--s-2));transform:none}
+  .menu-social>a,.menu-social .lang-btn{width:52px;height:52px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .5s var(--ease),color .5s var(--ease)}
+  .menu-social>a:hover,.menu-social .lang-btn:hover{background:var(--t3);color:var(--ac-text)}
   .menu-cta{width:100%;height:54px}
   body.menu .main-nav{visibility:visible}
   body.menu{overflow:hidden}

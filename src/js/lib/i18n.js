@@ -65,22 +65,55 @@ export function translateDOM(root = document.body) {
   html.classList.remove('i18n-wait');
 }
 
+const LANGS = { pt: 'Português', en: 'English' };
+
 /**
- * Wires every [data-lang-toggle]: it offers the other language (named in that language) and, on click, saves
- * the choice and reloads.
+ * Wires every [data-lang-select]: the button opens a list of languages (Português, English). Picking the other
+ * one saves the choice and reloads. Arrow keys move, Enter picks, Escape closes.
  */
-export function initLangToggle() {
-  const to = getLang() === 'en' ? 'pt' : 'en';
-  const label = to === 'en' ? 'English' : 'Português';
-  document.querySelectorAll('[data-lang-toggle]').forEach((b) => {
-    b.setAttribute('aria-label', label);
-    b.title = label;
-    b.lang = to;
-    b.addEventListener('click', () => {
-      try {
-        localStorage.setItem(KEY, to);
-      } catch {}
-      location.reload();
+export function initLangSelect() {
+  const current = getLang();
+  const selects = [...document.querySelectorAll('[data-lang-select]')];
+  const closeAll = () =>
+    selects.forEach((s) => {
+      s.querySelector('.lang-menu').hidden = true;
+      s.querySelector('.lang-btn').setAttribute('aria-expanded', 'false');
     });
+  const pick = (lang) => {
+    if (lang === current) return closeAll();
+    try {
+      localStorage.setItem(KEY, lang);
+    } catch {}
+    location.reload();
+  };
+  for (const sel of selects) {
+    const btn = sel.querySelector('.lang-btn');
+    const menu = sel.querySelector('.lang-menu');
+    const items = [...menu.querySelectorAll('[role=option]')];
+    btn.setAttribute('aria-label', `Idioma / Language: ${LANGS[current]}`);
+    items.forEach((li) => li.setAttribute('aria-selected', String(li.dataset.lang === current)));
+    const open = () => {
+      closeAll();
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      (items.find((li) => li.dataset.lang === current) ?? items[0]).focus();
+    };
+    btn.addEventListener('click', () => (menu.hidden ? open() : closeAll()));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') (e.preventDefault(), open());
+    });
+    items.forEach((li, i) => {
+      li.addEventListener('click', () => pick(li.dataset.lang));
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), pick(li.dataset.lang));
+        else if (e.key === 'ArrowDown') (e.preventDefault(), items[(i + 1) % items.length].focus());
+        else if (e.key === 'ArrowUp') (e.preventDefault(), items[(i - 1 + items.length) % items.length].focus());
+        else if (e.key === 'Escape') (e.stopPropagation(), closeAll(), btn.focus());
+        else if (e.key === 'Tab') closeAll();
+      });
+    });
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('[data-lang-select]')) closeAll();
   });
 }
