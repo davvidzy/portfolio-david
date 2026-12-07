@@ -9,8 +9,7 @@ export const SITE_SERVICES = [
     description: 'Uma página focada em uma única oferta, pensada para receber anúncios e levar a pessoa a uma ação: pedir orçamento, chamar no WhatsApp ou comprar.',
     deliverables: ['Adaptada ao celular', 'Estrutura para converter', 'WhatsApp e formulário', 'Publicação e domínio'],
     message: 'Oi, David! Quero um orçamento de landing page.',
-    project: null,
-    placeholder: 'Adicionar aqui uma landing page de exemplo',
+    project: 'neuraldesk',
   },
   {
     id: 'site-institucional',
