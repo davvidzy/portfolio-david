@@ -1,10 +1,18 @@
-// Dados compartilhados das páginas /site: capas dos projetos e quais entram.
-// O notebook mostra sites; o Marginal entra pelo tema (dashboard web) com uma tela de 16:9.
-export const COVER = { marginal: '/projetos/marginal/frame-126.jpg' };
+// Dados compartilhados das páginas /site: quais projetos entram, em que ordem, o nome e a etiqueta de cada um.
+// Só sites (o Marginal é um painel B2B e não é o que esse visitante compra). A etiqueta diz se o site é de uma empresa real ou autoral.
 export const KIND = { websites: 'Site', dashboards: 'Dashboard', apps: 'App' };
 
-/** Projetos que aparecem nas páginas /site, cada um com a imagem de capa (`cover`). */
+/** Ordem, nome na vitrine e etiqueta. Projeto que não está aqui não entra em /site. */
+export const SITE_LIST = [
+  { slug: 'gisele', name: 'Gisele Anchieta', tag: 'Empresa real' },
+  { slug: 'cota-arquitetura', name: 'Cota Arquitetura', tag: 'Empresa real' }, // [confirmar] se não for, use "Autoral"
+  { slug: 'veio-marmoraria', name: 'Veio Marmoraria', tag: 'Empresa real' }, // [confirmar] se não for, use "Autoral"
+  { slug: 'forge-academy', name: 'Forge Academy', tag: 'Autoral' },
+];
+
+/** Projetos que aparecem nas páginas /site, na ordem de SITE_LIST, cada um com a capa (`cover`), o `name` e a `tag`. */
 export const siteProjects = (projects) =>
-  projects
-    .filter((p) => p.slug && (p.category === 'websites' || p.slug === 'marginal') && (COVER[p.slug] || p.media?.src))
-    .map((p) => ({ ...p, cover: COVER[p.slug] || p.media.src }));
+  SITE_LIST.flatMap(({ slug, name, tag }) => {
+    const p = projects.find((x) => x.slug === slug && x.category === 'websites' && x.media?.src);
+    return p ? [{ ...p, cover: p.media.src, name, tag }] : [];
+  });

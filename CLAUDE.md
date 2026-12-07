@@ -14,3 +14,7 @@ O chat chama o Worker `chat-proxy` (repo privado `davvidzy/chatbot-portfolio`, p
 2. Rode `npx wrangler deploy` na pasta do Worker e faça commit/push lá.
 
 Sem isso o chat responde `Forbidden`. A URL do Worker fica em `src/js/lib/chat.js` (`CHAT_URL`); só muda se o Worker mudar.
+
+## Branch do /site
+
+O trabalho da landing `/site` (e das páginas `/site/*`) fica na branch `site-landing`: commit e push lá, não em `main`. O push em `main` publica o site (workflow de deploy). Só vai para `main` quando o David pedir o merge.

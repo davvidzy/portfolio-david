@@ -24,15 +24,15 @@ html:not([data-theme="light"]) .page-site{--fx:77 141 255;--fxl:255 255 255}
 .fx i{position:absolute;inset:-12%;display:block;animation:fx-drift 20s ease-in-out infinite alternate}
 .is-in>.fx i{will-change:transform}
 .fx .g{background:radial-gradient(ellipse 46% 52% at var(--x) var(--y),rgb(var(--fx)/.46),rgb(var(--fx)/0))}
-/* seção redonda: um bloco com o tema oposto ao da página (escuro no claro, claro no escuro), para quebrar o fundo único */
+/* seção redonda: um bloco com o tema oposto ao da página (escuro no claro, claro no escuro), para quebrar o fundo único; o cabeçalho (.is-inverse, ligado em site.js) troca junto enquanto está sobre ela */
 .s-round{margin:clamp(12px,2vw,28px) clamp(8px,1.4vw,20px);border-radius:clamp(28px,4.5vw,64px);background:var(--bg);color:var(--cream)}
-html[data-theme="light"] .s-round{color-scheme:dark;--fx:77 141 255;--fxl:255 255 255;--bg:#0A0D14;--surface:#111826;--surface-2:#182134;--cream:#F2F0EA;--ink:#0A0D14;--mut:#98A2B3;--soft:#C8CEDA;--line:#ffffff24;--faint:#ffffff0d;--ac-text:#FF7A2F;--ac-text-2:#FF9457;--t1:#ffffff0a;--t2:#ffffff14;--t3:#ffffff1f;--t4:#ffffff2e;--t5:#ffffff40;--dim:#ffffff73;--glass:#0a0d1473;--shadow:#0009}
-html:not([data-theme="light"]) .s-round{color-scheme:light;--fx:16 41 92;--fxl:10 13 20;--bg:#F2F0EA;--surface:#FBFAF6;--surface-2:#E4E1D8;--cream:#0A0D14;--ink:#F2F0EA;--mut:#566075;--soft:#323B4D;--line:#0a0d1426;--faint:#0a0d140d;--ac-text:#B63A06;--ac-text-2:#8C2B04;--t1:#0a0d1409;--t2:#0a0d1412;--t3:#0a0d141c;--t4:#0a0d1428;--t5:#0a0d1440;--dim:#0a0d1473;--glass:#ffffffa6;--shadow:#0a0d1436}
+html[data-theme="light"] :is(.s-round,.site-header.is-inverse){color-scheme:dark;--fx:77 141 255;--fxl:255 255 255;--bg:#0A0D14;--surface:#111826;--surface-2:#182134;--cream:#F2F0EA;--ink:#0A0D14;--mut:#98A2B3;--soft:#C8CEDA;--line:#ffffff24;--faint:#ffffff0d;--ac-text:#FF7A2F;--ac-text-2:#FF9457;--t1:#ffffff0a;--t2:#ffffff14;--t3:#ffffff1f;--t4:#ffffff2e;--t5:#ffffff40;--dim:#ffffff73;--glass:#0a0d1473;--shadow:#0009}
+html:not([data-theme="light"]) :is(.s-round,.site-header.is-inverse){color-scheme:light;--fx:16 41 92;--fxl:10 13 20;--bg:#F2F0EA;--surface:#FBFAF6;--surface-2:#E4E1D8;--cream:#0A0D14;--ink:#F2F0EA;--mut:#566075;--soft:#323B4D;--line:#0a0d1426;--faint:#0a0d140d;--ac-text:#B63A06;--ac-text-2:#8C2B04;--t1:#0a0d1409;--t2:#0a0d1412;--t3:#0a0d141c;--t4:#0a0d1428;--t5:#0a0d1440;--dim:#0a0d1473;--glass:#ffffffa6;--shadow:#0a0d1436}
 @keyframes fx-drift{to{transform:translate3d(5%,-4%,0) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.fx i{animation:none}}
 
 .s-h2{font-size:clamp(2.6rem,1.4rem + 5vw,4.75rem);line-height:1.03;letter-spacing:-.045em;font-weight:600;text-wrap:balance}
-.s-sub{margin-top:var(--s-4);max-width:34rem;font-size:clamp(1.05rem,1rem + .3vw,1.25rem);line-height:1.5;color:var(--soft)}
+.s-sub{text-wrap:pretty;margin-top:var(--s-4);max-width:34rem;font-size:clamp(1.05rem,1rem + .3vw,1.25rem);line-height:1.5;color:var(--soft)}
 .s-sec>.wrap,.s-sec>.s-stage{position:relative}
 .s-head{margin-bottom:clamp(64px,8vw,120px)}
 
@@ -51,7 +51,8 @@ html:not([data-theme="light"]) .s-round{color-scheme:light;--fx:16 41 92;--fxl:1
 .s-hero-fade{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(0deg,var(--bg) 8%,color-mix(in srgb,var(--bg) 88%,transparent) 28%,color-mix(in srgb,var(--bg) 50%,transparent) 58%,transparent);pointer-events:none}
 .s-hero-in{position:absolute;z-index:2;left:var(--pad-x);right:var(--pad-x);bottom:clamp(32px,7vh,72px);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-5);flex-wrap:wrap;pointer-events:none}
 .s-hero-in>*{pointer-events:auto}
-.s-hero-in h1{max-width:21ch;font-size:clamp(1.9rem,1.2rem + 2.4vw,3rem);line-height:1.08;letter-spacing:-.035em;font-weight:600}
+.s-tag{margin-bottom:var(--s-3);font-size:var(--text-label-size);line-height:1;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--ac-text)}
+.s-hero-in h1{text-wrap:balance;max-width:21ch;font-size:clamp(1.9rem,1.2rem + 2.4vw,3rem);line-height:1.08;letter-spacing:-.035em;font-weight:600}
 .s-stats{display:flex;gap:clamp(18px,2.6vw,40px);margin:var(--s-4) 0 0;padding:0;list-style:none}
 .s-stats li{display:grid;gap:2px;padding-left:14px;border-left:1px solid var(--line)}
 .s-stats b{font-size:clamp(1.3rem,1rem + .9vw,1.8rem);line-height:1.1;letter-spacing:-.035em;font-weight:600}
@@ -67,6 +68,7 @@ html:not([data-theme="light"]) .s-round{color-scheme:light;--fx:16 41 92;--fxl:1
 
 /* ---------- 2. projetos: notebook 3D (three.js) com os sites na tela ---------- */
 .s-work-title{margin-bottom:var(--s-4);text-align:center}
+.s-work-title small{display:block;margin-top:10px;font-size:var(--text-label-size);line-height:1;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--ac-text)}
 .s-work-title h3{min-height:1.1em;font-size:clamp(2rem,1.2rem + 3.2vw,3.75rem);line-height:1.05;letter-spacing:-.045em;font-weight:600}
 .s-stage{position:relative;width:100%;height:clamp(320px,46vw,660px)}
 .s-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s var(--ease);-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
@@ -80,9 +82,11 @@ html:not([data-theme="light"]) .s-round{color-scheme:light;--fx:16 41 92;--fxl:1
 .s-arrow:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
 .s-prev{left:clamp(12px,3vw,48px)}
 .s-next{right:clamp(12px,3vw,48px)}
+/* o botão de abrir é desenhado na tela do notebook (laptop3d.js); este é o de teclado/leitor de tela e o do modo sem 3D */
 .s-open{position:absolute;right:clamp(12px,3vw,48px);bottom:clamp(6px,2vw,28px);z-index:3;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--on-ac);box-shadow:0 12px 28px -10px color-mix(in srgb,var(--ac) 70%,transparent);transition:background .4s var(--ease),transform .5s var(--ease)}
 .s-open svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .s-open:hover{background:var(--ac-2);transform:translate(3px,-3px)}
+.s-stage:not(.no-3d) .s-open:not(:focus-visible){clip-path:inset(50%)}
 .s-prev:hover{transform:translateX(-4px)}
 .s-next:hover{transform:translateX(4px)}
 .s-work-row{display:flex;justify-content:flex-end;margin-top:var(--s-5)}
@@ -207,7 +211,7 @@ html:not([data-theme="light"]) .s-round{color-scheme:light;--fx:16 41 92;--fxl:1
 .s-q.is-open .s-q-i::after{transform:rotate(0)}
 .s-q-a{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .55s var(--ease),visibility 0s .55s}
 .s-q-a>div{min-height:0;overflow:hidden}
-.s-q-a p{max-width:38rem;margin:0 0 28px 64px;color:var(--soft);line-height:1.6;opacity:0;transform:translateY(-8px);transition:opacity .35s var(--ease),transform .55s var(--ease)}
+.s-q-a p{text-wrap:pretty;max-width:52ch;margin:0 0 28px 64px;color:var(--soft);line-height:1.6;opacity:0;transform:translateY(-8px);transition:opacity .35s var(--ease),transform .55s var(--ease)}
 .s-q.is-open .s-q-a{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .55s var(--ease)}
 .s-q.is-open .s-q-a p{opacity:1;transform:none;transition-delay:.14s}
 
@@ -259,9 +263,9 @@ html:not([data-theme="light"]) .s-round{color-scheme:light;--fx:16 41 92;--fxl:1
   .s-stats b{font-size:clamp(1.15rem,.9rem + 1.4vw,1.6rem)}
   .s-hero-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .page-site .s-hero-cta .button{min-width:0;padding:0 12px}
-  /* a foto inteira, sem corte nas laterais: largura = tela (até 560px), altura pela proporção 1198x1392; sobra céu em cima para o sol e o nome */
-  .s-vis{--pw:min(100vw,560px);position:relative;inset:auto;height:calc(var(--pw)*1.162 + 120px);min-height:0;margin-top:calc(var(--s-5)*-1)}
-  .s-vis::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;z-index:2;background:linear-gradient(180deg,var(--bg) 8%,transparent);pointer-events:none}
+  /* a foto inteira, sem corte nas laterais: largura = tela (até 560px), altura pela proporção 1198x1392; sobra um pouco de céu em cima para o sol e o nome */
+  .s-vis{--pw:min(100vw,560px);position:relative;inset:auto;height:calc(var(--pw)*1.162 + 56px);min-height:0;margin-top:calc(var(--s-5)*-1)}
+  .s-vis::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;z-index:2;background:linear-gradient(180deg,var(--bg) 8%,transparent);pointer-events:none}
   .s-name{height:74%}
   .s-photo{height:auto;bottom:0;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
   .s-photo img{width:var(--pw);height:auto}

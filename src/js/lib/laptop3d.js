@@ -42,6 +42,34 @@ function blob(stops) {
   return t;
 }
 
+/** O botão redondo com a seta, desenhado no canto inferior direito da tela do notebook: mostra que dá para abrir o projeto. */
+function openButton(ctx, w, h) {
+  const r = w * 0.066;
+  const x = w - r * 1.9;
+  const y = h - r * 1.9;
+  ctx.save();
+  ctx.shadowColor = 'rgba(10,13,20,.45)';
+  ctx.shadowBlur = r * 0.5;
+  ctx.shadowOffsetY = r * 0.18;
+  ctx.fillStyle = '#FF7A2F';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#0A0D14';
+  ctx.lineWidth = r * 0.14;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const a = r * 0.36;
+  ctx.beginPath();
+  ctx.moveTo(x - a, y + a);
+  ctx.lineTo(x + a, y - a);
+  ctx.moveTo(x - a, y - a);
+  ctx.lineTo(x + a, y - a);
+  ctx.lineTo(x + a, y + a);
+  ctx.stroke();
+}
+
 /**
  * Os sites do notebook. Cada imagem é cortada uma vez, centralizada, na proporção da tela; a tela do
  * notebook é um canvas 2D que mostra o site do centro; na troca, as telas avulsas ao lado se encaixam nela
@@ -79,6 +107,7 @@ export function createDeck(urls, width) {
     const n = cards.length;
     const c = cards[(((Math.round(deck.pos) % n) + n) % n)];
     if (c.cv) ctx.drawImage(c.cv, 0, 0);
+    openButton(ctx, w, h);
   };
   deck.draw();
   return deck;

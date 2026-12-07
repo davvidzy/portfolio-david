@@ -76,25 +76,31 @@ function initWork() {
   let userStopped = false;
 
   // o título troca em blur: some desfocado, muda o texto e volta nítido
-  const setTitle = (text, first) => {
+  const paintTitle = (cur) => {
+    title.textContent = cur.name;
+    const tag = document.createElement('small');
+    tag.textContent = cur.tag;
+    title.append(tag);
+  };
+  const setTitle = (cur, first) => {
     if (first || reduced()) {
-      title.textContent = text;
+      paintTitle(cur);
       return;
     }
     gsap.killTweensOf(title);
     gsap
       .timeline()
       .to(title, { filter: 'blur(14px)', opacity: 0, y: -6, duration: 0.35, ease: 'power2.in' })
-      .add(() => (title.textContent = text))
+      .add(() => paintTitle(cur))
       .fromTo(title, { y: 6 }, { filter: 'blur(0px)', opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', clearProps: 'filter,transform' });
   };
   const sync = (first) => {
     const cur = sites[i];
-    setTitle(cur.title, first);
+    setTitle(cur, first);
     link.href = `/site/projetos/${cur.slug}`;
-    link.setAttribute('aria-label', `Ver o projeto ${cur.title}`);
+    link.setAttribute('aria-label', `Ver o projeto ${cur.name}`);
     fallback.src = cur.cover;
-    fallback.alt = cur.title;
+    fallback.alt = cur.name;
   };
   const loop = () => {
     clearInterval(timer);
@@ -218,6 +224,31 @@ function initWork() {
   }
 }
 
+/** Cabeçalho: enquanto está sobre uma seção redonda (tema oposto), ele troca para o mesmo tema dela; senão somem o menu e o logo. */
+function initHeaderTheme() {
+  const header = $('#hdr');
+  const rounds = $$('.s-round');
+  if (!header || !rounds.length) return;
+  let queued = false;
+  const probe = () => {
+    queued = false;
+    const y = header.getBoundingClientRect().height / 2; // a linha do meio do cabeçalho
+    const over = rounds.some((r) => {
+      const b = r.getBoundingClientRect();
+      return b.top <= y && b.bottom >= y;
+    });
+    header.classList.toggle('is-inverse', over);
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(probe);
+  };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  probe();
+}
+
 /** Conceito: cada palavra acende conforme o scroll. */
 function initConcept() {
   const p = $('#s-big');
@@ -279,6 +310,7 @@ bootPage((entrance) => {
   initPause();
   initHero(entrance);
   initWork();
+  initHeaderTheme();
   initConcept();
   initEco();
   initFaq();
