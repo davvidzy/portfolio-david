@@ -9,7 +9,8 @@ import { CATEGORIES } from './src/data/projects.js';
 import { createAdminApi } from './scripts/admin-api.mjs';
 import { createSizeReader } from './scripts/image-size.mjs';
 import { siteProjects } from './src/data/site.js';
-import { renderSiteProjects } from './src/js/lib/render-site.js';
+import { renderSiteProjects, renderSiteServices, renderSiteTestimonials } from './src/js/lib/render-site.js';
+import { SITE_SERVICES } from './src/data/site-services.js';
 import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderServicePage, renderTestimonials } from './src/js/lib/render-sections.js';
 
 const DATA = resolve('src/data/projects.json');
@@ -212,6 +213,8 @@ function sectionsPlugin() {
     '<!--SITE_HEADER-->': () => partial('site-header'),
     '<!--SITE_FOOTER-->': () => partial('site-footer'),
     '<!--SITE_PROJECTS-->': () => renderSiteProjects(siteProjects(projects)),
+    '<!--SITE_SERVICES-->': () => renderSiteServices(SITE_SERVICES, siteProjects(projects)),
+    '<!--SITE_TESTIMONIALS-->': () => renderSiteTestimonials(testimonials),
     '<!--FOOTER-->': () => partial('footer').replace('05 / Contato', `${testimonials.length ? '05' : '04'} / Contato`), // the numbering follows the sections that exist
     '<!--COOKIE-->': () => partial('cookie'),
     '<!--SITE_COOKIE-->': () => partial('site-cookie'),

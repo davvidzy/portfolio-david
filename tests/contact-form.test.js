@@ -35,6 +35,8 @@ test('web3forms payload: key, readable subject, reply-to e-mail, message and the
   expect(p.subject).toBe('Contato pelo site: Ana Souza (Design de produto / UX/UI)');
   expect(p.email).toBe('ana@exemplo.com');
   expect(p.empresa).toBe('-');
+  expect(p.investimento).toBe('-'); // opcional
+  expect(web3formsPayload({ ...ok, investimento: 'De R$ 1.000 a R$ 2.500' }, 'KEY').investimento).toBe('De R$ 1.000 a R$ 2.500');
   expect(p.message).toBe('Oi');
   expect(p.botcheck).toBe('');
 });

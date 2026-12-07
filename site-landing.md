@@ -2,7 +2,7 @@
 
 Landing para tráfego pago: vender criação de sites para empresas. Referência de layout e animação: marsdesigner.com.br/portifolio, com a marca própria (Geist, tema claro, papel `#F2F0EA`, tinta `#0A0D14`, laranja `#FF7A2F`).
 
-**Estado:** alterações das rodadas 2 e 3 **sem commit** (o David faz o commit e a linkagem). Segue `noindex,nofollow` e fora do menu até os valores serem reais.
+**Estado:** trabalho na branch `site-landing` (não vai para `main` até o David pedir o merge). Segue `noindex,nofollow` e fora do menu até os valores serem reais.
 
 ## Páginas
 
@@ -28,14 +28,16 @@ Todas usam `src/site.js` e `src/styles/pages/site.css`, o cabeçalho `src/partia
 | `src/js/lib/laptop-math.js` | Contas puras do notebook (testadas em `tests/laptop-math.test.js`) |
 | `public/site/macbook.glb` | Modelo otimizado (525 KB, ~12 mil triângulos; o original tinha 8,5 MB e 143 mil) |
 | `scripts/optimize-macbook.mjs` | Gera o `.glb` acima a partir do original: `node scripts/optimize-macbook.mjs <macbook.glb>` |
-| `src/data/site.js` | Quais projetos entram e as capas (`COVER`) |
-| `src/js/lib/render-site.js` | HTML da grade de `/site/projetos` |
+| `src/data/site.js` | Quais projetos entram, capa, nome, etiqueta e endereço do site (`url`) |
+| `src/data/site-services.js` | Os 5 serviços de `/site/servicos` (id, texto, projeto de exemplo ou placeholder) |
+| `src/js/lib/browser-preview.js` + `preview-math.js` | Janela de pré-visualização do site (dialog + iframe) e as contas de escala (testadas) |
+| `src/js/lib/render-site.js` | HTML da grade de `/site/projetos`, da página de serviços e dos depoimentos |
 | `src/js/lib/ink-ridges.js` | Fundo da hero (WebGL2, MIT). Ganhou `fps`, `maxPixels` e `startOnVisible` |
 | `vite.config.js` | `SITE_PAGES`, marcadores `SITE_HEADER/SITE_FOOTER/SITE_PROJECTS`, entradas do rollup. Sitemap não alterado |
 
 ## Ordem das seções (landing)
 
-Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no ar → Planos → Ecossistema → Responsivo → Perguntas frequentes → Footer.
+Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no ar → Depoimentos → Planos → Ecossistema → Responsivo → Perguntas frequentes → Footer.
 
 ## Decisões
 
@@ -46,8 +48,13 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - Seções redondas (`.s-round`: "Do contato ao site no ar" e "Um site sozinho não traz clientes"): bloco com o tema oposto ao da página (escuro no claro, claro no escuro) por redefinição dos tokens em `html[data-theme] .s-round`.
 - Notebook: a tela avulsa do lado se encaixa na tela do notebook (e sai dela) em vez de sumir/entrar por fora. `panelPose` + `dock`/`dockDepth` em `laptop-math.js`; em `laptop3d.js` a pose de cada tela é a mistura da pose real da tela do notebook (matriz do nó `Screen`) com a pose de vizinho; o canvas da tela só mostra o site mais perto do centro. Botão redondo laranja com seta (`.s-open`) no canto inferior direito do palco abre o projeto (indica que é clicável no celular).
 - /site não linka o site principal: o menu usa `/site#projetos`, `/site#servicos`, `/site/sobre`, `/site/contato`; há `/site/sobre`, `/site/privacidade` e `/site/projetos/<slug>` (mesmo gerador do site principal, `src/templates/projeto-site.html` + `SITE_SCOPE`), o cookie usa `site-cookie.html` e o chat não renderiza links fora de `/site` (`safeHref`). O marcador `__SITE__` vira `` na landing e `/site` nas outras páginas.
-- Copy v2 aplicada (`copy-home-site-v2.md`): hero com etiqueta, números novos, vitrine "Sites que criei" com etiqueta por projeto (`SITE_LIST` em `src/data/site.js`: Gisele Anchieta, Cota, Veio = "Empresa real"; Forge = "Autoral"; Marginal fora). Império Joias e Versátil MF ainda não existem em `projects.json`: entram quando forem cadastrados. Menu: Projetos, Serviços, Planos, Contato (a página `/site/sobre` continua, mas sem link no menu). FAQ com 6 perguntas (a 03, sobre celular, saiu porque a seção "Uma página, três telas" ficou). Seção de depoimentos não entrou: sem depoimentos reais. Cookie na versão A (sem tag de anúncio). Itens `[exemplo]`/`[confirmar]` estão como comentário no HTML e no `SITE_LIST`.
-- Botão de abrir o projeto: desenhado na tela do notebook (canvas, `openButton` em `laptop3d.js`); o `<a id="s-open">` fica só para teclado/leitor de tela e como botão visível no modo sem 3D.
+- Copy v2 aplicada (`copy-home-site-v2.md`): hero com etiqueta, números novos, vitrine "Sites que criei" com etiqueta por projeto (`SITE_LIST` em `src/data/site.js`: Gisele Anchieta, Cota, Veio = "Empresa real"; Forge = "Autoral"; Marginal fora). Império Joias e Versátil MF ainda não existem em `projects.json`: entram quando forem cadastrados. Menu: Projetos, Serviços, Planos, Contato (a página `/site/sobre` continua, mas sem link no menu). FAQ com 6 perguntas (a 03, sobre celular, saiu porque a seção "Uma página, três telas" ficou). Cookie na versão A (sem tag de anúncio). Itens `[exemplo]`/`[confirmar]` estão como comentário no HTML e no `SITE_LIST`.
+- Botão de abrir o projeto: é o `<a id="s-open">` (DOM), posicionado por `--bx/--by/--bd` no canto inferior direito da tela do notebook. `laptop3d.js` projeta esse canto da tela 3D (`emitView` -> `onView`) e o botão nunca troca: ao passar de projeto só as telas avulsas se movem (encaixam na tela do notebook por trás do botão). Fica escondido até o notebook abrir (`is-placed`).
+- Pré-visualização: clicar num projeto (ou no botão) abre um `<dialog>` com o site dentro de um iframe, título, Desktop/Tablet/Celular (1280/768/390 px, reduzidos por `fitScale` se a janela for menor), ↗ para abrir em outra aba e X. Leve de propósito: o módulo só baixa no 1º clique (import dinâmico), o iframe só existe com a janela aberta, o mouse sobre o palco abre a conexão (`preconnect`). Os 4 sites foram conferidos: nenhum bloqueia iframe. Se algum passar a bloquear, o aviso após 9 s manda usar o ↗. Projeto sem endereço cai na página do projeto.
+- `/site/servicos`: opções à esquerda (abas), descrição e exemplo à direita, igual ao site principal. `#id` na URL escolhe o serviço (`landing-page`, `site-institucional`, `pagina-de-vendas`, `e-commerce`, `trafego-pago`); sem hash abre o primeiro. Linhas de serviço da home e o menu "Serviços" levam para lá. Placeholders ("Exemplo a adicionar") em landing page, e-commerce e tráfego pago, onde não há projeto no portfólio: trocar `project: null` por o slug em `site-services.js`.
+- Depoimentos: seção `<!--SITE_TESTIMONIALS-->` com o da Gisele Souza (vem de `src/data/testimonials.js`, o mesmo do site principal).
+- FAQ: só o título e as perguntas (sem descrição e sem botão). Celular: os dois botões de cada grupo ficam na mesma linha.
+- Contato: descrição em 2 linhas, blocos de informação mais juntos, sem o bloco de WhatsApp (o botão grande continua), sem "ou enviar mensagens". Campo "Investimento previsto": até R$ 1 mil, R$ 1 mil a 2,5 mil, R$ 2,5 mil a 5 mil, R$ 5 mil a 10 mil, acima de R$ 10 mil, ainda não sei.
 - Cabeçalho: sobre uma seção redonda ele ganha `.is-inverse` (`initHeaderTheme` em `site.js`) e troca para o tema dela.
 - Todo título de seção tem uma linha de descrição (`.s-head` + `.s-sub`). Sem rótulos acima dos títulos, sem rail social, sem grade de fundo.
 - Hero: texto, números (+20 projetos, páginas que vendem, entrega rápida) e botões (Pedir orçamento em destaque, Ver projetos como secundário) vêm primeiro. No celular a foto, o nome e a paisagem ficam abaixo e aparecem ao rolar; a paisagem só começa a pintar quando entra na tela.

@@ -14,7 +14,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * @param {Record<string, string | boolean | undefined>} data  values by field name:
- *   nome, sobrenome, empresa, email, telefone (optional), tipo, mensagem, aceite
+ *   nome, sobrenome, empresa, email, telefone (optional), tipo, investimento (optional), mensagem, aceite
  * @returns {Record<string, string>}  field name -> error message (empty object when everything is valid)
  */
 export function validate(data) {
@@ -55,6 +55,7 @@ export function web3formsPayload(data, key) {
     empresa: text('empresa') || '-',
     telefone: text('telefone') || '-',
     tipo,
+    investimento: text('investimento') || '-',
     message: text('mensagem'),
     botcheck: '',
   };

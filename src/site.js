@@ -98,6 +98,7 @@ function initWork() {
     const cur = sites[i];
     setTitle(cur, first);
     link.href = `/site/projetos/${cur.slug}`;
+    link.dataset.preview = cur.slug; // abre a janela de pré-visualização (initPreview)
     link.setAttribute('aria-label', `Ver o projeto ${cur.name}`);
     fallback.src = cur.cover;
     fallback.alt = cur.name;
@@ -162,6 +163,16 @@ function initWork() {
   ).observe($('.s-work'));
 
   function bindLaptop() {
+    // o botão de abrir fica preso no canto da tela do notebook (as telas que trocam passam por trás dele)
+    lap.onView = ({ x, y, width, shown }) => {
+      link.style.setProperty('--bx', `${x.toFixed(1)}px`);
+      link.style.setProperty('--by', `${y.toFixed(1)}px`);
+      link.style.setProperty('--bd', `${Math.min(60, Math.max(36, width * 0.13)).toFixed(1)}px`);
+      link.classList.toggle('is-placed', shown);
+    };
+    lap.emitView();
+    stage.addEventListener('pointerenter', () => sites[i].url && import('./js/lib/browser-preview.js').then((m) => m.warm(sites[i].url)), { once: true });
+
     // o notebook abre e gira enquanto a seção sobe na tela; depois balança de leve com o scroll
     mm.add(MQ.motion, () => {
       lap.state.open = 0;
@@ -222,6 +233,59 @@ function initWork() {
       };
     });
   }
+}
+
+/** Clicar num projeto (`data-preview="slug"`) abre a janela de pré-visualização do site dele; o código dela só desce nesse clique. */
+function initPreview() {
+  const bySlug = new Map(sites.map((p) => [p.slug, p]));
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target.closest('[data-preview]');
+      if (!el || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      const site = bySlug.get(el.dataset.preview);
+      if (!site?.url) return; // sem endereço de site: vale o link normal
+      e.preventDefault(); // na fase de captura, antes da cortina de troca de página
+      import('./js/lib/browser-preview.js').then((m) => m.openPreview(site, el));
+    },
+    true
+  );
+}
+
+/** Página /site/servicos: as opções à esquerda, o texto e o exemplo à direita; a âncora (#landing-page) escolhe o serviço. */
+function initServicesPage() {
+  const box = $('#sv-tabs');
+  if (!box) return;
+  const tabs = $$('.sv-tab', box);
+  const panels = $$('.sv-panel');
+  const cards = $$('.sv-card');
+  const hashId = () => decodeURIComponent(location.hash.slice(1));
+  const select = (id, remember) => {
+    const i = Math.max(0, tabs.findIndex((t) => t.dataset.id === id)); // sem âncora (ou uma desconhecida): o primeiro
+    tabs.forEach((t, k) => {
+      t.setAttribute('aria-selected', String(k === i));
+      t.tabIndex = k === i ? 0 : -1;
+    });
+    panels.forEach((p, k) => (p.hidden = k !== i));
+    cards.forEach((c, k) => {
+      c.toggleAttribute('data-active', k === i);
+      c.setAttribute('aria-hidden', String(k !== i));
+      c.tabIndex = k === i ? 0 : -1;
+    });
+    if (remember) history.replaceState(null, '', `#${tabs[i].dataset.id}`);
+  };
+  select(hashId());
+  tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.id, true)));
+  addEventListener('hashchange', () => select(hashId()));
+  box.addEventListener('keydown', (e) => {
+    const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const next = { ArrowDown: cur + 1, ArrowRight: cur + 1, ArrowUp: cur - 1, ArrowLeft: cur - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const k = (next + tabs.length) % tabs.length;
+    select(tabs[k].dataset.id, true);
+    tabs[k].focus();
+  });
 }
 
 /** Cabeçalho: enquanto está sobre uma seção redonda (tema oposto), ele troca para o mesmo tema dela; senão somem o menu e o logo. */
@@ -309,6 +373,8 @@ function initFaq() {
 bootPage((entrance) => {
   initPause();
   initHero(entrance);
+  initPreview();
+  initServicesPage();
   initWork();
   initHeaderTheme();
   initConcept();

@@ -27,6 +27,10 @@ const LOOK = [0, 9.5, 0];
 // centro da tela no espaço da tampa (o quadro do modelo vai de x -15,1 a 14,9 e y 0,7 a 20,7), um pouco à frente dela
 const SCREEN_CENTER = new Vector3(-0.129, 10.707, 0.45);
 const UP = new Vector3(0, 1, 0);
+// onde fica o botão de abrir o projeto, no canto inferior direito da tela (espaço da tampa), e os cantos de baixo para medir a largura dela
+const BTN_POINT = new Vector3(12.4, 3.5, 0.2);
+const EDGE_L = new Vector3(-15.11, 0.71, 0.2);
+const EDGE_R = new Vector3(14.86, 0.71, 0.2);
 
 /** Textura de uma mancha radial (sombra de contato ou luz) desenhada uma vez num canvas pequeno. */
 function blob(stops) {
@@ -40,34 +44,6 @@ function blob(stops) {
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   return t;
-}
-
-/** O botão redondo com a seta, desenhado no canto inferior direito da tela do notebook: mostra que dá para abrir o projeto. */
-function openButton(ctx, w, h) {
-  const r = w * 0.066;
-  const x = w - r * 1.9;
-  const y = h - r * 1.9;
-  ctx.save();
-  ctx.shadowColor = 'rgba(10,13,20,.45)';
-  ctx.shadowBlur = r * 0.5;
-  ctx.shadowOffsetY = r * 0.18;
-  ctx.fillStyle = '#FF7A2F';
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = '#0A0D14';
-  ctx.lineWidth = r * 0.14;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const a = r * 0.36;
-  ctx.beginPath();
-  ctx.moveTo(x - a, y + a);
-  ctx.lineTo(x + a, y - a);
-  ctx.moveTo(x - a, y - a);
-  ctx.lineTo(x + a, y - a);
-  ctx.lineTo(x + a, y + a);
-  ctx.stroke();
 }
 
 /**
@@ -107,7 +83,6 @@ export function createDeck(urls, width) {
     const n = cards.length;
     const c = cards[(((Math.round(deck.pos) % n) + n) % n)];
     if (c.cv) ctx.drawImage(c.cv, 0, 0);
-    openButton(ctx, w, h);
   };
   deck.draw();
   return deck;
@@ -210,6 +185,12 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
   const ss = new Vector3();
   const sc = new Vector3();
   const side = new Vector3();
+  const pt = new Vector3();
+  const pl = new Vector3();
+  const pr = new Vector3();
+  let vw = 1;
+  let vh = 1;
+  let api = null;
   const sideQ = new Quaternion();
   const ray = new Raycaster();
   const ndc = new Vector2();
@@ -218,6 +199,8 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
     const r = host.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width));
     const h = Math.max(1, Math.round(r.height));
+    vw = w;
+    vh = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // quadro largo: cabem as telas dos dois lados; estreito (celular): só o notebook, as telas aparecem nas bordas
@@ -274,8 +257,20 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
     return Math.abs(before - (cur.rotY + cur.rotX + cur.open + cur.wall)) > 1e-5;
   }
 
+  /** Diz à página onde está o canto da tela do notebook (px no quadro) para o botão de abrir ficar preso nele. */
+  function emitView() {
+    if (!api?.onView) return;
+    camera.updateMatrixWorld();
+    const m = screen.matrixWorld;
+    pt.copy(BTN_POINT).applyMatrix4(m).project(camera);
+    pl.copy(EDGE_L).applyMatrix4(m).project(camera);
+    pr.copy(EDGE_R).applyMatrix4(m).project(camera);
+    api.onView({ x: (pt.x * 0.5 + 0.5) * vw, y: (-pt.y * 0.5 + 0.5) * vh, width: Math.abs(pr.x - pl.x) * 0.5 * vw, shown: cur.open > 0.9 });
+  }
+
   function draw() {
     renderer.render(scene, camera);
+    emitView();
   }
 
   function frame(now) {
@@ -301,9 +296,11 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
   size();
   ready = true;
 
-  return {
+  api = {
     state,
     deck,
+    onView: null,
+    emitView,
     /** Vai para o site na posição `to` da fila (já resolvida em relação à posição atual). */
     goTo(to) {
       target = to;
@@ -349,4 +346,5 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
       tex.dispose();
     },
   };
+  return api;
 }

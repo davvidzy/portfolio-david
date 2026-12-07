@@ -33,15 +33,12 @@
     <div class="wrap">
       <div class="s-head">
         <h1 class="s-h1" id="pg-title" data-split>Vamos conversar.</h1>
-        <p class="s-sub" data-reveal>O caminho mais rápido é o WhatsApp. Se preferir, deixe uma mensagem pelo formulário e eu respondo por e-mail ou WhatsApp.</p>
+        <p class="s-sub" data-reveal>O caminho mais rápido é o WhatsApp. Se preferir, deixe uma mensagem pelo formulário.</p>
       </div>
       <div class="s-contact">
         <aside class="ct-info" aria-label="Formas de contato">
-          <a class="button button--primary foot-wa" data-reveal href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20site%20para%20a%20minha%20empresa." target="_blank" rel="noopener"><svg width="24" height="24" aria-hidden="true"><use href="#wa-icon"/></svg>Pedir orçamento</a>
-          <div class="ct-block" data-reveal>
-            <p class="eyebrow">WhatsApp</p>
-            <p class="ct-big">+55 61 99672-7795</p>
-          </div>
+          <a class="button button--primary foot-wa" data-reveal href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20site." target="_blank" rel="noopener"><svg width="24" height="24" aria-hidden="true"><use href="#wa-icon"/></svg>Pedir orçamento</a>
+          
           <div class="ct-block" data-reveal>
             <p class="eyebrow">E-mail</p>
             <a class="ct-big" href="mailto:contato@davidanchieta.com">contato@davidanchieta.com</a>
@@ -53,7 +50,7 @@
         </aside>
 
         <form class="ct-form s-contact-form" id="contact-form" novalidate data-reveal>
-          <h2>Ou envie uma mensagem</h2>
+          
           <p class="ct-note">Campos marcados com * são obrigatórios.</p>
           <div class="ct-row">
             <div class="ct-field">
@@ -96,6 +93,22 @@
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>
             </div>
             <p class="ct-err" id="e-tipo" hidden></p>
+          </div>
+          <div class="ct-field">
+            <label for="f-investimento">Investimento previsto</label>
+            <div class="ct-select">
+              <select id="f-investimento" name="investimento" aria-describedby="e-investimento">
+                <option value="">Selecione uma faixa</option>
+                <option value="Até R$ 1.000">Até R$ 1.000</option>
+                <option value="De R$ 1.000 a R$ 2.500">De R$ 1.000 a R$ 2.500</option>
+                <option value="De R$ 2.500 a R$ 5.000">De R$ 2.500 a R$ 5.000</option>
+                <option value="De R$ 5.000 a R$ 10.000">De R$ 5.000 a R$ 10.000</option>
+                <option value="Acima de R$ 10.000">Acima de R$ 10.000</option>
+                <option value="Ainda não sei">Ainda não sei</option>
+              </select>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>
+            </div>
+            <p class="ct-err" id="e-investimento" hidden></p>
           </div>
           <div class="ct-field">
             <label for="f-mensagem">Mensagem *</label>
