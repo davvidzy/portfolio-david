@@ -46,7 +46,7 @@ export function renderSiteServices(services, sites) {
       return (
         `<button type="button" class="sv-card" data-id="${esc(s.id)}" data-preview="${esc(site.slug)}"${on} aria-label="Ver o site ${esc(site.name)}">` +
         `<span class="sv-img"><img src="${esc(site.cover)}" alt="" width="1280" height="800" loading="lazy" decoding="async"></span>` +
-        `<span class="sv-meta"><b>${esc(site.name)}</b><span>${esc(site.tag)}</span></span><span class="sv-go" aria-hidden="true">↗</span></button>`
+        `<span class="sv-meta"><b>${esc(site.name)}</b></span><span class="sv-go" aria-hidden="true">↗</span></button>`
       );
     })
     .join('');

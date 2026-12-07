@@ -1,5 +1,5 @@
 import { getLenis } from '../smooth-scroll.js';
-import { DEVICES, fitScale } from './preview-math.js';
+import { DEVICES, previewSize } from './preview-math.js';
 
 /**
  * Janela de pré-visualização: um "navegador" dentro da página, com o nome do projeto, três tamanhos de tela
@@ -7,8 +7,8 @@ import { DEVICES, fitScale } from './preview-math.js';
  *  - este arquivo só é baixado no primeiro clique (import dinâmico em site.js);
  *  - o <dialog> é montado uma vez e o <iframe> só existe enquanto a janela está aberta (ao fechar, vai embora);
  *  - o site do projeto só começa a carregar no clique (o `warm` abre a conexão quando o mouse chega perto).
- * O site é desenhado na largura real do tamanho escolhido (1280, 768 ou 390 px) e reduzido por `scale`
- * quando a janela é mais estreita, para o desktop parecer desktop mesmo num celular.
+ * O site é desenhado numa tela do tamanho do aparelho escolhido (largura e altura, ver preview-math.js) e reduzido por `scale`
+ * quando a janela é menor, para o desktop e o tablet parecerem eles mesmos (e o 100vh funcionar) até num celular.
  */
 const ICONS = {
   desktop: '<path d="M3 5h18v11H3zM8 20h8M12 16v4"/>',
@@ -35,7 +35,7 @@ function build() {
   dialog = el(`
     <dialog class="s-bw" aria-label="Pré-visualização do site">
       <div class="s-bw-bar">
-        <div class="s-bw-title"><b></b><small></small></div>
+        <div class="s-bw-title"><b></b></div>
         <div class="s-bw-devs" role="group" aria-label="Tamanho da tela">${tabs}</div>
         <div class="s-bw-end">
           <a class="s-bw-ext" target="_blank" rel="noopener" aria-label="Abrir o site em outra aba" title="Abrir em outra aba"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
@@ -59,15 +59,14 @@ function build() {
   new ResizeObserver(layout).observe(dialog.querySelector('.s-bw-view'));
 }
 
-/** Aplica o tamanho escolhido: largura do site, escala e botões. */
+/** Aplica o tamanho escolhido: tela do site (largura e altura do aparelho), escala e botões. */
 function layout() {
   if (!dialog?.open) return;
   const view = dialog.querySelector('.s-bw-view');
   const frame = dialog.querySelector('.s-bw-frame');
-  const { width } = DEVICES[device];
-  const pad = device === 'desktop' ? 0 : 24;
-  const k = fitScale(view.clientWidth - pad * 2, width);
-  frame.style.setProperty('--w', width);
+  const { k, w, h } = previewSize(device, view.clientWidth, view.clientHeight);
+  frame.style.setProperty('--w', w);
+  frame.style.setProperty('--h', h);
   frame.style.setProperty('--k', k);
   frame.dataset.dev = device;
   dialog.querySelectorAll('[data-dev]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dev === device)));
@@ -120,8 +119,7 @@ export function openPreview(site, from = null) {
   device = matchMedia('(max-width: 700px)').matches ? 'mobile' : 'desktop';
 
   dialog.querySelector('.s-bw-title b').textContent = site.name;
-  dialog.querySelector('.s-bw-title small').textContent = site.tag ?? '';
-  dialog.querySelector('.s-bw-ext').href = site.url;
+    dialog.querySelector('.s-bw-ext').href = site.url;
   const load = dialog.querySelector('.s-bw-load');
   load.textContent = 'Carregando o site…';
   load.hidden = false;

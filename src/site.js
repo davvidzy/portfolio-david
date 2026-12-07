@@ -78,9 +78,6 @@ function initWork() {
   // o título troca em blur: some desfocado, muda o texto e volta nítido
   const paintTitle = (cur) => {
     title.textContent = cur.name;
-    const tag = document.createElement('small');
-    tag.textContent = cur.tag;
-    title.append(tag);
   };
   const setTitle = (cur, first) => {
     if (first || reduced()) {
