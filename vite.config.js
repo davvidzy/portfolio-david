@@ -24,7 +24,7 @@ const SITE = { url: 'https://davidanchieta.com', name: 'David', indexable: true 
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
-const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade'];
+const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', '/site'];
 const TEMPLATE = resolve('src/templates/projeto.html');
 const pageFile = (p) => resolve(p.slug, 'index.html');
 const readSize = createSizeReader();
@@ -91,7 +91,7 @@ function notFoundPlugin() {
     if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
     const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
     if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
-    const known = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    const known = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', '/site', ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
     return !known.includes(path);
   };
   const send = (res, html) => {
@@ -238,6 +238,7 @@ export default defineConfig({
         notfound: resolve('404.html'),
         contato: resolve('contato/index.html'),
         privacidade: resolve('privacidade/index.html'),
+        site: resolve('site/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },
     },
