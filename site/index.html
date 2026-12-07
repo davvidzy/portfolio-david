@@ -29,6 +29,7 @@
   <!-- 1. HERO -->
   <section class="s-sec s-hero" id="hero" aria-labelledby="hero-title">
     <div class="fx" style="--x:14%;--y:72%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
+    <canvas class="s-ascii" id="s-ascii" aria-hidden="true"></canvas>
     <div class="s-name" aria-hidden="true">
       <div class="s-track">
         <div class="s-set"><span>DAVID</span><span class="is-out">DAVID</span><span>DAVID</span><span class="is-out">DAVID</span></div>
@@ -47,17 +48,30 @@
     <div class="s-scroll" aria-hidden="true"><span></span></div>
   </section>
 
+  <!-- 5. CONCEITO -->
+  <section class="s-sec s-concept" aria-label="Conceito">
+    <div class="fx" style="--x:88%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
+    <div class="wrap">
+      <p class="s-big" id="s-big">Site bonito não basta. Eu crio sites que apresentam sua empresa, atraem o cliente certo e fazem ele chamar no WhatsApp.</p>
+    </div>
+  </section>
+
   <!-- 2. PROJETOS -->
   <section class="s-sec s-work" id="projetos" aria-labelledby="work-title">
     <div class="fx" style="--x:50%;--y:46%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap"><h2 class="s-h2" id="work-title">Sites reais.</h2></div>
+    <div class="wrap"><h2 class="s-h2" id="work-title" data-split>Sites reais.</h2></div>
     <div class="s-stage" id="s-stage">
-      <div class="s-side s-side--l" aria-hidden="true"><div class="s-bz"><img id="s-img-l" alt=""></div></div>
-      <div class="s-side s-side--r" aria-hidden="true"><div class="s-bz"><img id="s-img-r" alt=""></div></div>
       <div class="s-lap" id="s-lap">
-        <div class="s-lap-tilt" id="s-tilt">
-          <div class="s-screen"><span class="s-cam"></span><img id="s-img-c" alt=""><span class="s-live"><i></i>Ao vivo</span></div>
-          <div class="s-base"><span class="s-keys"></span><span class="s-pad"></span></div>
+        <div class="s-tilt" id="s-tilt">
+          <div class="s-rot" id="s-rot">
+            <div class="s-lid">
+              <div class="s-strip" id="s-strip"></div>
+              <div class="s-front"><span class="s-cam"></span></div>
+              <span class="s-glass" aria-hidden="true"></span>
+              <div class="s-back" aria-hidden="true"><svg viewBox="0 0 172 170"><use href="#dmark-flat"/></svg></div>
+            </div>
+            <div class="s-base"><span class="s-keys"></span><span class="s-pad"></span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -77,14 +91,14 @@
   <section class="s-sec s-svc" id="servicos" aria-labelledby="svc-title">
     <div class="fx" style="--x:84%;--y:22%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap">
-      <h2 class="s-h2" id="svc-title">Entrega de ponta a ponta.</h2>
-      <p class="s-sub">Do primeiro contato até o site no ar e recebendo visitas.</p>
+      <h2 class="s-h2" id="svc-title" data-split>Entrega de ponta a ponta.</h2>
+      <p class="s-sub" data-reveal>Do primeiro contato até o site no ar e recebendo visitas.</p>
       <ul class="s-rows">
-        <li><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20landing%20page." target="_blank" rel="noopener"><span class="s-n">01</span><span class="s-t">Landing page</span><span class="s-d">Uma página focada em uma única oferta.</span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20site%20institucional." target="_blank" rel="noopener"><span class="s-n">02</span><span class="s-t">Site institucional</span><span class="s-d">A presença completa da sua empresa na internet.</span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20p%C3%A1gina%20de%20vendas." target="_blank" rel="noopener"><span class="s-n">03</span><span class="s-t">Página de vendas</span><span class="s-d">Estrutura pensada para convencer e vender.</span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20e-commerce." target="_blank" rel="noopener"><span class="s-n">04</span><span class="s-t">E-commerce</span><span class="s-d">Loja virtual para vender seus produtos online.</span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20tr%C3%A1fego%20pago." target="_blank" rel="noopener"><span class="s-n">05</span><span class="s-t">Tráfego pago</span><span class="s-d">Anúncios no Google para o site receber visitas.</span><span class="s-go" aria-hidden="true">↗</span></a></li>
+        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20landing%20page." target="_blank" rel="noopener"><span class="s-n">01</span><span class="s-t">Landing page</span><span class="s-d">Uma página focada em uma única oferta.</span><span class="mi mi--lead" aria-hidden="true"><b class="mi__field"><i></i></b><b class="mi__send"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
+        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20site%20institucional." target="_blank" rel="noopener"><span class="s-n">02</span><span class="s-t">Site institucional</span><span class="s-d">A presença completa da sua empresa na internet.</span><span class="mi mi--site" aria-hidden="true"><b class="mi__root"></b><b class="mi__n n1"></b><b class="mi__n n2"></b><b class="mi__n n3"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
+        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20p%C3%A1gina%20de%20vendas." target="_blank" rel="noopener"><span class="s-n">03</span><span class="s-t">Página de vendas</span><span class="s-d">Estrutura pensada para convencer e vender.</span><span class="mi mi--sales" aria-hidden="true"><b class="mi__btn"></b><i class="mi__cursor"></i><em class="mi__pop">+ venda</em></span><span class="s-go" aria-hidden="true">↗</span></a></li>
+        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20e-commerce." target="_blank" rel="noopener"><span class="s-n">04</span><span class="s-t">E-commerce</span><span class="s-d">Loja virtual para vender seus produtos online.</span><span class="mi mi--shop" aria-hidden="true"><b class="p1"></b><b class="p2"></b><b class="p3"></b><em class="mi__pop">+ 1</em></span><span class="s-go" aria-hidden="true">↗</span></a></li>
+        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20tr%C3%A1fego%20pago." target="_blank" rel="noopener"><span class="s-n">05</span><span class="s-t">Tráfego pago</span><span class="s-d">Anúncios no Google para o site receber visitas.</span><span class="mi mi--ads" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b><b class="a4"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
       </ul>
       <a class="button button--primary s-cta" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
     </div>
@@ -94,9 +108,9 @@
   <section class="s-sec s-plans" id="investimento" aria-labelledby="plans-title">
     <div class="fx" style="--x:10%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap">
-      <h2 class="s-h2" id="plans-title">Planos e valores.</h2>
+      <h2 class="s-h2" id="plans-title" data-split>Planos e valores.</h2>
       <div class="s-plan-grid">
-        <article class="s-plan">
+        <article class="s-plan" data-reveal>
           <h3>Landing page</h3>
           <p class="s-from">a partir de</p>
           <p class="s-price">R$ 1.000</p>
@@ -106,7 +120,7 @@
           </ul>
           <a class="button button--soft" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20landing%20page." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
         </article>
-        <article class="s-plan">
+        <article class="s-plan" data-reveal>
           <h3>Site institucional</h3>
           <p class="s-from">a partir de</p>
           <p class="s-price">R$ 2.000</p>
@@ -116,7 +130,7 @@
           </ul>
           <a class="button button--soft" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20site%20institucional." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
         </article>
-        <article class="s-plan">
+        <article class="s-plan" data-reveal>
           <h3>Página de vendas</h3>
           <p class="s-from">a partir de</p>
           <p class="s-price">R$ 3.000</p>
@@ -127,15 +141,7 @@
           <a class="button button--soft" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20p%C3%A1gina%20de%20vendas." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
         </article>
       </div>
-      <p class="s-note">Valores de exemplo. O valor final depende do escopo de cada projeto.</p>
-    </div>
-  </section>
-
-  <!-- 5. CONCEITO -->
-  <section class="s-sec s-concept" aria-label="Conceito">
-    <div class="fx" style="--x:88%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap">
-      <p class="s-big" id="s-big">Site bonito não basta. Eu crio sites que apresentam sua empresa, atraem o cliente certo e fazem ele chamar no WhatsApp.</p>
+      <p class="s-note" data-reveal>Valores de exemplo. O valor final depende do escopo de cada projeto.</p>
     </div>
   </section>
 
@@ -144,9 +150,9 @@
     <div class="fx" style="--x:78%;--y:46%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
     <div class="wrap s-eco-grid">
       <div class="s-eco-copy">
-        <h2 class="s-h2" id="eco-title">Um site sozinho não traz clientes.</h2>
-        <p class="s-sub">Eu cuido do caminho inteiro: do anúncio no Google até o contato chegando no seu WhatsApp. O site é o centro, mas não é a única peça.</p>
-        <div class="s-eco-cta">
+        <h2 class="s-h2" id="eco-title" data-split>Um site sozinho não traz clientes.</h2>
+        <p class="s-sub" data-reveal>Eu cuido do caminho inteiro: do anúncio no Google até o contato chegando no seu WhatsApp. O site é o centro, mas não é a única peça.</p>
+        <div class="s-eco-cta" data-reveal>
           <a class="button button--primary" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20montar%20meu%20projeto." target="_blank" rel="noopener">Montar meu projeto <span aria-hidden="true">→</span></a>
           <span>Orçamento sem compromisso</span>
         </div>
@@ -154,11 +160,11 @@
       <div class="s-eco-steps" id="s-eco-steps">
         <div class="s-line" aria-hidden="true"><span id="s-fill"></span></div>
         <ol>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>01</span><b>Atrair</b></p><p class="s-step-p">Anúncios no Google levam quem já procura o seu serviço.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>02</span><b>Convencer</b></p><p class="s-step-p">Página clara, rápida e feita para a sua oferta.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>03</span><b>Converter</b></p><p class="s-step-p">WhatsApp, formulário e orçamento sem atrito.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>04</span><b>Medir</b></p><p class="s-step-p">Acompanho cliques e contatos para saber o que funciona.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>05</span><b>Melhorar</b></p><p class="s-step-p">Ajustes contínuos com base nos números.</p></li>
+          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>01</span><b>Atrair</b></p><span class="mi mi--ads" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b><b class="a4"></b></span><p class="s-step-p">Anúncios no Google levam quem já procura o seu serviço.</p></li>
+          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>02</span><b>Convencer</b></p><span class="mi mi--blocks" aria-hidden="true"><b class="k1"></b><b class="k2"></b><b class="k3"></b></span><p class="s-step-p">Página clara, rápida e feita para a sua oferta.</p></li>
+          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>03</span><b>Converter</b></p><span class="mi mi--sales" aria-hidden="true"><b class="mi__btn"></b><i class="mi__cursor"></i><em class="mi__pop">+ venda</em></span><p class="s-step-p">WhatsApp, formulário e orçamento sem atrito.</p></li>
+          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>04</span><b>Medir</b></p><span class="mi mi--done" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="19"/><path d="M14 25l7 7 14-15"/></svg></span><p class="s-step-p">Acompanho cliques e contatos para saber o que funciona.</p></li>
+          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>05</span><b>Melhorar</b></p><span class="mi mi--design" aria-hidden="true"><b class="g1"></b><i class="g2"></i></span><p class="s-step-p">Ajustes contínuos com base nos números.</p></li>
         </ol>
       </div>
     </div>
@@ -171,17 +177,25 @@
       <div class="s-resp-copy">
         <p class="s-3" aria-hidden="true">3</p>
         <h2 class="s-resp-h" id="resp-title">telas, uma página</h2>
-        <p class="s-sub">Boa parte dos clientes vai abrir seu site pelo celular. Por isso cada página é desenhada para as três telas ao mesmo tempo, sem nada quebrado.</p>
-        <div class="s-chips" id="s-chips" role="tablist" aria-label="Tamanho da tela">
-          <button type="button" role="tab" data-dev="0" aria-selected="true">Desktop</button>
-          <button type="button" role="tab" data-dev="1" aria-selected="false">Tablet</button>
-          <button type="button" role="tab" data-dev="2" aria-selected="false">Celular</button>
-        </div>
+        <p class="s-sub" data-reveal>Boa parte dos clientes vai abrir seu site pelo celular. Por isso cada página é desenhada para as três telas ao mesmo tempo, sem nada quebrado.</p>
+        <div class="s-chips" aria-hidden="true"><span>Desktop</span><span>Tablet</span><span>Celular</span></div>
       </div>
-      <div class="s-devs" id="s-devs" aria-hidden="true">
-        <div class="s-dev s-dev--d is-on"><div class="s-dbar"><i></i><i></i><i></i></div><div class="s-dbody"><div class="s-nav"><b></b><span><i></i><i></i><i></i></span></div><div class="s-two"><div class="s-lines"><i></i><i></i><u></u><em></em></div><div class="s-img"></div></div><div class="s-cards"><i></i><i></i><i></i></div></div></div>
-        <div class="s-dev s-dev--t"><div class="s-dbody"><div class="s-nav"><b></b><span class="s-burger"></span></div><div class="s-lines"><i></i><i></i><u></u><em></em></div><div class="s-img"></div><div class="s-cards s-cards--2"><i></i><i></i></div></div></div>
-        <div class="s-dev s-dev--m"><div class="s-dbody"><div class="s-nav"><b></b><span class="s-burger"></span></div><div class="s-lines"><i></i><i></i><u></u><em></em></div><div class="s-img"></div><div class="s-cards s-cards--1"><i></i><i></i></div></div></div>
+      <div class="rd" role="img" aria-label="Animação: a mesma página se adaptando a desktop, tablet e celular">
+        <div class="rd__stage" aria-hidden="true">
+          <div class="rd__device">
+            <div class="rd__top"><i></i> <i></i> <i></i></div>
+            <div class="rd__page">
+              <div class="rd__scroll">
+                <div class="rd__nav"><b class="rd__logo"></b><span class="rd__links"><i></i> <i></i> <i></i></span><span class="rd__burger"><i></i> <i></i></span></div>
+                <div class="rd__hero"><div class="rd__copy"><b class="l1"></b><b class="l2"></b><b class="l3"></b><span class="rd__cta"></span></div><div class="rd__img"></div></div>
+                <div class="rd__cards"><div></div><div></div><div></div></div>
+                <div class="rd__band"><b></b><b></b></div>
+                <div class="rd__cards"><div></div><div></div><div></div></div>
+                <div class="rd__foot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

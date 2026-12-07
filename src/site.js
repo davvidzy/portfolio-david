@@ -2,13 +2,23 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bootPage } from './js/common.js';
 import { mm, MQ, $, $$ } from './js/lib/motion.js';
+import { createViewCursor } from './js/lib/cursor.js';
+import { initAscii } from './js/lib/ascii.js';
 import projects from './data/projects.json';
 
-const TAG = { websites: 'Site' };
 const sites = projects.filter((p) => p.category === 'websites' && p.media?.src);
 
-/** Hero: o nome entra e depois reage ao scroll e ao mouse. */
+/** Hero: letras ASCII na luz, o nome entra e reage ao scroll e ao mouse. */
 function initHero(entrance) {
+  const canvas = $('#s-ascii');
+  if (canvas) {
+    const lobes = [
+      { x: 0.14, y: 0.72, rx: 0.34, ry: 0.5, k: 1 },
+      { x: 0.84, y: 0.1, rx: 0.3, ry: 0.32, k: 0.7 },
+    ];
+    mm.add(MQ.motion, () => initAscii(canvas, { lobes }));
+    mm.add(MQ.reduce, () => initAscii(canvas, { lobes, reduced: true }));
+  }
   mm.add(MQ.motion, () => {
     entrance.started.then(() => {
       gsap
@@ -28,75 +38,105 @@ function initHero(entrance) {
   });
 }
 
-/** Projetos: notebook com o site ativo, vizinhos nas laterais, miniaturas logo abaixo. */
+/** Projetos: faixa de sites dentro da tela do notebook (o ativo no centro, os vizinhos nas laterais). */
 function initWork() {
   if (!sites.length) return;
-  const DUR = 5000;
+  const n = sites.length;
+  const DUR = 4800;
+  const strip = $('#s-strip');
   const thumbs = $('#s-thumbs');
-  const imgs = { l: $('#s-img-l'), c: $('#s-img-c'), r: $('#s-img-r') };
   let i = 0;
   let timer;
-  let paused = false;
+  let inView = false;
+  let userStopped = false;
 
-  thumbs.style.setProperty('--dur', `${DUR}ms`);
-  thumbs.innerHTML = sites
+  strip.innerHTML = sites
     .map(
-      (p, k) =>
-        `<button type="button" class="s-thumb" role="tab" aria-selected="${k === 0}" aria-label="${p.title}" data-k="${k}"><img src="${p.media.src}" alt="" loading="lazy" decoding="async"><span class="s-bar"></span></button>`
+      (p, g) =>
+        `<div class="s-card" data-g="${g}"><a href="/${p.slug}" tabindex="${g === 0 ? 0 : -1}" aria-label="Abrir ${p.title}"><img src="${p.media.src}" alt="${g === 0 ? p.title : ''}" decoding="async" draggable="false" style="animation-delay:${-(g % 4) * 2.2}s"></a></div>`
     )
     .join('');
+  const cards = $$('.s-card', strip);
+  // quanto a imagem passa da altura da tela, para o vai-e-volta lento (pan)
+  cards.forEach((c) => {
+    const img = $('img', c);
+    const dist = () => img.style.setProperty('--dist', `${Math.max(0, img.clientHeight - c.clientHeight)}px`);
+    img.complete ? dist() : img.addEventListener('load', dist);
+    addEventListener('resize', dist);
+  });
 
-  const at = (k) => sites[(k + sites.length) % sites.length];
-  const show = (k) => {
-    i = (k + sites.length) % sites.length;
-    const cur = at(i);
-    imgs.c.src = cur.media.src;
-    imgs.c.alt = cur.title;
-    imgs.l.src = at(i - 1).media.src;
-    imgs.r.src = at(i + 1).media.src;
+  thumbs.style.setProperty('--ms', `${DUR}ms`);
+  thumbs.innerHTML = sites
+    .map((p, g) => `<button type="button" class="s-thumb" role="tab" aria-selected="${g === 0}" aria-label="${p.title}" data-g="${g}"><img src="${p.media.src}" alt="" loading="lazy" decoding="async" draggable="false"></button>`)
+    .join('');
+  const tabs = $$('.s-thumb', thumbs);
+
+  const layout = () => {
+    cards.forEach((c, g) => {
+      const p = ((((g - i + n / 2) % n) + n) % n) - n / 2;
+      const a = Math.abs(p);
+      c.style.setProperty('--d', p);
+      c.style.setProperty('--sc', a === 0 ? 1 : a === 1 ? 0.86 : 0.72);
+      c.style.setProperty('--op', a === 0 ? 1 : a === 1 ? 0.6 : a === 2 ? 0.25 : 0);
+      c.setAttribute('aria-hidden', String(a > 1));
+      $('a', c).tabIndex = a === 0 ? 0 : -1;
+    });
+  };
+  const sync = () => {
+    const cur = sites[i];
     $('#s-pname').textContent = cur.title;
-    $('#s-ptag').textContent = `${TAG[cur.category] ?? 'Site'} · ${cur.year}`;
-    $$('.s-thumb', thumbs).forEach((b, n) => {
-      const on = n === i;
-      b.setAttribute('aria-selected', String(on));
-      if (on) {
-        // reinicia a barra de progresso
-        const bar = $('.s-bar', b);
-        bar.style.animation = 'none';
-        void bar.offsetWidth;
-        bar.style.animation = '';
-      }
+    $('#s-ptag').textContent = `Site · ${cur.year}`;
+    tabs.forEach((b, g) => {
+      b.setAttribute('aria-selected', String(g === i));
+      b.classList.toggle('is-run', g === i && inView && !userStopped && !matchMedia(MQ.reduce).matches);
     });
   };
   const loop = () => {
     clearInterval(timer);
-    if (paused || matchMedia(MQ.reduce).matches) return;
-    timer = setInterval(() => show(i + 1), DUR);
+    if (!inView || userStopped || matchMedia(MQ.reduce).matches) return;
+    timer = setInterval(() => go(i + 1), DUR);
   };
+  const go = (k) => {
+    i = ((k % n) + n) % n;
+    layout();
+    sync();
+  };
+
   thumbs.addEventListener('click', (e) => {
     const b = e.target.closest('.s-thumb');
     if (!b) return;
-    show(Number(b.dataset.k));
+    go(Number(b.dataset.g));
     loop();
   });
-  show(0);
+  // clicar num vizinho traz ele para o centro; clicar no do centro abre o projeto
+  strip.addEventListener('click', (e) => {
+    const c = e.target.closest('.s-card');
+    if (!c) return;
+    const g = Number(c.dataset.g);
+    if (g !== i) {
+      e.preventDefault();
+      go(g);
+      loop();
+    }
+  });
 
-  // só roda sozinho enquanto a seção está na tela
-  const stage = $('.s-work');
+  layout();
+  sync();
   new IntersectionObserver(([en]) => {
-    paused = !en.isIntersecting;
-    stage.classList.toggle('s-paused', paused);
+    inView = en.isIntersecting;
+    sync();
     loop();
-  }).observe(stage);
+  }).observe($('.s-work'));
 
   mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
+    // entrada: o notebook abre girando, preso ao scroll (valores da referência)
     const tween = gsap.fromTo(
-      '#s-tilt',
-      { rotationY: -70, rotationX: -22, z: -500, scale: 0.7, opacity: 0.3 },
-      { rotationY: 0, rotationX: 0, z: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '#s-stage', start: 'top 92%', end: 'top 35%', scrub: 0.9 } }
+      '#s-rot',
+      { rotationY: -135, rotationX: -40, z: -700, scale: 0.7 },
+      { rotationY: 0, rotationX: -8, z: 0, scale: 1, ease: 'power2.out', scrollTrigger: { trigger: '#s-stage', start: 'top 92%', end: 'top 30%', scrub: 0.9 } }
     );
-    const ry = gsap.quickTo('#s-lap', 'rotationY', { duration: 1.1, ease: 'power3' });
-    const rx = gsap.quickTo('#s-lap', 'rotationX', { duration: 1.1, ease: 'power3' });
+    const ry = gsap.quickTo('#s-tilt', 'rotationY', { duration: 1.1, ease: 'power3' });
+    const rx = gsap.quickTo('#s-tilt', 'rotationX', { duration: 1.1, ease: 'power3' });
     const move = (e) => {
       ry((e.clientX / innerWidth - 0.5) * 8);
       rx((e.clientY / innerHeight - 0.5) * -4);
@@ -106,8 +146,23 @@ function initWork() {
       removeEventListener('pointermove', move);
       tween.scrollTrigger?.kill();
       tween.kill();
-      gsap.set(['#s-tilt', '#s-lap'], { clearProps: 'all' });
+      gsap.set(['#s-rot', '#s-tilt'], { clearProps: 'transform' });
     };
+  });
+
+  // cursor "Ver" sobre o site do centro
+  mm.add(`${MQ.motion} and (hover: hover)`, () => {
+    const cursor = createViewCursor();
+    const over = (e) => {
+      const c = e.target.closest('.s-card');
+      c && Number(c.dataset.g) === i ? cursor.show(e) : cursor.hide();
+    };
+    strip.addEventListener('pointermove', (e) => {
+      over(e);
+      cursor.move(e);
+    });
+    strip.addEventListener('pointerleave', () => cursor.hide());
+    return () => cursor.destroy();
   });
 }
 
@@ -119,7 +174,7 @@ function initConcept() {
   p.setAttribute('aria-label', words.join(' '));
   p.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w} </span>`).join('');
   mm.add(MQ.motion, () => {
-    const tween = gsap.fromTo($$('.w', p), { opacity: 0.2 }, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 48%', scrub: true } });
+    const tween = gsap.fromTo($$('.w', p), { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 48%', scrub: true } });
     return () => {
       tween.scrollTrigger?.kill();
       tween.kill();
@@ -148,35 +203,9 @@ function initEco() {
   });
 }
 
-/** Responsivo: desktop, tablet e celular se alternam sozinhos. */
-function initResponsive() {
-  const devs = $$('.s-dev');
-  const chips = $$('#s-chips button');
-  if (!devs.length) return;
-  let d = 0;
-  let timer;
-  const set = (k) => {
-    d = k;
-    devs.forEach((el, n) => el.classList.toggle('is-on', n === d));
-    chips.forEach((b, n) => b.setAttribute('aria-selected', String(n === d)));
-  };
-  const loop = (on = true) => {
-    clearInterval(timer);
-    if (on && !matchMedia(MQ.reduce).matches) timer = setInterval(() => set((d + 1) % devs.length), 3200);
-  };
-  chips.forEach((b) =>
-    b.addEventListener('click', () => {
-      set(Number(b.dataset.dev));
-      loop();
-    })
-  );
-  new IntersectionObserver(([en]) => loop(en.isIntersecting)).observe($('.s-resp'));
-}
-
 bootPage((entrance) => {
   initHero(entrance);
   initWork();
   initConcept();
   initEco();
-  initResponsive();
 });
