@@ -1,236 +1,815 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Criação de sites para empresas | David</title>
-<meta name="description" content="Criação de landing pages, sites institucionais, páginas de vendas e e-commerce, com tráfego pago no Google. Orçamento sem compromisso.">
-<!-- Página em construção: fora do Google e sem link no menu até o conteúdo e os valores serem os reais. -->
-<meta name="robots" content="noindex,nofollow">
-<!--HEAD-->
-<script>
-  // esta página abre no tema claro, a menos que o visitante já tenha escolhido o escuro
-  (function () {
-    try {
-      if (localStorage.getItem('theme') === 'dark') return;
-    } catch (e) {}
-    document.documentElement.dataset.theme = 'light';
-    document.querySelector('meta[name=theme-color]').content = '#F2F0EA';
-  })();
-</script>
-<link rel="stylesheet" href="/src/styles/pages/site.css">
-</head>
-<body class="page-site">
-<!--CURTAIN-->
-<!--HEADER-->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Criação de sites para empresas | David</title>
+    <meta
+      name="description"
+      content="Criação de landing pages, sites institucionais, páginas de vendas e e-commerce, com tráfego pago no Google. Orçamento sem compromisso."
+    />
+    <!-- Página em construção: fora do Google e sem link no menu até o conteúdo e os valores serem os reais. -->
+    <meta name="robots" content="noindex,nofollow" />
+    <!--HEAD-->
+    <script>
+      // esta página abre no tema claro, a menos que o visitante já tenha escolhido o escuro; é só em português
+      (function () {
+        var d = document.documentElement;
+        d.lang = 'pt-BR';
+        d.classList.remove('i18n-wait');
+        try {
+          if (localStorage.getItem('theme') === 'dark') return;
+        } catch (e) {}
+        d.dataset.theme = 'light';
+        document.querySelector('meta[name=theme-color]').content = '#F2F0EA';
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/pages/site.css" />
+  </head>
+  <body class="page-site" data-no-i18n>
+    <!--CURTAIN-->
+    <!--SITE_HEADER-->
 
-<main id="main">
-
-  <!-- 1. HERO -->
-  <section class="s-sec s-hero" id="hero" aria-labelledby="hero-title">
-    <canvas class="s-ink" id="s-ink" aria-hidden="true"></canvas>
-    <div class="s-name" aria-hidden="true">
-      <div class="s-track">
-        <div class="s-set"><span>DAVID</span><span>DAVID</span><span>DAVID</span><span>DAVID</span></div>
-        <div class="s-set"><span>DAVID</span><span>DAVID</span><span>DAVID</span><span>DAVID</span></div>
-      </div>
-    </div>
-    <div class="s-photo"><img src="/site/david.webp" alt="David, designer e desenvolvedor de sites" width="1198" height="1392" fetchpriority="high"></div>
-    <div class="s-hero-fade" aria-hidden="true"></div>
-    <div class="s-hero-in">
-      <h1 id="hero-title" data-s-in>Sites e landing pages que fazem sua empresa vender mais.</h1>
-      <div class="s-hero-cta" data-s-in>
-        <a class="button button--primary" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20pedir%20um%20or%C3%A7amento%20de%20site." target="_blank" rel="noopener">Pedir orçamento</a>
-        <a class="button button--ghost" href="#projetos">Ver projetos</a>
-      </div>
-    </div>
-    <div class="s-scroll" aria-hidden="true"><span></span></div>
-  </section>
-
-  <!-- 2. CONCEITO -->
-  <section class="s-sec s-concept" aria-label="Conceito">
-    <div class="fx" style="--x:88%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap">
-      <p class="s-big" id="s-big">“Site bonito não basta. Eu crio sites que apresentam sua empresa, atraem o cliente certo e fazem ele chamar no WhatsApp.”</p>
-    </div>
-  </section>
-
-  <!-- 3. PROJETOS -->
-  <section class="s-sec s-work" id="projetos" aria-labelledby="work-title">
-    <div class="fx" style="--x:50%;--y:46%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap s-head">
-      <h2 class="s-h2" id="work-title" data-split>Sites reais.</h2>
-      <p class="s-sub" data-reveal>Alguns dos sites que criei para clientes. Clique em um para ver o projeto completo.</p>
-    </div>
-    <div class="s-stage" id="s-stage">
-      <button type="button" class="s-arrow s-prev" id="s-prev" aria-label="Projeto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button type="button" class="s-arrow s-next" id="s-next" aria-label="Próximo projeto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="s-lap" id="s-lap">
-        <div class="s-tilt" id="s-tilt">
-          <div class="s-rot" id="s-rot">
-            <div class="s-lid">
-              <div class="s-strip" id="s-strip"></div>
-              <div class="s-front"><span class="s-cam"></span></div>
-              <span class="s-glass" aria-hidden="true"></span>
-              <div class="s-back" aria-hidden="true"><svg viewBox="0 0 172 170"><use href="#dmark-flat"/></svg></div>
-            </div>
-            <div class="s-base"><span class="s-lip"></span></div>
+    <main id="main">
+      <!-- 1. HERO: no celular o texto vem primeiro e a foto, o nome e a paisagem aparecem logo abaixo, ao rolar -->
+      <section class="s-sec s-hero" id="hero" aria-labelledby="hero-title">
+        <div class="s-hero-in">
+          <div class="s-hero-copy">
+            <h1 id="hero-title" data-s-in>
+              Sites e landing pages que fazem sua empresa vender mais.
+            </h1>
+            <ul class="s-stats" data-s-in aria-label="Em números">
+              <li><b>+20</b><span>projetos</span></li>
+              <li><b>Páginas</b><span>que vendem</span></li>
+              <li><b>Entrega</b><span>rápida</span></li>
+            </ul>
+          </div>
+          <div class="s-hero-cta" data-s-in>
+            <a
+              class="button button--primary"
+              href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20pedir%20um%20or%C3%A7amento%20de%20site."
+              target="_blank"
+              rel="noopener"
+              >Pedir orçamento</a
+            >
+            <a class="button button--ghost" href="#projetos">Ver projetos</a>
           </div>
         </div>
-      </div>
-    </div>
-    <div class="wrap s-work-meta">
-      <div class="s-work-title">
-        <h3 id="s-pname"></h3>
-        <p class="s-pdesc2" id="s-pdesc"></p>
-        <p class="s-ptag" id="s-ptag"></p>
-      </div>
-      <div class="s-work-row">
-        <div class="s-thumbs" id="s-thumbs" role="tablist" aria-label="Projetos"></div>
-        <a class="button button--soft" href="/portfolio">Ver projetos <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. O QUE EU FAÇO -->
-  <section class="s-sec s-svc" id="servicos" aria-labelledby="svc-title">
-    <div class="fx" style="--x:84%;--y:22%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap">
-      <div class="s-head">
-        <h2 class="s-h2" id="svc-title" data-split>O que eu faço.</h2>
-        <p class="s-sub" data-reveal>Cinco serviços para sua empresa aparecer, convencer e vender. Escolha um ou combine.</p>
-      </div>
-      <ul class="s-rows">
-        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20landing%20page." target="_blank" rel="noopener"><span class="s-n">01</span><span class="s-t">Landing page</span><span class="s-d">Uma página focada em uma única oferta.</span><span class="mi mi--lead" aria-hidden="true"><b class="mi__field"><i></i></b><b class="mi__send"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20site%20institucional." target="_blank" rel="noopener"><span class="s-n">02</span><span class="s-t">Site institucional</span><span class="s-d">A presença completa da sua empresa na internet.</span><span class="mi mi--site" aria-hidden="true"><b class="mi__root"></b><b class="mi__n n1"></b><b class="mi__n n2"></b><b class="mi__n n3"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20p%C3%A1gina%20de%20vendas." target="_blank" rel="noopener"><span class="s-n">03</span><span class="s-t">Página de vendas</span><span class="s-d">Estrutura pensada para convencer e vender.</span><span class="mi mi--sales" aria-hidden="true"><b class="mi__btn"></b><i class="mi__cursor"></i><em class="mi__pop">+ venda</em></span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20e-commerce." target="_blank" rel="noopener"><span class="s-n">04</span><span class="s-t">E-commerce</span><span class="s-d">Loja virtual para vender seus produtos online.</span><span class="mi mi--shop" aria-hidden="true"><b class="p1"></b><b class="p2"></b><b class="p3"></b><em class="mi__pop">+ 1</em></span><span class="s-go" aria-hidden="true">↗</span></a></li>
-        <li data-reveal><a class="s-row" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20tr%C3%A1fego%20pago." target="_blank" rel="noopener"><span class="s-n">05</span><span class="s-t">Tráfego pago</span><span class="s-d">Anúncios no Google para o site receber visitas.</span><span class="mi mi--ads" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b><b class="a4"></b></span><span class="s-go" aria-hidden="true">↗</span></a></li>
-      </ul>
-      <a class="button button--primary s-cta" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20pedir%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <!-- 5. PROCESSO: ENTREGA DE PONTA A PONTA -->
-  <section class="s-sec s-proc" id="processo" aria-labelledby="proc-title">
-    <div class="fx" style="--x:16%;--y:40%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap">
-      <div class="s-head">
-        <h2 class="s-h2" id="proc-title" data-split>Entrega de ponta a ponta.</h2>
-        <p class="s-sub" data-reveal>Você fala com uma pessoa só, do primeiro contato até o site no ar.</p>
-      </div>
-      <ol class="s-proc-grid">
-        <li data-reveal><span class="s-n">01</span><span class="mi mi--lead" aria-hidden="true"><b class="mi__field"><i></i></b><b class="mi__send"></b></span><h3>Conversa</h3><p>Entendo seu negócio, seu público e o que o site precisa fazer por você.</p></li>
-        <li data-reveal><span class="s-n">02</span><span class="mi mi--design" aria-hidden="true"><b class="g1"></b><i class="g2"></i></span><h3>Design</h3><p>Desenho as telas com a identidade da sua empresa, antes de escrever uma linha de código.</p></li>
-        <li data-reveal><span class="s-n">03</span><span class="mi mi--blocks" aria-hidden="true"><b class="k1"></b><b class="k2"></b><b class="k3"></b></span><h3>Desenvolvimento</h3><p>Site rápido, responsivo e pronto para ser encontrado no Google.</p></li>
-        <li data-reveal><span class="s-n">04</span><span class="mi mi--done" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="19"/><path d="M14 25l7 7 14-15"/></svg></span><h3>No ar</h3><p>Publico o site, configuro domínio e WhatsApp e acompanho os primeiros dias.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 6. INVESTIMENTO (VALORES FICTÍCIOS: trocar pelos reais antes de publicar) -->
-  <section class="s-sec s-plans" id="investimento" aria-labelledby="plans-title">
-    <div class="fx" style="--x:10%;--y:30%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap">
-      <div class="s-head">
-        <h2 class="s-h2" id="plans-title" data-split>Planos e valores.</h2>
-        <p class="s-sub" data-reveal>Três formatos para começar. O valor final depende do que o seu projeto precisa.</p>
-      </div>
-      <div class="s-plan-grid">
-        <article class="s-plan" data-reveal>
-          <h3>Landing page</h3>
-          <p class="s-from">a partir de</p>
-          <p class="s-price">R$ 1.000</p>
-          <p class="s-pdesc">Uma página focada em uma única oferta, pronta para receber anúncios.</p>
-          <ul>
-            <li>Design responsivo</li><li>Seções pensadas para converter</li><li>Botão de WhatsApp e formulário</li><li>Publicação no ar</li>
-          </ul>
-          <a class="button button--soft" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20landing%20page." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="s-plan" data-reveal>
-          <h3>Site institucional</h3>
-          <p class="s-from">a partir de</p>
-          <p class="s-price">R$ 2.000</p>
-          <p class="s-pdesc">A presença completa da sua empresa: quem é, o que faz e como contratar.</p>
-          <ul>
-            <li>Várias páginas (Início, Sobre, Serviços, Contato)</li><li>Design responsivo</li><li>SEO básico para o Google</li><li>Publicação no ar</li>
-          </ul>
-          <a class="button button--soft" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20site%20institucional." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="s-plan" data-reveal>
-          <h3>Página de vendas</h3>
-          <p class="s-from">a partir de</p>
-          <p class="s-price">R$ 3.000</p>
-          <p class="s-pdesc">Estrutura longa de persuasão para vender um produto ou serviço específico.</p>
-          <ul>
-            <li>Texto e estrutura de venda</li><li>Oferta, prova e perguntas frequentes</li><li>Botão de compra ou WhatsApp</li><li>Pronta para tráfego pago</li>
-          </ul>
-          <a class="button button--soft" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20p%C3%A1gina%20de%20vendas." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
-      <p class="s-note" data-reveal>Valores de exemplo. O valor final depende do escopo de cada projeto.</p>
-    </div>
-  </section>
-
-  <!-- 7. ECOSSISTEMA -->
-  <section class="s-sec s-eco" id="ecossistema" aria-labelledby="eco-title">
-    <div class="fx" style="--x:78%;--y:46%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap s-eco-grid">
-      <div class="s-eco-copy">
-        <h2 class="s-h2" id="eco-title" data-split>Um site sozinho não traz clientes.</h2>
-        <p class="s-sub" data-reveal>Eu cuido do caminho inteiro: do anúncio no Google até o contato chegando no seu WhatsApp. O site é o centro, mas não é a única peça.</p>
-        <div class="s-eco-cta" data-reveal>
-          <a class="button button--primary" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20montar%20meu%20projeto." target="_blank" rel="noopener">Montar meu projeto <span aria-hidden="true">→</span></a>
-          <span>Orçamento sem compromisso</span>
+        <div class="s-vis" id="s-vis">
+          <canvas class="s-ink" id="s-ink" aria-hidden="true"></canvas>
+          <div class="s-name" aria-hidden="true">
+            <div class="s-track">
+              <div class="s-set">
+                <span>DAVID ANCHIETA</span><span>DAVID ANCHIETA</span>
+              </div>
+              <div class="s-set">
+                <span>DAVID ANCHIETA</span><span>DAVID ANCHIETA</span>
+              </div>
+            </div>
+          </div>
+          <div class="s-photo">
+            <img
+              src="/site/david.webp"
+              alt="David, designer e desenvolvedor de sites"
+              width="1198"
+              height="1392"
+              fetchpriority="high"
+            />
+          </div>
+          <div class="s-hero-fade" aria-hidden="true"></div>
         </div>
-      </div>
-      <div class="s-eco-steps" id="s-eco-steps">
-        <div class="s-line" aria-hidden="true"><span id="s-fill"></span></div>
-        <ol>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>01</span><b>Atrair</b></p><span class="mi mi--ads" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b><b class="a4"></b></span><p class="s-step-p">Anúncios no Google levam quem já procura o seu serviço.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>02</span><b>Convencer</b></p><span class="mi mi--blocks" aria-hidden="true"><b class="k1"></b><b class="k2"></b><b class="k3"></b></span><p class="s-step-p">Página clara, rápida e feita para a sua oferta.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>03</span><b>Converter</b></p><span class="mi mi--sales" aria-hidden="true"><b class="mi__btn"></b><i class="mi__cursor"></i><em class="mi__pop">+ venda</em></span><p class="s-step-p">WhatsApp, formulário e orçamento sem atrito.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>04</span><b>Medir</b></p><span class="mi mi--done" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="19"/><path d="M14 25l7 7 14-15"/></svg></span><p class="s-step-p">Acompanho cliques e contatos para saber o que funciona.</p></li>
-          <li class="s-step"><span class="s-node" aria-hidden="true"></span><p class="s-step-h"><span>05</span><b>Melhorar</b></p><span class="mi mi--design" aria-hidden="true"><b class="g1"></b><i class="g2"></i></span><p class="s-step-p">Ajustes contínuos com base nos números.</p></li>
-        </ol>
-      </div>
-    </div>
-  </section>
+        <div class="s-scroll" aria-hidden="true"><span></span></div>
+      </section>
 
-  <!-- 8. RESPONSIVO -->
-  <section class="s-sec s-resp" aria-labelledby="resp-title">
-    <div class="fx" style="--x:76%;--y:54%" aria-hidden="true"><i class="g"></i><i class="s"></i></div>
-    <div class="wrap s-resp-grid">
-      <div class="s-resp-copy">
-        <h2 class="s-h2" id="resp-title" data-split>Uma página, três telas.</h2>
-        <p class="s-sub" data-reveal>Boa parte dos clientes vai abrir seu site pelo celular. Por isso cada página é desenhada para desktop, tablet e celular ao mesmo tempo, sem nada quebrado.</p>
-        <div class="s-chips" aria-hidden="true"><span>Desktop</span><span>Tablet</span><span>Celular</span></div>
-      </div>
-      <div class="rd" role="img" aria-label="Animação: a mesma página se adaptando a desktop, tablet e celular">
-        <div class="rd__stage" aria-hidden="true">
-          <div class="rd__device">
-            <div class="rd__top"><i></i> <i></i> <i></i></div>
-            <div class="rd__page">
-              <div class="rd__scroll">
-                <div class="rd__nav"><b class="rd__logo"></b><span class="rd__links"><i></i> <i></i> <i></i></span><span class="rd__burger"><i></i> <i></i></span></div>
-                <div class="rd__hero"><div class="rd__copy"><b class="l1"></b><b class="l2"></b><b class="l3"></b><span class="rd__cta"></span></div><div class="rd__img"></div></div>
-                <div class="rd__cards"><div></div><div></div><div></div></div>
-                <div class="rd__band"><b></b><b></b></div>
-                <div class="rd__cards"><div></div><div></div><div></div></div>
-                <div class="rd__foot"></div>
+      <!-- 2. CONCEITO -->
+      <section class="s-sec s-concept" aria-label="Conceito">
+        <div class="fx" style="--x: 88%; --y: 30%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap">
+          <p class="s-big" id="s-big">
+            “Site bonito não basta. Eu crio sites que apresentam sua empresa,
+            atraem o cliente certo e fazem ele chamar no WhatsApp.”
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. PROJETOS -->
+      <section class="s-sec s-work" id="projetos" aria-labelledby="work-title">
+        <div class="fx" style="--x: 50%; --y: 46%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap s-head">
+          <h2 class="s-h2" id="work-title" data-split>Sites reais.</h2>
+          <p class="s-sub" data-reveal>
+            Alguns dos sites que criei para clientes. Clique em um para ver o
+            projeto completo.
+          </p>
+        </div>
+        <div class="wrap s-work-title">
+          <h3 id="s-pname" aria-live="polite"></h3>
+        </div>
+        <div class="s-stage" id="s-stage">
+          <canvas class="s-gl" id="s-gl" aria-hidden="true"></canvas>
+          <img
+            class="s-fallback"
+            id="s-fallback"
+            alt=""
+            width="1280"
+            height="800"
+            decoding="async"
+          />
+          <button
+            type="button"
+            class="s-arrow s-prev"
+            id="s-prev"
+            aria-label="Projeto anterior"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="s-arrow s-next"
+            id="s-next"
+            aria-label="Próximo projeto"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <a class="sr-only" id="s-open" href="/portfolio"
+            >Abrir o projeto em destaque</a
+          >
+        </div>
+        <div class="wrap s-work-row">
+          <a class="button button--ghost" href="/site/projetos"
+            >Ver projetos</a
+          >
+        </div>
+      </section>
+
+      <!-- 4. O QUE EU FAÇO -->
+      <section class="s-sec s-svc" id="servicos" aria-labelledby="svc-title">
+        <div class="fx" style="--x: 84%; --y: 22%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap">
+          <div class="s-head">
+            <h2 class="s-h2" id="svc-title" data-split>O que eu faço.</h2>
+            <p class="s-sub" data-reveal>
+              Cinco serviços para sua empresa aparecer, convencer e vender.
+              Escolha um ou combine.
+            </p>
+          </div>
+          <ul class="s-rows">
+            <li data-reveal>
+              <a
+                class="s-row"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20landing%20page."
+                target="_blank"
+                rel="noopener"
+                ><span class="s-n">01</span><span class="s-t">Landing page</span
+                ><span class="s-d">Uma página focada em uma única oferta.</span
+                ><span class="mi mi--lead" aria-hidden="true"
+                  ><b class="mi__field"><i></i></b
+                  ><b class="mi__send"></b></span
+                ><span class="s-go" aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li data-reveal>
+              <a
+                class="s-row"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20site%20institucional."
+                target="_blank"
+                rel="noopener"
+                ><span class="s-n">02</span
+                ><span class="s-t">Site institucional</span
+                ><span class="s-d"
+                  >A presença completa da sua empresa na internet.</span
+                ><span class="mi mi--site" aria-hidden="true"
+                  ><b class="mi__root"></b><b class="mi__n n1"></b
+                  ><b class="mi__n n2"></b><b class="mi__n n3"></b></span
+                ><span class="s-go" aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li data-reveal>
+              <a
+                class="s-row"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20uma%20p%C3%A1gina%20de%20vendas."
+                target="_blank"
+                rel="noopener"
+                ><span class="s-n">03</span
+                ><span class="s-t">Página de vendas</span
+                ><span class="s-d"
+                  >Estrutura pensada para convencer e vender.</span
+                ><span class="mi mi--sales" aria-hidden="true"
+                  ><b class="mi__btn"></b><i class="mi__cursor"></i
+                  ><em class="mi__pop">+ venda</em></span
+                ><span class="s-go" aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li data-reveal>
+              <a
+                class="s-row"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20um%20e-commerce."
+                target="_blank"
+                rel="noopener"
+                ><span class="s-n">04</span><span class="s-t">E-commerce</span
+                ><span class="s-d"
+                  >Loja virtual para vender seus produtos online.</span
+                ><span class="mi mi--shop" aria-hidden="true"
+                  ><b class="p1"></b><b class="p2"></b><b class="p3"></b
+                  ><em class="mi__pop">+ 1</em></span
+                ><span class="s-go" aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li data-reveal>
+              <a
+                class="s-row"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20conversar%20sobre%20tr%C3%A1fego%20pago."
+                target="_blank"
+                rel="noopener"
+                ><span class="s-n">05</span><span class="s-t">Tráfego pago</span
+                ><span class="s-d"
+                  >Anúncios no Google para o site receber visitas.</span
+                ><span class="mi mi--ads" aria-hidden="true"
+                  ><b class="a1"></b><b class="a2"></b><b class="a3"></b
+                  ><b class="a4"></b></span
+                ><span class="s-go" aria-hidden="true">↗</span></a
+              >
+            </li>
+          </ul>
+          <div class="s-cta">
+            <a
+              class="button button--primary"
+              href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20pedir%20um%20or%C3%A7amento."
+              target="_blank"
+              rel="noopener"
+              >Pedir orçamento</a
+            >
+            <a class="button button--ghost" href="/site/servicos"
+              >Ver serviços</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. COMO FUNCIONA: quatro etapas que se empilham ao rolar, cada uma dizendo o que você recebe -->
+      <section class="s-sec s-proc" id="processo" aria-labelledby="proc-title">
+        <div class="fx" style="--x: 16%; --y: 40%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap s-proc-grid">
+          <div class="s-proc-side">
+            <h2 class="s-h2" id="proc-title" data-split>
+              Do contato ao site no ar.
+            </h2>
+            <p class="s-sub" data-reveal>
+              Você fala com uma pessoa só, em quatro etapas. Em cada uma, você
+              sabe exatamente o que vai receber.
+            </p>
+          </div>
+          <ol class="s-stack">
+            <li class="s-step2" style="--i: 0">
+              <div class="s-step2-top">
+                <span class="s-n">01</span
+                ><span class="mi mi--lead" aria-hidden="true"
+                  ><b class="mi__field"><i></i></b><b class="mi__send"></b
+                ></span>
+              </div>
+              <h3>Conversa</h3>
+              <p>
+                Entendo seu negócio, seu público e o que o site precisa fazer
+                por você.
+              </p>
+              <p class="s-get"><b>Você recebe</b> o escopo e o orçamento.</p>
+            </li>
+            <li class="s-step2" style="--i: 1">
+              <div class="s-step2-top">
+                <span class="s-n">02</span
+                ><span class="mi mi--design" aria-hidden="true"
+                  ><b class="g1"></b><i class="g2"></i
+                ></span>
+              </div>
+              <h3>Design</h3>
+              <p>
+                Desenho as telas com a identidade da sua empresa, antes de
+                escrever uma linha de código.
+              </p>
+              <p class="s-get"><b>Você recebe</b> as telas para aprovar.</p>
+            </li>
+            <li class="s-step2" style="--i: 2">
+              <div class="s-step2-top">
+                <span class="s-n">03</span
+                ><span class="mi mi--blocks" aria-hidden="true"
+                  ><b class="k1"></b><b class="k2"></b><b class="k3"></b
+                ></span>
+              </div>
+              <h3>Desenvolvimento</h3>
+              <p>
+                Site rápido, responsivo e pronto para ser encontrado no Google.
+              </p>
+              <p class="s-get">
+                <b>Você recebe</b> o site funcionando em teste.
+              </p>
+            </li>
+            <li class="s-step2" style="--i: 3">
+              <div class="s-step2-top">
+                <span class="s-n">04</span
+                ><span class="mi mi--done" aria-hidden="true"
+                  ><svg viewBox="0 0 48 48" width="48" height="48">
+                    <circle cx="24" cy="24" r="19" />
+                    <path d="M14 25l7 7 14-15" /></svg
+                ></span>
+              </div>
+              <h3>No ar</h3>
+              <p>
+                Publico o site, configuro domínio e WhatsApp e acompanho os
+                primeiros dias.
+              </p>
+              <p class="s-get">
+                <b>Você recebe</b> o site publicado e funcionando.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 6. INVESTIMENTO (VALORES FICTÍCIOS: trocar pelos reais antes de publicar) -->
+      <section
+        class="s-sec s-plans"
+        id="investimento"
+        aria-labelledby="plans-title"
+      >
+        <div class="fx" style="--x: 10%; --y: 30%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap">
+          <div class="s-head">
+            <h2 class="s-h2" id="plans-title" data-split>Planos e valores.</h2>
+            <p class="s-sub" data-reveal>
+              Três formatos para começar. O valor final depende do que o seu
+              projeto precisa.
+            </p>
+          </div>
+          <div class="s-plan-grid">
+            <article class="s-plan" data-reveal>
+              <h3>Landing page</h3>
+              <p class="s-from">a partir de</p>
+              <p class="s-price">R$ 1.000</p>
+              <p class="s-pdesc">
+                Uma página focada em uma única oferta, pronta para receber
+                anúncios.
+              </p>
+              <ul>
+                <li>Design responsivo</li>
+                <li>Seções pensadas para converter</li>
+                <li>Botão de WhatsApp e formulário</li>
+                <li>Publicação no ar</li>
+              </ul>
+              <a
+                class="button button--primary"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20landing%20page."
+                target="_blank"
+                rel="noopener"
+                >Pedir orçamento</a
+              >
+            </article>
+            <article class="s-plan" data-reveal>
+              <h3>Site institucional</h3>
+              <p class="s-from">a partir de</p>
+              <p class="s-price">R$ 2.000</p>
+              <p class="s-pdesc">
+                A presença completa da sua empresa: quem é, o que faz e como
+                contratar.
+              </p>
+              <ul>
+                <li>Várias páginas (Início, Sobre, Serviços, Contato)</li>
+                <li>Design responsivo</li>
+                <li>SEO básico para o Google</li>
+                <li>Publicação no ar</li>
+              </ul>
+              <a
+                class="button button--primary"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20site%20institucional."
+                target="_blank"
+                rel="noopener"
+                >Pedir orçamento</a
+              >
+            </article>
+            <article class="s-plan" data-reveal>
+              <h3>Página de vendas</h3>
+              <p class="s-from">a partir de</p>
+              <p class="s-price">R$ 3.000</p>
+              <p class="s-pdesc">
+                Estrutura longa de persuasão para vender um produto ou serviço
+                específico.
+              </p>
+              <ul>
+                <li>Texto e estrutura de venda</li>
+                <li>Oferta, prova e perguntas frequentes</li>
+                <li>Botão de compra ou WhatsApp</li>
+                <li>Pronta para tráfego pago</li>
+              </ul>
+              <a
+                class="button button--primary"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20p%C3%A1gina%20de%20vendas."
+                target="_blank"
+                rel="noopener"
+                >Pedir orçamento</a
+              >
+            </article>
+          </div>
+          <p class="s-note" data-reveal>
+            Valores de exemplo. O valor final depende do escopo de cada projeto.
+          </p>
+        </div>
+      </section>
+
+      <!-- 7. ECOSSISTEMA -->
+      <section class="s-sec s-eco" id="ecossistema" aria-labelledby="eco-title">
+        <div class="fx" style="--x: 78%; --y: 46%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap s-eco-grid">
+          <div class="s-eco-copy">
+            <h2 class="s-h2" id="eco-title" data-split>
+              Um site sozinho não traz clientes.
+            </h2>
+            <p class="s-sub" data-reveal>
+              Eu cuido do caminho inteiro: do anúncio no Google até o contato
+              chegando no seu WhatsApp. O site é o centro, mas não é a única
+              peça.
+            </p>
+            <div class="s-eco-cta" data-reveal>
+              <a
+                class="button button--primary"
+                href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20montar%20meu%20projeto."
+                target="_blank"
+                rel="noopener"
+                >Pedir orçamento</a
+              >
+              <span>Orçamento sem compromisso</span>
+            </div>
+          </div>
+          <div class="s-eco-steps" id="s-eco-steps">
+            <div class="s-line" aria-hidden="true">
+              <span id="s-fill"></span>
+            </div>
+            <ol>
+              <li class="s-step">
+                <span class="s-node" aria-hidden="true"></span>
+                <p class="s-step-h"><span>01</span><b>Atrair</b></p>
+                <span class="mi mi--ads" aria-hidden="true"
+                  ><b class="a1"></b><b class="a2"></b><b class="a3"></b
+                  ><b class="a4"></b
+                ></span>
+                <p class="s-step-p">
+                  Anúncios no Google levam quem já procura o seu serviço.
+                </p>
+              </li>
+              <li class="s-step">
+                <span class="s-node" aria-hidden="true"></span>
+                <p class="s-step-h"><span>02</span><b>Convencer</b></p>
+                <span class="mi mi--blocks" aria-hidden="true"
+                  ><b class="k1"></b><b class="k2"></b><b class="k3"></b
+                ></span>
+                <p class="s-step-p">
+                  Página clara, rápida e feita para a sua oferta.
+                </p>
+              </li>
+              <li class="s-step">
+                <span class="s-node" aria-hidden="true"></span>
+                <p class="s-step-h"><span>03</span><b>Converter</b></p>
+                <span class="mi mi--sales" aria-hidden="true"
+                  ><b class="mi__btn"></b><i class="mi__cursor"></i
+                  ><em class="mi__pop">+ venda</em></span
+                >
+                <p class="s-step-p">
+                  WhatsApp, formulário e orçamento sem atrito.
+                </p>
+              </li>
+              <li class="s-step">
+                <span class="s-node" aria-hidden="true"></span>
+                <p class="s-step-h"><span>04</span><b>Medir</b></p>
+                <span class="mi mi--done" aria-hidden="true"
+                  ><svg viewBox="0 0 48 48" width="48" height="48">
+                    <circle cx="24" cy="24" r="19" />
+                    <path d="M14 25l7 7 14-15" /></svg
+                ></span>
+                <p class="s-step-p">
+                  Acompanho cliques e contatos para saber o que funciona.
+                </p>
+              </li>
+              <li class="s-step">
+                <span class="s-node" aria-hidden="true"></span>
+                <p class="s-step-h"><span>05</span><b>Melhorar</b></p>
+                <span class="mi mi--design" aria-hidden="true"
+                  ><b class="g1"></b><i class="g2"></i
+                ></span>
+                <p class="s-step-p">Ajustes contínuos com base nos números.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. RESPONSIVO -->
+      <section class="s-sec s-resp" aria-labelledby="resp-title">
+        <div class="fx" style="--x: 76%; --y: 54%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap s-resp-grid">
+          <div class="s-resp-copy">
+            <h2 class="s-h2" id="resp-title" data-split>
+              Uma página, três telas.
+            </h2>
+            <p class="s-sub" data-reveal>
+              Boa parte dos clientes vai abrir seu site pelo celular. Por isso
+              cada página é desenhada para desktop, tablet e celular ao mesmo
+              tempo, sem nada quebrado.
+            </p>
+            <div class="s-chips" aria-hidden="true">
+              <span>Desktop</span><span>Tablet</span><span>Celular</span>
+            </div>
+          </div>
+          <div
+            class="rd"
+            role="img"
+            aria-label="Animação: a mesma página se adaptando a desktop, tablet e celular"
+          >
+            <div class="rd__stage" aria-hidden="true">
+              <div class="rd__device">
+                <div class="rd__top"><i></i> <i></i> <i></i></div>
+                <div class="rd__page">
+                  <div class="rd__scroll">
+                    <div class="rd__nav">
+                      <b class="rd__logo"></b
+                      ><span class="rd__links"><i></i> <i></i> <i></i></span
+                      ><span class="rd__burger"><i></i> <i></i></span>
+                    </div>
+                    <div class="rd__hero">
+                      <div class="rd__copy">
+                        <b class="l1"></b><b class="l2"></b><b class="l3"></b
+                        ><span class="rd__cta"></span>
+                      </div>
+                      <div class="rd__img"></div>
+                    </div>
+                    <div class="rd__cards">
+                      <div></div>
+                      <div></div>
+                      <div></div>
+                    </div>
+                    <div class="rd__band"><b></b><b></b></div>
+                    <div class="rd__cards">
+                      <div></div>
+                      <div></div>
+                      <div></div>
+                    </div>
+                    <div class="rd__foot"></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-</main>
+      <!-- 9. PERGUNTAS FREQUENTES (prazos e formas de pagamento são exemplos: conferir antes de publicar) -->
+      <section class="s-sec s-faq" id="faq" aria-labelledby="faq-title">
+        <div class="fx" style="--x: 20%; --y: 36%" aria-hidden="true">
+          <i class="g"></i>
+        </div>
+        <div class="wrap s-faq-grid">
+          <div class="s-faq-side">
+            <h2 class="s-h2" id="faq-title" data-split>
+              Perguntas frequentes.
+            </h2>
+            <p class="s-sub" data-reveal>
+              O que mais perguntam antes de fechar. Se faltar alguma, me chame
+              no WhatsApp.
+            </p>
+            <a
+              class="button button--primary s-faq-btn"
+              data-reveal
+              href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20or%C3%A7amento%20de%20site."
+              target="_blank"
+              rel="noopener"
+              >Pedir orçamento</a
+            >
+          </div>
+          <div class="s-faq-list" id="s-faq">
+            <div class="s-q is-open" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b1"
+                  aria-expanded="true"
+                  aria-controls="faq-a1"
+                >
+                  <span class="s-q-n">01</span
+                  ><span class="s-q-t"
+                    >Quanto tempo leva para o site ficar pronto?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a1"
+                role="region"
+                aria-labelledby="faq-b1"
+              >
+                <div>
+                  <p>
+                    Uma landing page costuma levar de 5 a 10 dias úteis depois
+                    que o conteúdo está definido. Sites com mais páginas levam
+                    um pouco mais. O prazo fica combinado antes de começar.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="s-q" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b2"
+                  aria-expanded="false"
+                  aria-controls="faq-a2"
+                >
+                  <span class="s-q-n">02</span
+                  ><span class="s-q-t">Quanto custa?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a2"
+                role="region"
+                aria-labelledby="faq-b2"
+              >
+                <div>
+                  <p>
+                    Depende do que o projeto precisa. Os planos acima dão uma
+                    ideia de onde cada formato começa. Me conte o que você quer
+                    e eu respondo com um valor fechado, sem compromisso.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="s-q" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b3"
+                  aria-expanded="false"
+                  aria-controls="faq-a3"
+                >
+                  <span class="s-q-n">03</span
+                  ><span class="s-q-t">O site funciona bem no celular?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a3"
+                role="region"
+                aria-labelledby="faq-b3"
+              >
+                <div>
+                  <p>
+                    Sim. Cada página é desenhada para desktop, tablet e celular
+                    ao mesmo tempo, e testada nos três antes de ir ao ar.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="s-q" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b4"
+                  aria-expanded="false"
+                  aria-controls="faq-a4"
+                >
+                  <span class="s-q-n">04</span
+                  ><span class="s-q-t"
+                    >Vou conseguir mudar textos e imagens depois?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a4"
+                role="region"
+                aria-labelledby="faq-b4"
+              >
+                <div>
+                  <p>
+                    Sim. Combinamos no começo: posso montar o site para você
+                    mesmo editar, ou cuidar das alterações sempre que precisar.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="s-q" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b5"
+                  aria-expanded="false"
+                  aria-controls="faq-a5"
+                >
+                  <span class="s-q-n">05</span
+                  ><span class="s-q-t"
+                    >Você cuida do domínio e da publicação?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a5"
+                role="region"
+                aria-labelledby="faq-b5"
+              >
+                <div>
+                  <p>
+                    Sim. Configuro o domínio, publico o site e conecto o botão
+                    de WhatsApp. Se você já tem um domínio, eu uso o seu.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="s-q" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b6"
+                  aria-expanded="false"
+                  aria-controls="faq-a6"
+                >
+                  <span class="s-q-n">06</span
+                  ><span class="s-q-t">Você faz os anúncios no Google?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a6"
+                role="region"
+                aria-labelledby="faq-b6"
+              >
+                <div>
+                  <p>
+                    Posso fazer. O site já sai pronto para receber anúncios, e
+                    eu configuro as campanhas se você quiser o pacote completo.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="s-q" data-reveal>
+              <h3>
+                <button
+                  type="button"
+                  class="s-q-btn"
+                  id="faq-b7"
+                  aria-expanded="false"
+                  aria-controls="faq-a7"
+                >
+                  <span class="s-q-n">07</span
+                  ><span class="s-q-t">Como funciona o pagamento?</span
+                  ><span class="s-q-i" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div
+                class="s-q-a"
+                id="faq-a7"
+                role="region"
+                aria-labelledby="faq-b7"
+              >
+                <div>
+                  <p>
+                    Fica definido no orçamento. Em geral, uma parte no início e
+                    o restante na entrega.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
-<!--FOOTER-->
-<!--COOKIE-->
+    <!--SITE_FOOTER-->
+    <!--COOKIE-->
 
-<script type="module" src="/src/site.js"></script>
-</body>
+    <script type="module" src="/src/site.js"></script>
+  </body>
 </html>

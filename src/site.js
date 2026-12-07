@@ -4,29 +4,36 @@ import { bootPage } from './js/common.js';
 import { mm, MQ, $, $$ } from './js/lib/motion.js';
 import { createViewCursor } from './js/lib/cursor.js';
 import { initInkRidges } from './js/lib/ink-ridges.js';
+import { initContactForm } from './js/contact-form.js';
+import { wrapDelta } from './js/lib/laptop-math.js';
+import { siteProjects } from './data/site.js';
 import projects from './data/projects.json';
 
-// o notebook mostra sites; o Marginal entra pelo tema (dashboard web) com uma tela de 16:9
-const COVER = { marginal: '/projetos/marginal/frame-126.jpg' };
-const KIND = { websites: 'Site', dashboards: 'Dashboard' };
-const sites = projects
-  .filter((p) => (p.category === 'websites' || p.slug === 'marginal') && (COVER[p.slug] || p.media?.src))
-  .map((p) => ({ ...p, cover: COVER[p.slug] || p.media.src }));
+// Um só script para a landing /site e as páginas internas dela (projetos, serviços, contato):
+// cada bloco abaixo só roda se o que ele precisa existir na página.
+const sites = siteProjects(projects);
+const reduced = () => matchMedia(MQ.reduce).matches;
 
 /** Hero: paisagem em nanquim no fundo, o nome passando atrás e a foto com parallax. */
 function initHero(entrance) {
   const hero = $('#hero');
+  const vis = $('#s-vis');
   const canvas = $('#s-ink');
-  if (hero && canvas) {
-    initInkRidges(hero, canvas, { seed: 7, layers: 4, horizon: 0.58, sunColor: '#FF7A2F', sunPosition: [0.82, 0.74], sunSize: 0.075, paintIn: 2600, birds: 4 });
-  }
+  if (!hero || !vis || !canvas) return;
+  const phone = matchMedia(MQ.mobile).matches;
+  // no celular o texto vem primeiro e a paisagem fica abaixo da dobra: ela só começa a pintar quando aparece
+  initInkRidges(vis, canvas, { seed: 7, layers: phone ? 3 : 4, horizon: 0.58, sunColor: '#FF7A2F', sunPosition: [0.82, 0.74], sunSize: 0.075, paintIn: 2600, birds: 0, fps: 30, dprCap: phone ? 1.25 : 1.5, startOnVisible: phone });
+
   mm.add(MQ.motion, () => {
+    entrance.started.then(() => gsap.from('[data-s-in]', { y: 24, opacity: 0, duration: 1, stagger: 0.1, ease: 'power4.out' }));
+  });
+
+  mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
     entrance.started.then(() => {
       gsap
         .timeline({ defaults: { ease: 'power4.out' } })
         .from('.s-name', { yPercent: 35, opacity: 0, duration: 1.6 })
-        .from('.s-photo img', { y: 80, opacity: 0, duration: 1.6 }, 0.1)
-        .from('[data-s-in]', { y: 24, opacity: 0, duration: 1, stagger: 0.1 }, 0.5);
+        .from('.s-photo img', { y: 80, opacity: 0, duration: 1.6 }, 0.1);
     });
     const st = { trigger: '.s-hero', start: 'top top', end: 'bottom top', scrub: true };
     gsap.to('.s-name', { yPercent: 22, ease: 'none', scrollTrigger: st });
@@ -37,74 +44,72 @@ function initHero(entrance) {
     addEventListener('pointermove', move, { passive: true });
     return () => removeEventListener('pointermove', move);
   });
+
+  // celular: ao rolar, a foto e o nome sobem para a tela, logo abaixo das informações
+  mm.add(`${MQ.motion} and ${MQ.mobile}`, () => {
+    const st = { trigger: '#s-vis', start: 'top 88%', end: 'top 28%', scrub: true };
+    gsap.from('.s-photo img', { y: 90, opacity: 0, ease: 'none', scrollTrigger: st });
+    gsap.from('.s-name', { yPercent: 30, opacity: 0, ease: 'none', scrollTrigger: st });
+  });
 }
 
-/** Projetos: faixa de sites dentro da tela do notebook (o ativo no centro, os vizinhos nas laterais). */
+/** Animações em loop só rodam enquanto a seção está na tela (a classe `is-in` liga o CSS delas). */
+function initPause() {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-in', e.isIntersecting)), { rootMargin: '80px 0px' });
+  $$('.s-sec, .site-footer').forEach((el) => io.observe(el));
+}
+
+/** Projetos: o notebook 3D com o site do centro na tela e os outros dos dois lados; setas e troca automática. */
 function initWork() {
-  if (!sites.length) return;
+  const stage = $('#s-stage');
+  if (!stage || !sites.length) return;
   const n = sites.length;
-  const DUR = 4800;
-  const strip = $('#s-strip');
-  const thumbs = $('#s-thumbs');
+  const DUR = 6500;
+  const title = $('#s-pname');
+  const link = $('#s-open');
+  const fallback = $('#s-fallback');
   let i = 0;
+  let pos = 0; // posição sem dar a volta, para o notebook escolher o caminho mais curto
+  let lap = null;
   let timer;
   let inView = false;
   let userStopped = false;
 
-  strip.innerHTML = sites
-    .map(
-      (p, g) =>
-        `<div class="s-card" data-g="${g}"><a href="/${p.slug}" tabindex="${g === 0 ? 0 : -1}" aria-label="Abrir ${p.title}"><img src="${p.cover}" alt="${g === 0 ? p.title : ''}" decoding="async" draggable="false" style="animation-delay:${-(g % 4) * 2.2}s"></a></div>`
-    )
-    .join('');
-  const cards = $$('.s-card', strip);
-  // quanto a imagem passa da altura da tela, para o vai-e-volta lento (pan)
-  cards.forEach((c) => {
-    const img = $('img', c);
-    const dist = () => img.style.setProperty('--dist', `${Math.max(0, img.clientHeight - c.clientHeight)}px`);
-    img.complete ? dist() : img.addEventListener('load', dist);
-    addEventListener('resize', dist);
-  });
-
-  thumbs.style.setProperty('--ms', `${DUR}ms`);
-  thumbs.innerHTML = sites
-    .map((p, g) => `<button type="button" class="s-thumb" role="tab" aria-selected="${g === 0}" aria-label="${p.title}" data-g="${g}"><img src="${p.cover}" alt="" loading="lazy" decoding="async" draggable="false"></button>`)
-    .join('');
-  const tabs = $$('.s-thumb', thumbs);
-
-  // posição de cada site em relação ao ativo; só o do centro aparece na tela, os outros esperam fora dela
-  const pos = cards.map(() => null);
-  const layout = () => {
-    cards.forEach((c, g) => {
-      const p = ((((g - i + n / 2) % n) + n) % n) - n / 2;
-      // quem dá a volta na fila reaparece do outro lado sem cruzar a tela
-      const jump = pos[g] !== null && Math.abs(p - pos[g]) > n / 2;
-      pos[g] = p;
-      c.classList.toggle('is-jump', jump);
-      c.style.setProperty('--d', p);
-      if (jump) requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('is-jump')));
-      c.setAttribute('aria-hidden', String(p !== 0));
-      $('a', c).tabIndex = p === 0 ? 0 : -1;
-    });
+  // o título troca em blur: some desfocado, muda o texto e volta nítido
+  const setTitle = (text, first) => {
+    if (first || reduced()) {
+      title.textContent = text;
+      return;
+    }
+    gsap.killTweensOf(title);
+    gsap
+      .timeline()
+      .to(title, { filter: 'blur(14px)', opacity: 0, y: -6, duration: 0.35, ease: 'power2.in' })
+      .add(() => (title.textContent = text))
+      .fromTo(title, { y: 6 }, { filter: 'blur(0px)', opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', clearProps: 'filter,transform' });
   };
-  const sync = () => {
+  const sync = (first) => {
     const cur = sites[i];
-    $('#s-pname').textContent = cur.title;
-    $('#s-pdesc').textContent = cur.description || '';
-    $('#s-ptag').textContent = `${KIND[cur.category] || 'Projeto'} · ${cur.year}`;
-    tabs.forEach((b, g) => {
-      b.setAttribute('aria-selected', String(g === i));
-      b.classList.toggle('is-run', g === i && inView && !userStopped && !matchMedia(MQ.reduce).matches);
-    });
+    setTitle(cur.title, first);
+    link.href = `/${cur.slug}`;
+    link.textContent = `Abrir o projeto ${cur.title}`;
+    fallback.src = cur.cover;
+    fallback.alt = cur.title;
   };
   const loop = () => {
     clearInterval(timer);
-    if (!inView || userStopped || matchMedia(MQ.reduce).matches) return;
+    if (!inView || userStopped || reduced()) return;
     timer = setInterval(() => go(i + 1), DUR);
   };
   const go = (k) => {
-    i = ((k % n) + n) % n;
-    layout();
+    const next = ((k % n) + n) % n;
+    if (next === i) return;
+    pos += wrapDelta(i, next, n);
+    i = next;
+    if (lap) {
+      lap.goTo(pos);
+      if (reduced()) lap.renderOnce();
+    }
     sync();
   };
 
@@ -116,68 +121,101 @@ function initWork() {
     go(i + 1);
     loop();
   });
-  thumbs.addEventListener('click', (e) => {
-    const b = e.target.closest('.s-thumb');
-    if (!b) return;
-    go(Number(b.dataset.g));
+  sync(true);
+
+  const sleep = () => {
+    inView ? lap?.start() : lap?.stop();
     loop();
-  });
-  // clicar num vizinho traz ele para o centro; clicar no do centro abre o projeto
-  strip.addEventListener('click', (e) => {
-    const c = e.target.closest('.s-card');
-    if (!c) return;
-    const g = Number(c.dataset.g);
-    if (g !== i) {
-      e.preventDefault();
-      go(g);
-      loop();
+  };
+
+  // o modelo (500 KB) e o three.js só descem quando a seção está perto da tela
+  let loading = false;
+  const load = async () => {
+    if (loading) return;
+    loading = true;
+    try {
+      const { createLaptop } = await import('./js/lib/laptop3d.js');
+      lap = await createLaptop(stage, $('#s-gl'), { urls: sites.map((p) => p.cover), modelUrl: '/site/macbook.glb', texWidth: innerWidth < 700 ? 896 : 1152, reduced: reduced() });
+      stage.classList.add('is-3d');
+      bindLaptop();
+      sleep();
+      if (reduced()) lap.renderOnce();
+    } catch (err) {
+      console.warn('notebook 3D indisponível, usando a imagem', err);
+      stage.classList.add('no-3d');
     }
-  });
+  };
 
-  layout();
-  sync();
-  new IntersectionObserver(([en]) => {
-    inView = en.isIntersecting;
-    sync();
-    loop();
-  }).observe($('.s-work'));
+  new IntersectionObserver(
+    ([en]) => {
+      inView = en.isIntersecting;
+      if (inView) load();
+      sleep();
+    },
+    { rootMargin: '300px 0px' }
+  ).observe($('.s-work'));
 
-  mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
-    // entrada: o notebook abre girando, preso ao scroll (valores da referência)
-    const tween = gsap.fromTo(
-      '#s-rot',
-      { rotationY: -135, rotationX: -40, z: -700, scale: 0.7 },
-      { rotationY: 0, rotationX: -8, z: 0, scale: 1, ease: 'power2.out', scrollTrigger: { trigger: '#s-stage', start: 'top 92%', end: 'top 30%', scrub: 0.9 } }
-    );
-    const ry = gsap.quickTo('#s-tilt', 'rotationY', { duration: 1.1, ease: 'power3' });
-    const rx = gsap.quickTo('#s-tilt', 'rotationX', { duration: 1.1, ease: 'power3' });
-    const move = (e) => {
-      ry((e.clientX / innerWidth - 0.5) * 8);
-      rx((e.clientY / innerHeight - 0.5) * -4);
-    };
-    addEventListener('pointermove', move, { passive: true });
-    return () => {
-      removeEventListener('pointermove', move);
-      tween.scrollTrigger?.kill();
-      tween.kill();
-      gsap.set(['#s-rot', '#s-tilt'], { clearProps: 'transform' });
-    };
-  });
-
-  // cursor "Ver" sobre o site do centro
-  mm.add(`${MQ.motion} and (hover: hover)`, () => {
-    const cursor = createViewCursor();
-    const over = (e) => {
-      const c = e.target.closest('.s-card');
-      c && Number(c.dataset.g) === i ? cursor.show(e) : cursor.hide();
-    };
-    strip.addEventListener('pointermove', (e) => {
-      over(e);
-      cursor.move(e);
+  function bindLaptop() {
+    // o notebook abre e gira enquanto a seção sobe na tela; depois balança de leve com o scroll
+    mm.add(MQ.motion, () => {
+      lap.state.open = 0;
+      const enter = ScrollTrigger.create({ trigger: stage, start: 'top 96%', end: 'top 40%', onUpdate: (self) => (lap.state.open = self.progress) });
+      const sway = ScrollTrigger.create({ trigger: stage, start: 'top bottom', end: 'bottom top', onUpdate: (self) => (lap.state.sway = self.progress * 2 - 1) });
+      lap.state.open = enter.progress;
+      lap.state.sway = sway.progress * 2 - 1;
+      return () => {
+        enter.kill();
+        sway.kill();
+        lap.state.open = 1;
+        lap.state.sway = 0;
+      };
     });
-    strip.addEventListener('pointerleave', () => cursor.hide());
-    return () => cursor.destroy();
-  });
+    mm.add(`${MQ.motion} and (hover: hover)`, () => {
+      const move = (e) => {
+        lap.state.px = (e.clientX / innerWidth - 0.5) * 2;
+        lap.state.py = (e.clientY / innerHeight - 0.5) * 2;
+      };
+      addEventListener('pointermove', move, { passive: true });
+      return () => removeEventListener('pointermove', move);
+    });
+
+    // clicar na tela do notebook abre o projeto; clicar numa tela do lado traz ela para o centro
+    stage.addEventListener('click', (e) => {
+      const hit = lap.hit(e.clientX, e.clientY);
+      if (hit?.kind === 'screen') link.click();
+      else if (hit?.kind === 'panel') {
+        go(hit.g);
+        loop();
+      }
+    });
+    mm.add(`${MQ.motion} and (hover: hover)`, () => {
+      const cursor = createViewCursor();
+      let over = null;
+      const onMove = (e) => {
+        const kind = lap.hit(e.clientX, e.clientY)?.kind ?? null;
+        if (kind !== over) {
+          const wasScreen = over === 'screen';
+          over = kind;
+          stage.classList.toggle('is-hit', !!kind);
+          if (kind === 'screen') cursor.show(e);
+          else if (wasScreen) cursor.hide();
+        }
+        cursor.move(e);
+      };
+      const onLeave = () => {
+        over = null;
+        stage.classList.remove('is-hit');
+        cursor.hide();
+      };
+      stage.addEventListener('pointermove', onMove);
+      stage.addEventListener('pointerleave', onLeave);
+      return () => {
+        stage.removeEventListener('pointermove', onMove);
+        stage.removeEventListener('pointerleave', onLeave);
+        cursor.destroy();
+      };
+    });
+  }
 }
 
 /** Conceito: cada palavra acende conforme o scroll. */
@@ -217,9 +255,32 @@ function initEco() {
   });
 }
 
+/** Perguntas frequentes: abre uma por vez; a animação é toda em CSS (altura em grid, ícone, texto). */
+function initFaq() {
+  const box = $('#s-faq');
+  if (!box) return;
+  box.addEventListener('click', (e) => {
+    const btn = e.target.closest('.s-q-btn');
+    if (!btn) return;
+    const q = btn.closest('.s-q');
+    const open = !q.classList.contains('is-open');
+    $$('.s-q.is-open', box).forEach((x) => {
+      x.classList.remove('is-open');
+      $('.s-q-btn', x).setAttribute('aria-expanded', 'false');
+    });
+    if (open) {
+      q.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+}
+
 bootPage((entrance) => {
+  initPause();
   initHero(entrance);
   initWork();
   initConcept();
   initEco();
+  initFaq();
+  initContactForm();
 });

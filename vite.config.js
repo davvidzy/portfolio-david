@@ -8,6 +8,8 @@ import { projectDocument } from './src/js/lib/project-page.js';
 import { CATEGORIES } from './src/data/projects.js';
 import { createAdminApi } from './scripts/admin-api.mjs';
 import { createSizeReader } from './scripts/image-size.mjs';
+import { siteProjects } from './src/data/site.js';
+import { renderSiteProjects } from './src/js/lib/render-site.js';
 import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderServicePage, renderTestimonials } from './src/js/lib/render-sections.js';
 
 const DATA = resolve('src/data/projects.json');
@@ -24,7 +26,8 @@ const SITE = { url: 'https://davidanchieta.com', name: 'David', indexable: true 
 const partial = (name) => readFileSync(resolve('src/partials', `${name}.html`), 'utf8');
 
 // pages that live in their own folder (<name>/index.html) and open without the trailing slash
-const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', '/site'];
+const SITE_PAGES = ['/site', '/site/projetos', '/site/servicos', '/site/contato']; // landing de anúncio e as páginas internas dela
+const CLEAN_PAGES = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', ...SITE_PAGES];
 const TEMPLATE = resolve('src/templates/projeto.html');
 const pageFile = (p) => resolve(p.slug, 'index.html');
 const readSize = createSizeReader();
@@ -91,7 +94,7 @@ function notFoundPlugin() {
     if (req.method !== 'GET' || !String(req.headers.accept ?? '').includes('text/html')) return false;
     const path = (req.url ?? '').split('?')[0].replace(/\/$/, '') || '/';
     if (path === '/' || /\.[a-z0-9]+$/i.test(path) || path.startsWith('/@') || path.startsWith('/__')) return false;
-    const known = ['/portfolio', '/servicos', '/sobre', '/contato', '/privacidade', '/site', ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
+    const known = [...CLEAN_PAGES, ...extra, ...projects.filter((p) => p.slug).map((p) => `/${p.slug}`)];
     return !known.includes(path);
   };
   const send = (res, html) => {
@@ -197,6 +200,9 @@ function sectionsPlugin() {
     '<!--HEAD-->': () => partial('head'),
     '<!--CURTAIN-->': () => partial('curtain'),
     '<!--HEADER-->': () => partial('header'),
+    '<!--SITE_HEADER-->': () => partial('site-header'),
+    '<!--SITE_FOOTER-->': () => partial('site-footer'),
+    '<!--SITE_PROJECTS-->': () => renderSiteProjects(siteProjects(projects)),
     '<!--FOOTER-->': () => partial('footer').replace('05 / Contato', `${testimonials.length ? '05' : '04'} / Contato`), // the numbering follows the sections that exist
     '<!--COOKIE-->': () => partial('cookie'),
     '<!--FILTERS-->': () => renderFilters(projects),
@@ -239,6 +245,9 @@ export default defineConfig({
         contato: resolve('contato/index.html'),
         privacidade: resolve('privacidade/index.html'),
         site: resolve('site/index.html'),
+        siteProjetos: resolve('site/projetos/index.html'),
+        siteServicos: resolve('site/servicos/index.html'),
+        siteContato: resolve('site/contato/index.html'),
         ...Object.fromEntries(projects.filter((p) => p.slug).map((p) => [p.slug, pageFile(p)])),
       },
     },

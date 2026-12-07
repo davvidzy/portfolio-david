@@ -24,7 +24,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
  * reveals the page once it is ready. Returns the curtain promises so the page can sequence its intro.
  */
 export async function bootPage(setup) {
-  translateDOM(); // English mode: swap the text first, so nothing below ever sees the Portuguese
+  if (!document.body.hasAttribute('data-no-i18n')) translateDOM(); // English mode: swap the text first, so nothing below ever sees the Portuguese (the /site pages are Portuguese only)
   initThemeSwitch();
   initLangSelect();
   initMetal();

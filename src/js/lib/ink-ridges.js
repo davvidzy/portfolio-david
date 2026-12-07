@@ -534,6 +534,9 @@ const DEFAULTS = {
   birds: 5,
   birdsEvery: 14,
   dprCap: 1.5,
+  fps: 60, // depois da pintura inicial, só o desvio lento da névoa se move: 30 já basta e dobra a folga da GPU
+  maxPixels: 2_400_000, // teto de pixels do canvas, independente do tamanho da tela
+  startOnVisible: false, // pinta só quando a seção aparece (hero que fica abaixo da dobra no celular)
 };
 
 /**
@@ -548,8 +551,9 @@ export function initInkRidges(root, canvas, options = {}) {
   let raf = 0;
   let last = 0;
   let time = 0;
-  let visible = true;
-  const paintStart = performance.now();
+  let visible = !o.startOnVisible;
+  let started = !o.startOnVisible;
+  let paintStart = performance.now();
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   let flight = null;
   let nextFlightAt = Infinity;
@@ -588,6 +592,11 @@ export function initInkRidges(root, canvas, options = {}) {
   function frame(now) {
     raf = 0;
     const reduced = reducedMq.matches;
+    // abaixo do limite de quadros: espera o próximo, sem redesenhar (a pintura inicial roda solta)
+    if (o.fps < 60 && last && now - last < 1000 / o.fps - 2 && now - paintStart > o.paintIn) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     const p = reduced || o.paintIn <= 0 ? 1 : clamp01((now - paintStart) / o.paintIn);
@@ -657,7 +666,7 @@ export function initInkRidges(root, canvas, options = {}) {
   const resize = new ResizeObserver(([entry]) => {
     const r = entry?.contentRect;
     if (!r) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, o.dprCap);
+    const dpr = Math.min(window.devicePixelRatio || 1, o.dprCap, Math.sqrt(o.maxPixels / Math.max(1, r.width * r.height)));
     gl.resize(Math.max(1, Math.round(r.width * dpr)), Math.max(1, Math.round(r.height * dpr)));
     kick();
   });
@@ -665,6 +674,11 @@ export function initInkRidges(root, canvas, options = {}) {
 
   const io = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
+    if (visible && !started) {
+      started = true;
+      paintStart = performance.now();
+      scheduleFlight(paintStart, true);
+    }
     if (visible) kick();
   });
   io.observe(root);

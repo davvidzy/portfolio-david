@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contato | Criação de sites para empresas</title>
+<meta name="description" content="Peça um orçamento de site pelo WhatsApp ou envie uma mensagem.">
+<!-- Página em construção: fora do Google até o conteúdo e os valores serem os reais. -->
+<meta name="robots" content="noindex,nofollow">
+<!--HEAD-->
+<script>
+  // esta página abre no tema claro, a menos que o visitante já tenha escolhido o escuro; é só em português
+  (function () {
+    var d = document.documentElement;
+    d.lang = 'pt-BR';
+    d.classList.remove('i18n-wait');
+    try {
+      if (localStorage.getItem('theme') === 'dark') return;
+    } catch (e) {}
+    d.dataset.theme = 'light';
+    document.querySelector('meta[name=theme-color]').content = '#F2F0EA';
+  })();
+</script>
+<link rel="stylesheet" href="/src/styles/pages/site.css">
+</head>
+<body class="page-site" data-no-i18n>
+<!--CURTAIN-->
+<!--SITE_HEADER-->
+
+<main id="main">
+  <section class="s-sec s-page" aria-labelledby="pg-title">
+    <div class="fx" style="--x:82%;--y:20%" aria-hidden="true"><i class="g"></i></div>
+    <div class="wrap">
+      <div class="s-head">
+        <h1 class="s-h1" id="pg-title" data-split>Vamos conversar.</h1>
+        <p class="s-sub" data-reveal>O caminho mais rápido é o WhatsApp. Se preferir, deixe uma mensagem pelo formulário e eu respondo por e-mail ou WhatsApp.</p>
+      </div>
+      <div class="s-contact">
+        <aside class="ct-info" aria-label="Formas de contato">
+          <a class="button button--primary foot-wa" data-reveal href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Quero%20um%20site%20para%20a%20minha%20empresa." target="_blank" rel="noopener"><svg width="24" height="24" aria-hidden="true"><use href="#wa-icon"/></svg>Pedir orçamento</a>
+          <div class="ct-block" data-reveal>
+            <p class="eyebrow">WhatsApp</p>
+            <p class="ct-big">+55 61 99672-7795</p>
+          </div>
+          <div class="ct-block" data-reveal>
+            <p class="eyebrow">E-mail</p>
+            <a class="ct-big" href="mailto:contato@davidanchieta.com">contato@davidanchieta.com</a>
+          </div>
+          <div class="ct-block" data-reveal>
+            <p class="eyebrow">Localização</p>
+            <p class="ct-big">Brasília, DF</p>
+          </div>
+        </aside>
+
+        <form class="ct-form s-contact-form" id="contact-form" novalidate data-reveal>
+          <h2>Ou envie uma mensagem</h2>
+          <p class="ct-note">Campos marcados com * são obrigatórios.</p>
+          <div class="ct-row">
+            <div class="ct-field">
+              <label for="f-nome">Nome *</label>
+              <input id="f-nome" name="nome" type="text" autocomplete="given-name" required aria-describedby="e-nome">
+              <p class="ct-err" id="e-nome" hidden></p>
+            </div>
+            <div class="ct-field">
+              <label for="f-sobrenome">Sobrenome *</label>
+              <input id="f-sobrenome" name="sobrenome" type="text" autocomplete="family-name" required aria-describedby="e-sobrenome">
+              <p class="ct-err" id="e-sobrenome" hidden></p>
+            </div>
+          </div>
+          <div class="ct-field">
+            <label for="f-empresa">Empresa</label>
+            <input id="f-empresa" name="empresa" type="text" autocomplete="organization">
+          </div>
+          <div class="ct-field">
+            <label for="f-email">E-mail *</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+            <p class="ct-err" id="e-email" hidden></p>
+          </div>
+          <div class="ct-field">
+            <label for="f-telefone">WhatsApp / telefone</label>
+            <input id="f-telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(61) 90000-0000" aria-describedby="e-telefone">
+            <p class="ct-err" id="e-telefone" hidden></p>
+          </div>
+          <div class="ct-field">
+            <label for="f-tipo">O que você precisa? *</label>
+            <div class="ct-select">
+              <select id="f-tipo" name="tipo" required aria-describedby="e-tipo">
+                <option value="">Selecione uma opção</option>
+                <option value="Landing page">Landing page</option>
+                <option value="Site institucional">Site institucional</option>
+                <option value="Página de vendas">Página de vendas</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="Tráfego pago">Tráfego pago</option>
+                <option value="Outro">Outro</option>
+              </select>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>
+            </div>
+            <p class="ct-err" id="e-tipo" hidden></p>
+          </div>
+          <div class="ct-field">
+            <label for="f-mensagem">Mensagem *</label>
+            <textarea id="f-mensagem" name="mensagem" rows="6" required aria-describedby="e-mensagem"></textarea>
+            <p class="ct-err" id="e-mensagem" hidden></p>
+          </div>
+          <div class="ct-field ct-check">
+            <label for="f-aceite"><input id="f-aceite" name="aceite" type="checkbox" aria-describedby="e-aceite"><span>Concordo em ser contatado por e-mail ou WhatsApp sobre esta mensagem. *</span></label>
+            <p class="ct-err" id="e-aceite" hidden></p>
+          </div>
+          <div class="ct-hp" aria-hidden="true">
+            <label for="f-website">Não preencha este campo</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="ct-actions">
+            <button class="button button--primary" type="submit">Enviar mensagem</button>
+            <p class="ct-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!--SITE_FOOTER-->
+<!--COOKIE-->
+
+<script type="module" src="/src/site.js"></script>
+</body>
+</html>

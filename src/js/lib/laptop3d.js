@@ -1,0 +1,306 @@
+import {
+  WebGLRenderer,
+  Scene,
+  PerspectiveCamera,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  CanvasTexture,
+  SRGBColorSpace,
+  LinearFilter,
+  PMREMGenerator,
+  DirectionalLight,
+  Raycaster,
+  Vector2,
+  NoToneMapping,
+} from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { cardOffset, clamp01, damp, easeOutCubic, fitDistance, lerp, lidAngle, panelPose } from './laptop-math.js';
+
+const SCREEN = 1.5; // proporção da tela do modelo (30 x 20 cm)
+const VFOV = 26;
+const LOOK = [0, 9.5, 0];
+
+/** Textura de uma mancha radial (sombra de contato ou luz) desenhada uma vez num canvas pequeno. */
+function blob(stops) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  stops.forEach(([at, col]) => r.addColorStop(at, col));
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+/**
+ * Os sites do notebook. Cada imagem é cortada uma vez, centralizada, na proporção da tela; a tela do
+ * notebook é um canvas 2D onde essas imagens deslizam e as telas avulsas ao lado usam o mesmo recorte.
+ * Nada é redesenhado quando a fila está parada.
+ */
+export function createDeck(urls, width) {
+  const w = Math.round(width);
+  const h = Math.round(width / SCREEN);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const cards = urls.map((src) => ({ src, cv: null }));
+  const deck = { canvas, w, h, pos: 0, cards, onCard: null };
+
+  cards.forEach((c, g) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight); // cobre a tela e centraliza o recorte
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      cv.getContext('2d').drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+      c.cv = cv;
+      deck.onCard?.(g, cv);
+    };
+    img.src = c.src;
+  });
+
+  /** Desenha a fila na posição `deck.pos` (fracionária durante a troca). */
+  deck.draw = () => {
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, w, h);
+    const n = cards.length;
+    cards.forEach((c, g) => {
+      const off = cardOffset(g, deck.pos, n);
+      if (c.cv && Math.abs(off) < 1) ctx.drawImage(c.cv, Math.round(off * w), 0);
+    });
+  };
+  deck.draw();
+  return deck;
+}
+
+/**
+ * Notebook 3D da seção de projetos: o modelo (public/site/macbook.glb, veja scripts/optimize-macbook.mjs),
+ * a tela com os sites, as outras telas à esquerda e à direita, uma sombra de contato e uma luz discreta no chão.
+ * Só desenha quando algo muda e só enquanto a seção está na tela.
+ * @returns {Promise<object>} controle: state, goTo(), hit(), start/stop(), destroy()
+ */
+export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 1152, reduced = false }) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.toneMapping = NoToneMapping;
+  renderer.outputColorSpace = SRGBColorSpace;
+
+  const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.85;
+  const sun = new DirectionalLight(0xffffff, 1.1);
+  sun.position.set(-22, 40, 30);
+  scene.add(sun);
+
+  const camera = new PerspectiveCamera(VFOV, 1.6, 10, 400);
+
+  const gltf = await new GLTFLoader().loadAsync(modelUrl);
+  const model = gltf.scene;
+  const lid = model.getObjectByName('Lid');
+  const screen = model.getObjectByName('Screen');
+
+  const deck = createDeck(urls, texWidth);
+  const tex = new CanvasTexture(deck.canvas);
+  tex.colorSpace = SRGBColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = LinearFilter;
+  tex.anisotropy = 4;
+  screen.material = new MeshBasicMaterial({ map: tex, toneMapped: false });
+
+  const rig = new Group();
+  rig.add(model);
+  scene.add(rig);
+
+  let dirty = true;
+  let running = false;
+
+  // as outras telas, soltas dos dois lados do notebook
+  const panelGeo = new PlaneGeometry(30, 20);
+  const frameGeo = new PlaneGeometry(30.9, 20.9);
+  const wall = new Group();
+  const panels = urls.map(() => {
+    const g = new Group();
+    const frame = new Mesh(frameGeo, new MeshBasicMaterial({ color: 0x0d0e12, transparent: true, toneMapped: false, depthWrite: false }));
+    frame.position.z = -0.05;
+    const face = new Mesh(panelGeo, new MeshBasicMaterial({ color: 0x15171d, transparent: true, toneMapped: false, depthWrite: false }));
+    g.add(frame, face);
+    g.visible = false;
+    wall.add(g);
+    return { g, face, frame, op: 0 };
+  });
+  scene.add(wall);
+  deck.onCard = (k, cv) => {
+    const t = new CanvasTexture(cv); // com mipmap: a tela avulsa aparece menor que o canvas
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 4;
+    panels[k].face.material.map = t;
+    panels[k].face.material.color.set(0xffffff);
+    panels[k].face.material.needsUpdate = true;
+    deck.draw();
+    tex.needsUpdate = true;
+    dirty = true;
+    if (!running && ready) draw(); // com o laço parado (movimento reduzido, fora da tela) a imagem nova ainda precisa aparecer
+  };
+  let ready = false; // a cena já tem tamanho e câmera
+  // as telas que terminaram de carregar antes de o `onCard` existir
+  deck.cards.forEach((c, k) => c.cv && deck.onCard(k, c.cv));
+
+  // sombra de contato e uma luz fraca no chão, à frente do notebook
+  const shadow = new Mesh(
+    new PlaneGeometry(52, 36),
+    new MeshBasicMaterial({ map: blob([[0, 'rgba(10,13,20,.42)'], [0.45, 'rgba(10,13,20,.16)'], [1, 'rgba(10,13,20,0)']]), transparent: true, depthWrite: false })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, -0.04, 1);
+  const glow = new Mesh(
+    new PlaneGeometry(46, 26),
+    new MeshBasicMaterial({ map: blob([[0, 'rgba(255,122,47,.34)'], [0.4, 'rgba(255,122,47,.12)'], [0.8, 'rgba(255,122,47,.02)'], [1, 'rgba(255,122,47,0)']]), transparent: true, depthWrite: false })
+  );
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(0, -0.06, 5);
+  scene.add(glow, shadow);
+
+  // estado que a página altera (scroll, mouse) e a malha segue com suavização
+  const state = { open: reduced ? 1 : 0, sway: 0, px: 0, py: 0 };
+  const cur = { rotY: 0, rotX: 0, open: state.open, wall: 0 };
+  let target = deck.pos;
+  const ray = new Raycaster();
+  const ndc = new Vector2();
+
+  const size = () => {
+    const r = host.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // quadro largo: cabem as telas dos dois lados; estreito (celular): só o notebook, as telas aparecem nas bordas
+    const halfW = lerp(23, 44, clamp01((camera.aspect - 1.25) / 0.7));
+    const d = fitDistance(camera.aspect, VFOV, halfW, 15);
+    camera.position.set(0, LOOK[1] + 11, d * 0.97);
+    camera.lookAt(LOOK[0], LOOK[1], LOOK[2]);
+    camera.updateProjectionMatrix();
+    dirty = true;
+    draw();
+  };
+  const ro = new ResizeObserver(size);
+  ro.observe(host);
+
+  let raf = 0;
+  let last = 0;
+
+  /** Põe tudo na pose atual. Devolve se algo se mexeu (senão nem precisa desenhar). */
+  function pose(dt) {
+    const before = cur.rotY + cur.rotX + cur.open + cur.wall;
+    cur.open = damp(cur.open, state.open, 5, dt);
+    const e = easeOutCubic(cur.open);
+    cur.rotY = damp(cur.rotY, (1 - e) * -1.1 + state.sway * 0.22 + state.px * 0.1, 6, dt);
+    cur.rotX = damp(cur.rotX, state.sway * -0.05 + state.py * 0.05, 6, dt);
+    cur.wall = damp(cur.wall, state.sway * 0.05 + state.px * 0.04, 6, dt);
+    rig.rotation.set(cur.rotX, cur.rotY, 0);
+    rig.scale.setScalar(lerp(0.78, 1, e));
+    rig.position.y = lerp(-1.5, 0, e);
+    lid.rotation.x = lidAngle(cur.open);
+    screen.visible = cur.open > 0.2;
+    shadow.scale.setScalar(lerp(0.8, 1, e));
+    shadow.material.opacity = lerp(0.5, 1, e);
+    wall.rotation.y = cur.wall;
+    const n = panels.length;
+    panels.forEach((p, k) => {
+      const q = panelPose(cardOffset(k, deck.pos, n));
+      p.op = q.opacity * e;
+      p.g.visible = p.op > 0.01;
+      p.g.position.set(q.x, q.y, q.z);
+      p.g.rotation.y = q.ry;
+      p.g.scale.setScalar(q.scale);
+      p.face.material.opacity = p.op;
+      p.frame.material.opacity = p.op;
+    });
+    return Math.abs(before - (cur.rotY + cur.rotX + cur.open + cur.wall)) > 1e-5;
+  }
+
+  function draw() {
+    renderer.render(scene, camera);
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    last = now;
+    const sliding = Math.abs(deck.pos - target) > 0.0005;
+    if (sliding) deck.pos = reduced ? target : damp(deck.pos, target, 4.2, dt);
+    else deck.pos = target;
+    const moved = pose(dt);
+    if (sliding || deck.slid) {
+      deck.draw();
+      tex.needsUpdate = true;
+      deck.slid = sliding;
+    }
+    if (moved || sliding || dirty) {
+      dirty = false;
+      draw();
+    }
+  }
+
+  pose(1);
+  size();
+  ready = true;
+
+  return {
+    state,
+    deck,
+    /** Vai para o site na posição `to` da fila (já resolvida em relação à posição atual). */
+    goTo(to) {
+      target = to;
+      deck.slid = true;
+      dirty = true;
+    },
+    /** O ponteiro está sobre a tela do notebook (`{kind:'screen'}`) ou sobre uma tela avulsa (`{kind:'panel', g}`)? */
+    hit(clientX, clientY) {
+      if (cur.open < 0.9) return null;
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.intersectObject(screen, false).length) return { kind: 'screen' };
+      const faces = panels.filter((p) => p.op > 0.3).map((p) => p.face);
+      const hit = ray.intersectObjects(faces, false)[0];
+      return hit ? { kind: 'panel', g: panels.findIndex((p) => p.face === hit.object) } : null;
+    },
+    start() {
+      if (running || reduced) return; // com movimento reduzido só se desenha um quadro, quando algo muda
+      running = true;
+      last = 0;
+      dirty = true;
+      raf = requestAnimationFrame(frame);
+    },
+    stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    },
+    /** Um quadro só (movimento reduzido ou ao mudar de site sem o laço rodando). */
+    renderOnce() {
+      deck.pos = target;
+      deck.draw();
+      tex.needsUpdate = true;
+      pose(1);
+      draw();
+    },
+    destroy() {
+      this.stop();
+      ro.disconnect();
+      renderer.dispose();
+      env.dispose();
+      pmrem.dispose();
+      tex.dispose();
+    },
+  };
+}

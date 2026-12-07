@@ -3,9 +3,25 @@ import { mm, MQ, $, $$ } from './lib/motion.js';
 import { getLenis, scrollToTarget } from './smooth-scroll.js';
 import { t } from './lib/i18n.js';
 
+/** Anchor links: smooth scroll, never jump to "#". `onJump` closes the mobile menu, when the page has one. */
+function bindAnchors(onJump) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href');
+    e.preventDefault();
+    if (id.length <= 1) return;
+    const target = document.querySelector(id);
+    if (!target) return;
+    onJump();
+    scrollToTarget(target);
+  });
+}
+
 export function initHeader() {
   const burger = $('#burger');
   const nav = $('#nav');
+  if (!burger || !nav) return bindAnchors(() => {}); // the /site pages have no menu: just a button
   const links = $$(':scope > a', nav);
   const extra = $('.menu-extra', nav);
   const bars = $$('rect', burger);
@@ -63,16 +79,5 @@ export function initHeader() {
   burger.addEventListener('click', () => setOpen(!open));
   addEventListener('keydown', (e) => e.key === 'Escape' && open && setOpen(false));
 
-  // Anchor links: smooth scroll, close the menu, never jump to "#".
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    const id = a.getAttribute('href');
-    e.preventDefault();
-    if (id.length <= 1) return;
-    const target = document.querySelector(id);
-    if (!target) return;
-    if (open) setOpen(false);
-    scrollToTarget(target);
-  });
+  bindAnchors(() => open && setOpen(false));
 }

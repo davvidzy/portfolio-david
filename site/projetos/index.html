@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projetos | Criação de sites para empresas</title>
+<meta name="description" content="Sites que criei para clientes: landing pages, sites institucionais e dashboards.">
+<!-- Página em construção: fora do Google até o conteúdo e os valores serem os reais. -->
+<meta name="robots" content="noindex,nofollow">
+<!--HEAD-->
+<script>
+  // esta página abre no tema claro, a menos que o visitante já tenha escolhido o escuro; é só em português
+  (function () {
+    var d = document.documentElement;
+    d.lang = 'pt-BR';
+    d.classList.remove('i18n-wait');
+    try {
+      if (localStorage.getItem('theme') === 'dark') return;
+    } catch (e) {}
+    d.dataset.theme = 'light';
+    document.querySelector('meta[name=theme-color]').content = '#F2F0EA';
+  })();
+</script>
+<link rel="stylesheet" href="/src/styles/pages/site.css">
+</head>
+<body class="page-site" data-no-i18n>
+<!--CURTAIN-->
+<!--SITE_HEADER-->
+
+<main id="main">
+  <section class="s-sec s-page" aria-labelledby="pg-title">
+    <div class="fx" style="--x:86%;--y:20%" aria-hidden="true"><i class="g"></i></div>
+    <div class="wrap">
+      <div class="s-head">
+        <h1 class="s-h1" id="pg-title" data-split>Projetos.</h1>
+        <p class="s-sub" data-reveal>Sites que criei para clientes e para estudo. Clique em um para ver o projeto completo.</p>
+      </div>
+      <!--SITE_PROJECTS-->
+      <div class="s-cta s-bottom-cta" data-reveal>
+        <a class="button button--primary" href="https://wa.me/5561996727795?text=Oi%2C%20David%21%20Vi%20seus%20projetos%20e%20quero%20um%20site." target="_blank" rel="noopener">Pedir orçamento</a>
+        <a class="button button--ghost" href="/site">Ver serviços</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!--SITE_FOOTER-->
+<!--COOKIE-->
+
+<script type="module" src="/src/site.js"></script>
+</body>
+</html>
