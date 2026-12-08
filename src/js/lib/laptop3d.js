@@ -19,14 +19,14 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { cardOffset, clamp01, damp, dock, dockDepth, easeOutCubic, fitDistance, lerp, lidAngle, panelDocked, panelPose, smoothstep } from './laptop-math.js';
+import { cardOffset, clamp01, damp, easeOutCubic, fitDistance, lerp, lidAngle, panelDocked, rowPose, smoothstep } from './laptop-math.js';
 
 const SCREEN = 1.5; // proporção da tela do modelo (30 x 20 cm)
 const VFOV = 26;
 const LOOK = [0, 9.5, 0];
 // centro da tela no espaço da tampa (o quadro do modelo vai de x -15,1 a 14,9 e y 0,7 a 20,7), um pouco à frente dela
 const SCREEN_CENTER = new Vector3(-0.129, 10.707, 0.45);
-const UP = new Vector3(0, 1, 0);
+const ROW_LIFT = 0.9; // quanto a fila de telas fica à frente do plano da tela do notebook (cm do modelo)
 // onde fica o botão de abrir o projeto, no canto inferior direito da tela (espaço da tampa), e os cantos de baixo para medir a largura dela
 const BTN_POINT = new Vector3(12.4, 3.5, 0.2);
 const EDGE_L = new Vector3(-15.11, 0.71, 0.2);
@@ -184,18 +184,15 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
   const sq = new Quaternion();
   const ss = new Vector3();
   const sc = new Vector3();
-  const side = new Vector3();
   const nrm = new Vector3();
   const view = new Vector3();
-  const px = new Vector3();
-  const py = new Vector3();
+  const axis = new Vector3();
   const pt = new Vector3();
   const pl = new Vector3();
   const pr = new Vector3();
   let vw = 1;
   let vh = 1;
   let api = null;
-  const sideQ = new Quaternion();
   const ray = new Raycaster();
   const ndc = new Vector2();
 
@@ -238,31 +235,25 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
     shadow.scale.setScalar(lerp(0.8, 1, e));
     shadow.material.opacity = lerp(0.5, 1, e);
     wall.rotation.y = cur.wall;
-    // a tela do notebook no espaço do mundo: as telas avulsas saem dela e voltam para ela
+    // a tela do notebook no espaço do mundo: as telas avulsas formam uma fila reta no plano dela e andam só na horizontal
     rig.updateMatrixWorld(true);
     screen.matrixWorld.decompose(sp, sq, ss);
     sc.copy(SCREEN_CENTER).applyMatrix4(screen.matrixWorld);
+    nrm.set(0, 0, 1).applyQuaternion(sq);
+    if (nrm.dot(view.subVectors(sc, camera.position)) > 0) nrm.negate(); // aponta para quem olha
+    axis.set(1, 0, 0).applyQuaternion(sq);
     const n = panels.length;
     panels.forEach((p, k) => {
       const off = cardOffset(k, deck.pos, n);
-      const q = panelPose(off);
-      const t = dock(off);
-      const td = dockDepth(off);
+      const q = rowPose(off);
       p.op = q.opacity * e;
       p.g.visible = p.op > 0.01 && !panelDocked(off);
-      side.set(q.x, q.y, q.z).applyQuaternion(wall.quaternion);
-      p.g.position.set(lerp(sc.x, side.x, t), lerp(sc.y, side.y, t), lerp(sc.z, side.z, td));
-      sideQ.setFromAxisAngle(UP, q.ry).premultiply(wall.quaternion);
-      p.g.quaternion.copy(sq).slerp(sideQ, t);
-      p.g.scale.setScalar(lerp(ss.x, q.scale, t));
-      // enquanto a tela avulsa se afasta da tela do notebook, uma ponta dela passaria para dentro dela (um corte em diagonal).
-      // Mede a distância do canto mais fundo da tela avulsa até o plano da tela do notebook e empurra para a frente só o que falta.
-      nrm.set(0, 0, 1).applyQuaternion(sq);
-      if (nrm.dot(view.subVectors(sc, camera.position)) > 0) nrm.negate(); // aponta para quem olha
-      px.set(15.45, 0, 0).applyQuaternion(p.g.quaternion).multiplyScalar(p.g.scale.x);
-      py.set(0, 10.45, 0).applyQuaternion(p.g.quaternion).multiplyScalar(p.g.scale.x);
-      const deepest = nrm.dot(view.subVectors(p.g.position, sc)) - Math.abs(nrm.dot(px)) - Math.abs(nrm.dot(py));
-      p.g.position.addScaledVector(nrm, Math.max(0, 1.4 - deepest) * (1 - td));
+      // mesmo plano e mesma inclinação da tela do notebook, um pouco à frente dela: nada atravessa nada
+      p.g.position.copy(sc).addScaledVector(axis, q.x * ss.x).addScaledVector(nrm, ROW_LIFT);
+      p.g.quaternion.copy(sq);
+      p.g.scale.setScalar(q.scale * ss.x);
+      p.face.material.opacity = p.op;
+      p.frame.material.opacity = p.op * smoothstep(0.1, 0.6, Math.abs(off)); // a moldura só aparece depois de sair da tela
     });
     return Math.abs(before - (cur.rotY + cur.rotX + cur.open + cur.wall)) > 1e-5;
   }

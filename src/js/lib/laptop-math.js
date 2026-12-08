@@ -20,31 +20,27 @@ export function cardOffset(g, pos, n) {
   return ((((g - pos + n / 2) % n) + n) % n) - n / 2;
 }
 
+/** Largura da tela do notebook (cm do modelo) entre uma tela e a vizinha, na fila reta. */
+export const ROW_STEP = 27;
+/** Quanto uma tela vizinha é menor que a do centro: ela cresce (zoom) até encaixar na tela do notebook. */
+export const ROW_ZOOM = 0.74;
+
 /**
- * Pose da tela avulsa que fica ao lado do notebook. `off` é a posição dela em relação ao site do centro
- * (-1 e 1 são os vizinhos). Em `off` 0 ela está no centro, onde a pose real vem da tela do notebook
- * (veja `dock` e `dockDepth`): a tela avulsa se encaixa nela, não some nem entra por fora.
+ * Lugar de cada tela na fila reta que passa pelo notebook. `off` é a posição dela em relação ao site do centro
+ * (-1 e 1 são os vizinhos). As telas ficam todas no plano da tela do notebook, sem girar: só andam na horizontal
+ * (`x`, em unidades da tela) e mudam de tamanho (`scale`, o zoom). Em `off` 0 ela tem o tamanho exato da tela do notebook.
  */
-export function panelPose(off) {
+export function rowPose(off) {
   const a = Math.abs(off);
   const s = off < 0 ? -1 : 1;
   const near = Math.min(a, 1);
   const far = Math.max(0, a - 1);
   return {
-    x: off * 24,
-    y: 11.5,
-    z: -8 - 10 * near - 7 * far,
-    ry: -s * 0.34 * near,
-    scale: lerp(1, 0.74, near) - 0.04 * far,
+    x: s * (near * ROW_STEP + far * 24),
+    scale: lerp(1, ROW_ZOOM, smoothstep(0, 1, near)) - 0.04 * far,
     opacity: (1 - smoothstep(2.05, 2.45, a)) * lerp(1, 0.6, clamp01(far)),
   };
 }
-
-/** Quanto a tela avulsa já saiu da tela do notebook (0 = encaixada nela, 1 = na posição do vizinho). */
-export const dock = (off) => smoothstep(0, 1, Math.abs(off));
-
-/** Profundidade: ela fica à frente da tela do notebook até passar da metade do caminho e só então vai para trás. */
-export const dockDepth = (off) => smoothstep(0.45, 1, Math.abs(off));
 
 /** A tela avulsa do centro some quando já parou: quem aparece é o canvas da tela do notebook, igual a ela. */
 export const panelDocked = (off) => Math.abs(off) < 0.004;
