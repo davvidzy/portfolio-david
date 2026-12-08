@@ -170,8 +170,8 @@ function seoPlugin() {
         const path = (ctx.path ?? '/').split('?')[0].replace(/index\.html$/, '').replace(/\/$/, '') || '/';
         if (path === '/404.html' || path === '/admin') return html; // the 404 page already says noindex; the panel is local
         const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? SITE.name;
-        const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
-        const url = SITE.url + (path === '/' ? '/' : path);
+        const desc = /<meta\s+name="description"\s+content="([^"]*)"/.exec(html)?.[1] ?? ''; // o HTML formatado quebra a tag em linhas
+        const url = SITE.url + (path === '/' ? '/' : `${path}/`); // o servidor redireciona /x para /x/: o endereço final é o canônico
         const tags = [
           `<link rel="canonical" href="${attr(url)}">`,
           '<meta property="og:type" content="website">',
@@ -198,7 +198,7 @@ function seoPlugin() {
         source: SITE.indexable ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n',
       });
       if (!SITE.indexable) return;
-      const urls = pages().map((p) => `  <url><loc>${SITE.url}${p === '/' ? '/' : p}</loc></url>`).join('\n');
+      const urls = pages().map((p) => `  <url><loc>${SITE.url}${p === '/' ? '/' : `${p}/`}</loc></url>`).join('\n');
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
     },
   };

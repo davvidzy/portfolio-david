@@ -201,6 +201,7 @@ function initWork() {
 
     // clicar na tela do notebook abre o projeto; clicar numa tela do lado traz ela para o centro
     stage.addEventListener('click', (e) => {
+      if (e.target.closest('.s-arrow, .s-open')) return; // as setas já trocam de projeto: sem isso o clique também pegava a tela que está atrás delas e pulava dois
       const hit = lap.hit(e.clientX, e.clientY);
       if (hit?.kind === 'screen') link.click();
       else if (hit?.kind === 'panel') {

@@ -185,6 +185,10 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
   const ss = new Vector3();
   const sc = new Vector3();
   const side = new Vector3();
+  const nrm = new Vector3();
+  const view = new Vector3();
+  const px = new Vector3();
+  const py = new Vector3();
   const pt = new Vector3();
   const pl = new Vector3();
   const pr = new Vector3();
@@ -251,8 +255,14 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
       sideQ.setFromAxisAngle(UP, q.ry).premultiply(wall.quaternion);
       p.g.quaternion.copy(sq).slerp(sideQ, t);
       p.g.scale.setScalar(lerp(ss.x, q.scale, t));
-      p.face.material.opacity = p.op;
-      p.frame.material.opacity = p.op * smoothstep(0.1, 0.6, Math.abs(off)); // a moldura só aparece depois de sair da tela
+      // enquanto a tela avulsa se afasta da tela do notebook, uma ponta dela passaria para dentro dela (um corte em diagonal).
+      // Mede a distância do canto mais fundo da tela avulsa até o plano da tela do notebook e empurra para a frente só o que falta.
+      nrm.set(0, 0, 1).applyQuaternion(sq);
+      if (nrm.dot(view.subVectors(sc, camera.position)) > 0) nrm.negate(); // aponta para quem olha
+      px.set(15.45, 0, 0).applyQuaternion(p.g.quaternion).multiplyScalar(p.g.scale.x);
+      py.set(0, 10.45, 0).applyQuaternion(p.g.quaternion).multiplyScalar(p.g.scale.x);
+      const deepest = nrm.dot(view.subVectors(p.g.position, sc)) - Math.abs(nrm.dot(px)) - Math.abs(nrm.dot(py));
+      p.g.position.addScaledVector(nrm, Math.max(0, 1.4 - deepest) * (1 - td));
     });
     return Math.abs(before - (cur.rotY + cur.rotX + cur.open + cur.wall)) > 1e-5;
   }
@@ -278,7 +288,7 @@ export async function createLaptop(host, canvas, { urls, modelUrl, texWidth = 11
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     const sliding = Math.abs(deck.pos - target) > 0.0005;
-    if (sliding) deck.pos = reduced ? target : damp(deck.pos, target, 4.2, dt);
+    if (sliding) deck.pos = reduced ? target : damp(deck.pos, target, 3.2, dt);
     else deck.pos = target;
     const moved = pose(dt);
     if (sliding || deck.slid) {

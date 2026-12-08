@@ -7,7 +7,7 @@ export function renderSiteProjects(list) {
   const items = list
     .map(
       (p, i) =>
-        `<li data-reveal><a class="s-pcard" href="/site/projetos/${esc(p.slug)}" data-preview="${esc(p.slug)}"><span class="s-pimg"><img src="${esc(p.cover)}" alt="${esc(p.title)}" width="1280" height="800" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></span><span class="s-pmeta"><b>${esc(p.title)}</b><span>${esc(KIND[p.category] || 'Projeto')} · ${esc(p.year)}</span></span><span class="s-pdesc3">${esc(p.description)}</span><span class="s-pgo" aria-hidden="true">↗</span></a></li>`
+        `<li data-reveal><a class="s-pcard" href="/site/projetos/${esc(p.slug)}" data-preview="${esc(p.slug)}"><span class="s-pimg"><img src="${esc(p.cover)}" alt="Site ${esc(p.name ?? p.title)}, criado por David Anchieta" width="1280" height="800" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></span><span class="s-pmeta"><b>${esc(p.title)}</b><span>${esc(KIND[p.category] || 'Projeto')} · ${esc(p.year)}</span></span><span class="s-pdesc3">${esc(p.description)}</span><span class="s-pgo" aria-hidden="true">↗</span></a></li>`
     )
     .join('');
   return `<ul class="s-pgrid">${items}</ul>`;
@@ -45,7 +45,7 @@ export function renderSiteServices(services, sites) {
         return `<div class="sv-card sv-card--ph" data-id="${esc(s.id)}"${on}><span class="sv-ph"><b>Exemplo a adicionar</b><span>${esc(s.placeholder ?? 'Adicionar aqui um projeto de exemplo')}</span></span></div>`;
       return (
         `<button type="button" class="sv-card" data-id="${esc(s.id)}" data-preview="${esc(site.slug)}"${on} aria-label="Ver o site ${esc(site.name)}">` +
-        `<span class="sv-img"><img src="${esc(site.cover)}" alt="" width="1280" height="800" loading="lazy" decoding="async"></span>` +
+        `<span class="sv-img"><img src="${esc(site.cover)}" alt="Site ${esc(site.name)}, criado por David Anchieta" width="1280" height="800" loading="lazy" decoding="async"></span>` +
         `<span class="sv-meta"><b>${esc(site.name)}</b></span><span class="sv-go" aria-hidden="true">↗</span></button>`
       );
     })
