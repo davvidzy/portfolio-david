@@ -322,8 +322,7 @@ function initConcept() {
   const p = $('#s-big');
   if (!p) return;
   const words = p.textContent.trim().split(/\s+/);
-  p.setAttribute('aria-label', words.join(' '));
-  p.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w} </span>`).join('');
+  p.innerHTML = words.map((w) => `<span class="w">${w} </span>`).join('');
   mm.add(MQ.motion, () => {
     const tween = gsap.fromTo($$('.w', p), { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 48%', scrub: true } });
     return () => {

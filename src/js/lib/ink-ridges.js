@@ -389,6 +389,17 @@ void main() {
 
 const UNIFORMS = ['uResolution', 'uTime', 'uSeed', 'uMist', 'uDrift', 'uGrain', 'uLayers', 'uLayer', 'uPaint', 'uPaintAll', 'uShift', 'uPaper', 'uInk', 'uSunColor', 'uSun', 'uInkScale', 'uClouds', 'uGlow', 'uHorizonY', 'uBirdCount', 'uBird', 'uBirdAlpha', 'uBirdDir', 'uBirdLayer', 'uMoon', 'uSunGrow', 'uDrop'];
 
+/** WebGL emulado na CPU (SwiftShader, llvmpipe, aceleração desligada): o shader leva ~1s por quadro e trava a página. */
+function isSoftwareGL(gl) {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || '');
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 /** Um quad, um programa, sem texturas; desenha sob demanda. */
 class RidgesGL {
   constructor(canvas, onRestore) {
@@ -398,6 +409,7 @@ class RidgesGL {
     this.program = null;
     this.loc = new Map();
     this.lost = false;
+    this.soft = false;
     this.handleLost = (e) => {
       e.preventDefault();
       this.lost = true;
@@ -416,6 +428,7 @@ class RidgesGL {
   init() {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
     if (!gl || gl.isContextLost()) return false;
+    this.soft = isSoftwareGL(gl);
     const compile = (type, src) => {
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
@@ -587,6 +600,8 @@ export function initInkRidges(root, canvas, options = {}) {
     gl.dispose();
     return { ok: false, destroy() {} };
   }
+  // sem GPU de verdade: um único quadro pequeno e parado, em vez de animar um shader pesado na CPU
+  if (gl.soft) Object.assign(o, { paintIn: 0, drift: 0, scrollDepth: 0, parallax: 0, birds: 0, maxPixels: Math.min(o.maxPixels, 120_000) });
   theme();
 
   function frame(now) {
