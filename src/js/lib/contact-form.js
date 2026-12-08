@@ -56,6 +56,7 @@ export function web3formsPayload(data, key) {
     telefone: text('telefone') || '-',
     tipo,
     investimento: text('investimento') || '-',
+    origem: text('origem') || '-', // de onde veio o visitante (anúncio, busca...), ver lead-source.js
     message: text('mensagem'),
     botcheck: '',
   };

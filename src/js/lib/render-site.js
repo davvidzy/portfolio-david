@@ -16,6 +16,11 @@ export function renderSiteProjects(list) {
 
 const WA = 'https://wa.me/5561996727795?text=';
 
+/** O "i" ao lado da palavra "escopo": um botão que abre uma explicação curta (o JS de site.js só liga e desliga a classe `is-open`; sem JS ela aparece no hover e no foco). */
+export const SCOPE_TEXT = 'Escopo é a lista do que será feito no projeto: quantas páginas, quais funções e o que fica de fora. Quanto maior a lista, maior o prazo e o valor.';
+export const scopeInfo = (id) =>
+  `<span class="s-info"><button type="button" class="s-info-btn" aria-label="O que é escopo?" aria-expanded="false" aria-describedby="${esc(id)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.8v.1"/></svg></button><span class="s-info-tip" id="${esc(id)}" role="tooltip">${esc(SCOPE_TEXT)}</span></span>`;
+
 /**
  * A página /site/servicos: as opções à esquerda (abas), o texto do serviço escolhido e, à direita, um site de exemplo.
  * Serviço sem projeto de exemplo mostra um espaço marcado para adicionar um (`placeholder`).
@@ -34,6 +39,8 @@ export function renderSiteServices(services, sites) {
         `<div role="tabpanel" class="sv-panel" id="sv-panel-${esc(s.id)}" aria-labelledby="sv-tab-${esc(s.id)}"${i === 0 ? '' : ' hidden'}>` +
         `<p class="sv-sum">${esc(s.summary)}</p><p class="sv-desc">${esc(s.description)}</p>` +
         `<ul class="s-checks">${s.deliverables.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` +
+        `<p class="sv-facts"><span><small>A partir de</small><b>${esc(s.price)}</b></span><span><small>Prazo médio</small><b>${esc(s.time)}</b></span></p>` +
+        `<p class="sv-scope">Prazo e valor finais dependem do escopo ${scopeInfo(`scope-${s.id}`)} do projeto.</p>` +
         `<a class="button button--primary" href="${WA}${encodeURIComponent(s.message)}" target="_blank" rel="noopener">Pedir orçamento</a></div>`
     )
     .join('');

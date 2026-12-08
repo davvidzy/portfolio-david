@@ -44,6 +44,7 @@ export async function bootPage(setup) {
     initGlassEdges();
     initFooter();
     initCookie();
+    if (document.getElementById('cookie')?.hasAttribute('data-analytics')) import('./lib/analytics.js').then((m) => m.initAnalytics()); // só no /site
     bindPageLinks();
     setup(entrance);
     revealLines();

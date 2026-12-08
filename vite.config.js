@@ -9,7 +9,7 @@ import { CATEGORIES } from './src/data/projects.js';
 import { createAdminApi } from './scripts/admin-api.mjs';
 import { createSizeReader } from './scripts/image-size.mjs';
 import { siteProjects } from './src/data/site.js';
-import { renderSiteProjects, renderSiteServices, renderSiteTestimonials } from './src/js/lib/render-site.js';
+import { renderSiteProjects, renderSiteServices, renderSiteTestimonials, scopeInfo } from './src/js/lib/render-site.js';
 import { SITE_SERVICES } from './src/data/site-services.js';
 import { renderFilters, renderServiceTabs, renderServicePanels, renderServiceCards, renderServicePage, renderTestimonials } from './src/js/lib/render-sections.js';
 
@@ -234,6 +234,7 @@ function sectionsPlugin() {
       handler(html, ctx) {
         const onHome = resolve(ctx.filename) === resolve('index.html') || ctx.path === '/';
         let out = Object.entries(map()).reduce((h, [k, fn]) => (h.includes(k) ? h.replace(k, fn) : h), html);
+        out = out.replace(/<!--SCOPE:([\w-]+)-->/g, (_, id) => scopeInfo(id)); // o "i" que explica a palavra escopo
         // no testimonials yet: the whole section is left out instead of showing placeholders
         if (!testimonials.length) out = out.replace(/<section class="section testimonials".*?<\/section>\s*/s, '');
         // links to home sections are "#x" on the home page and "/#x" elsewhere

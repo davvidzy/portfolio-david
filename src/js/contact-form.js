@@ -2,6 +2,7 @@ import { $, $$ } from './lib/motion.js';
 import { validate, outcomeMessage, web3formsPayload } from './lib/contact-form.js';
 import { WEB3FORMS_KEY } from '../data/contact.js';
 import { t } from './lib/i18n.js';
+import { leadSource } from './lib/lead-source.js';
 
 const ENDPOINT = 'https://api.web3forms.com/submit';
 
@@ -20,7 +21,7 @@ async function send(data, elapsed) {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(web3formsPayload(data, WEB3FORMS_KEY)),
+      body: JSON.stringify(web3formsPayload({ ...data, origem: leadSource() }, WEB3FORMS_KEY)),
       signal: abort.signal,
     });
     const body = await res.json().catch(() => ({}));
@@ -83,6 +84,7 @@ export function initContactForm() {
     status.dataset.state = out.state;
     status.textContent = t(out.text);
     if (ok) {
+      window.dispatchEvent(new CustomEvent('contact:sent', { detail: { tipo: read().tipo } })); // o /site conta como conversão
       form.reset();
       fields.forEach((f) => delete f.dataset.touched);
     }

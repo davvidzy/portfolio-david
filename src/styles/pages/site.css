@@ -121,6 +121,8 @@ html:not([data-theme="light"]) :is(.s-round,.site-header.is-inverse){color-schem
 .s-plan li{position:relative;padding-left:30px;line-height:1.35}
 .s-plan li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:9px;border-left:2px solid var(--ac-text);border-bottom:2px solid var(--ac-text);transform:rotate(-45deg) scale(.8);transform-origin:center}
 .s-plan .button{margin-top:32px}
+.s-time{margin-top:16px;font-size:var(--text-label-size);color:var(--mut)}
+.s-time b{color:var(--cream);font-weight:600}
 .s-note{margin-top:var(--s-4);font-size:var(--text-label-size);color:var(--mut)}
 
 /* ---------- como funciona: as etapas se empilham ao rolar (só CSS, position: sticky) ---------- */
@@ -384,3 +386,27 @@ html.s-bw-open{overflow:hidden}
   .s-bw-ext{display:none}
 }
 @media(prefers-reduced-motion:reduce){.s-bw[open],.sv-panel{animation:none}.s-bw-frame,.s-bw-frame iframe{transition:none}}
+
+/* ---------- aviso de privacidade com duas escolhas e links do rodapé ---------- */
+.cookie-actions--two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.page-site .cookie-actions .button:not(.header-cta):not(.menu-cta){min-width:0;padding:0 12px}
+.foot-legal{display:flex;flex-wrap:wrap;gap:8px 24px;justify-self:end}
+.foot-legal .foot-cookies{justify-self:auto}
+button.foot-cookies{padding:0;border:0;background:none;font:inherit;cursor:pointer}
+@media(max-width:1000px){.foot-legal{justify-self:start}}
+
+/* ---------- o "i" que explica a palavra escopo ---------- */
+.s-info{position:relative;display:inline-flex;vertical-align:-3px}
+.s-info-btn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--ac-text);transition:transform .4s var(--ease),color .4s var(--ease)}
+.s-info-btn:hover,.s-info.is-open .s-info-btn{transform:scale(1.12)}
+.s-info-btn:focus-visible{outline:2px solid var(--ac-text);outline-offset:2px}
+.s-info-tip{--shift:0px;position:absolute;z-index:5;left:50%;bottom:calc(100% + 10px);width:max-content;max-width:min(300px,calc(100vw - 32px));padding:12px 14px;border-radius:12px;background:var(--cream);color:var(--ink);font-size:.875rem;line-height:1.4;font-weight:400;letter-spacing:0;text-align:left;text-transform:none;box-shadow:0 12px 32px -8px var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translate(calc(-50% + var(--shift)),6px);transition:opacity .3s var(--ease),transform .4s var(--ease),visibility 0s .3s}
+.s-info-btn:hover+.s-info-tip,.s-info-btn:focus-visible+.s-info-tip,.s-info.is-open .s-info-tip{opacity:1;visibility:visible;transform:translate(calc(-50% + var(--shift)),0);transition-delay:0s}
+
+/* ---------- /site/servicos: valor e prazo do serviço escolhido ---------- */
+.sv-facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:var(--s-2)}
+.sv-facts span{display:grid;gap:4px}
+.sv-facts small{font-size:var(--text-label-size);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.sv-facts b{font-size:clamp(1.4rem,1.1rem + .9vw,1.9rem);line-height:1.1;letter-spacing:-.03em;font-weight:600}
+.sv-scope{font-size:var(--text-label-size);color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.s-info-btn,.s-info-tip{transition:none}}

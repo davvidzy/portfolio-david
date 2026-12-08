@@ -12,12 +12,14 @@ const projects = [
 
 describe('siteProjects', () => {
   it('fica só com os sites da lista, na ordem dela, e só quando há imagem (o Marginal fica de fora)', () => {
-    expect(siteProjects(projects).map((p) => p.slug)).toEqual(['gisele', 'neuraldesk', 'forge-academy', 'imperio-joias']);
+    expect(siteProjects(projects).map((p) => p.slug)).toEqual(['gisele', 'titular', 'mente-em-paz', 'neuraldesk', 'forge-academy', 'imperio-joias']);
   });
-  it('traz o nome da vitrine e a etiqueta', () => {
-    const [g, n] = siteProjects(projects);
-    expect([g.name, g.tag]).toEqual(['Gisele Anchieta', 'Empresa real']);
-    expect(n.tag).toBe('Autoral');
+  it('traz o nome da vitrine e não diz que o projeto é fictício (isso fica só no FAQ)', () => {
+    const list = siteProjects(projects);
+    expect(list[0].name).toBe('Gisele Anchieta');
+    const forge = list.find((p) => p.slug === 'forge-academy');
+    expect(forge.page.client).toBe('Forge Academy');
+    expect(JSON.stringify(list)).not.toMatch(/fict[ií]ci/i);
   });
 });
 
@@ -33,7 +35,7 @@ describe('SITE_EXTRA', () => {
 describe('renderSiteProjects', () => {
   const html = renderSiteProjects(siteProjects(projects));
   it('gera um cartão por projeto, apontando para a página dele', () => {
-    expect(html.match(/<li /g)).toHaveLength(4);
+    expect(html.match(/<li /g)).toHaveLength(6);
     expect(html).toContain('href="/site/projetos/gisele"');
     expect(html).toContain('Site · 2026');
   });

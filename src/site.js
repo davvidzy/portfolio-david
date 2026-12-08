@@ -354,6 +354,39 @@ function initEco() {
   });
 }
 
+/** O "i" ao lado de "escopo": clique ou toque abre e fecha a explicação (no mouse ela também abre ao passar por cima); Esc fecha. */
+function initInfo() {
+  const shut = (info) => {
+    info.classList.toggle('is-open', false);
+    $('.s-info-btn', info).setAttribute('aria-expanded', 'false');
+  };
+  const closeOthers = (keep) => $$('.s-info.is-open').forEach((i) => i !== keep && shut(i));
+  // a caixa fica sempre dentro da tela: se passaria da borda, desliza para o lado
+  const fit = (info) => {
+    const tip = $('.s-info-tip', info);
+    tip.style.setProperty('--shift', '0px');
+    const r = tip.getBoundingClientRect();
+    const m = 12;
+    const shift = r.left < m ? m - r.left : r.right > innerWidth - m ? innerWidth - m - r.right : 0;
+    tip.style.setProperty('--shift', `${shift}px`);
+  };
+  document.addEventListener('mouseover', (e) => {
+    const info = e.target.closest?.('.s-info');
+    if (info) fit(info);
+  });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.s-info-btn');
+    const info = btn?.closest('.s-info');
+    closeOthers(info);
+    if (!info) return;
+    const open = !info.classList.contains('is-open');
+    info.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) fit(info);
+  });
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && closeOthers(null));
+}
+
 /** Perguntas frequentes: abre uma por vez; a animação é toda em CSS (altura em grid, ícone, texto). */
 function initFaq() {
   const box = $('#s-faq');
@@ -384,5 +417,6 @@ bootPage((entrance) => {
   initConcept();
   initEco();
   initFaq();
+  initInfo();
   initContactForm();
 });

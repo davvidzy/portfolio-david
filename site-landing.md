@@ -81,12 +81,21 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - `<ol>` mostrava "1.": `list-style:none`.
 - Python no Windows imprimia erro de encoding: `PYTHONIOENCODING=utf-8`.
 
+## Decisões de 08/12 (preços, serviços e medição)
+
+- Planos: landing page a partir de R$ 1.300, site institucional R$ 2.000, loja online R$ 3.500. A página de vendas virou parte da landing page (um serviço só). Tráfego pago saiu da lista de serviços e do formulário: é vendido pelo David como acompanhamento mensal depois de fechar o site (o FAQ cita isso).
+- Prazos médios: landing 2 a 5 dias, institucional 5 a 15, loja online 20 a 40, sempre "conforme o escopo". A palavra "escopo" tem um "i" com explicação (`scopeInfo` em `render-site.js`; no HTML estático use `<!--SCOPE:id-->`). A hero diz "3 dias por landing page".
+- Projetos: entram Titular (loja Shopify, e-commerce de exemplo) e Mente em Paz (página de vendas, exemplo da landing page). Cota, Império, NeuralDesk e Forge Academy são fictícios: isso só aparece no FAQ da landing; em `SITE_LIST` há `description` para trocar o texto "fictício" do portfólio principal.
+- Atendimento: o mundo todo, com foco em Brasília pelo tráfego (FAQ, JSON-LD com Brasil).
+- Medição: GA4 `G-C1NJ5J2VQX` só no /site (`lib/analytics.js`, carregado quando o aviso tem `data-analytics`). Consentimento do Google (tudo negado até aceitar), aviso com Aceitar/Recusar, link "Cookies" no rodapé. Conversão: evento `generate_lead` com `method` whatsapp ou formulario. `lead-source.js` guarda gclid/utm na aba e manda no campo "origem" do e-mail do formulário.
+- No Google Ads: vincular a propriedade GA4, marcar `generate_lead` como evento principal e importar como conversão; usar sufixo de URL final `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}`.
+
 ## Pendências
 
-- Trocar os valores fictícios dos planos (R$ 1.000 / 2.000 / 3.000) e remover a nota "Valores de exemplo". Conferir também prazo e pagamento no FAQ, que são texto de exemplo.
-- Remover o `noindex` e incluir `/site` e as três subpáginas no sitemap quando for publicar.
-- Linkar as páginas (o David está fazendo) e dar commit/push quando liberado.
-- Otimizar as imagens dos projetos (algumas têm mais de 2000px; o notebook reduz para 1152 px de largura, mas o download é o original).
+- Confirmar o texto de pagamento (FAQ e nota dos planos: "uma parte no início e o restante na entrega") e o "+20 projetos entregues" da hero.
+- Remover o `noindex` e incluir `/site` e as três subpáginas no sitemap quando for publicar (só se quiser busca orgânica; para anúncio pode ficar).
+- Dar commit/push em `main` (merge) quando liberado.
+- Fofo (chat) fala do portfólio principal; para falar dos serviços do /site é preciso mandar o contexto ao Worker `chat-proxy` e ter outro prompt lá (hoje os links do site principal ficam sem link no /site).
 - Conferir no celular de verdade o desempenho do notebook 3D e do hero.
 - Wireframe do artefato (`Site.dc.html`) continua na versão antiga.
 
