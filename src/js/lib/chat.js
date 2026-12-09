@@ -4,9 +4,13 @@ export const MAX_HISTORY = 10;
 export const MAX_CHARS = 1000;
 export const SESSION_LIMIT = 20; // questions per page visit, to protect the API quota
 
-/** Keeps the last messages, trimmed, in the shape the Worker expects. */
-export function toPayload(history) {
+/** True on the /site landing and its pages: the Worker then answers as the sales assistant, not the portfolio one. */
+export const inSitePages = () => typeof location !== 'undefined' && /^\/site(\/|$)/.test(location.pathname);
+
+/** Keeps the last messages, trimmed, in the shape the Worker expects (`mode: 'site'` picks the /site prompt). */
+export function toPayload(history, site = inSitePages()) {
   return {
+    ...(site && { mode: 'site' }),
     messages: history
       .filter((m) => m && typeof m.text === 'string' && m.text.trim())
       .slice(-MAX_HISTORY)
@@ -39,7 +43,7 @@ const SITE = 'https://davidanchieta.com';
  * refused and shown as plain text (so are paths outside /site, when the chat runs on a /site page).
  * Returns the URL to use, or null.
  */
-export function safeHref(url, inSite = typeof location !== 'undefined' && /^\/site(\/|$)/.test(location.pathname)) {
+export function safeHref(url, inSite = inSitePages()) {
   const u = String(url).trim();
   if (/^\/(?!\/)/.test(u)) return inSite && !/^\/site(\/|$|[?#])/.test(u) ? null : u; // "/contato", not "//evil.com"; the /site pages never link to the main site
   try {

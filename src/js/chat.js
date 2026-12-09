@@ -1,14 +1,17 @@
 import gsap from 'gsap';
 import { MQ, $ } from './lib/motion.js';
-import { askChat, parseReply, isExternal, SESSION_LIMIT } from './lib/chat.js';
+import { askChat, parseReply, isExternal, inSitePages, SESSION_LIMIT } from './lib/chat.js';
 import { t } from './lib/i18n.js';
 
 const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8"/><path d="M2 12h2"/><path d="M20 12h2"/><path class="bot-body" d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path class="bot-eye" d="M9 11v2"/><path class="bot-eye" d="M15 11v2"/><circle class="bot-dot" cx="10" cy="18" r=".5"/><circle class="bot-dot" cx="12" cy="18" r=".5"/><circle class="bot-dot" cx="14" cy="18" r=".5"/></svg>`;
 
 // Ready-made questions shown under the greeting until the visitor asks something.
-const SUGGESTIONS = ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?'].map(t);
+const SITE = inSitePages();
+const SUGGESTIONS = (SITE ? ['Quanto custa um site?', 'Em quanto tempo fica pronto?', 'Como funciona o orçamento?'] : ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?']).map(t);
 
-const GREETING = t('Oi! Eu sou o Fofo, o estagiário digital deste portfólio. Não sei mexer no Figma sem quebrar os grids, mas sei tudo sobre os projetos, processos e como chamar o dono daqui para conversar. Qual é a sua dúvida?');
+const GREETING = SITE
+  ? 'Oi! Eu sou o Fofo, o estagiário digital do David. Não faço café direito, mas sei os valores, os prazos e como funciona. Que tipo de site você precisa?'
+  : t('Oi! Eu sou o Fofo, o estagiário digital deste portfólio. Não sei mexer no Figma sem quebrar os grids, mas sei tudo sobre os projetos, processos e como chamar o dono daqui para conversar. Qual é a sua dúvida?');
 
 export function initChat() {
   const brand = $('#hdr .brand');

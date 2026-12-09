@@ -8,6 +8,11 @@ test('payload keeps only the last messages, trims them and drops empty ones', ()
   expect(messages).toHaveLength(MAX_HISTORY);
   expect(messages.at(-1)).toEqual({ role: 'model', text: 'm13' });
 });
+test('on /site pages the payload asks the Worker for the site prompt; elsewhere it does not', () => {
+  const h = [{ role: 'user', text: 'oi' }];
+  expect(toPayload(h, true).mode).toBe('site');
+  expect(toPayload(h, false)).not.toHaveProperty('mode');
+});
 test('unknown roles become user and long texts are cut', () => {
   const { messages } = toPayload([{ role: 'system', text: 'x'.repeat(MAX_CHARS + 50) }]);
   expect(messages[0].role).toBe('user');
