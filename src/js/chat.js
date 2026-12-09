@@ -7,10 +7,13 @@ const BOT_SVG = `<svg class="bot-icon" width="22" height="22" viewBox="0 0 24 24
 
 // Ready-made questions shown under the greeting until the visitor asks something.
 const SITE = inSitePages();
+// Nas páginas /site o assistente se chama KAI; no portfólio principal continua sendo o Fofo.
+const NAME = SITE ? 'KAI' : 'Fofo';
+const tn = (text) => t(SITE ? text.replace('Fofo', NAME).replace('do portfólio', 'do David') : text);
 const SUGGESTIONS = (SITE ? ['Quanto custa um site?', 'Em quanto tempo fica pronto?', 'Como funciona o orçamento?'] : ['O que o David faz?', 'Ele está disponível para um projeto?', 'Como ele trabalha com os clientes?']).map(t);
 
 const GREETING = SITE
-  ? 'Oi! Eu sou o Fofo, o estagiário digital do David. Não faço café direito, mas sei os valores, os prazos e como funciona. Que tipo de site você precisa?'
+  ? 'Olá! Eu sou o KAI, assistente do David. Posso explicar valores, prazos e como funciona o processo, e ajudar você a escolher o site certo para o seu negócio. Como posso ajudar?'
   : t('Oi! Eu sou o Fofo, o estagiário digital deste portfólio. Não sei mexer no Figma sem quebrar os grids, mas sei tudo sobre os projetos, processos e como chamar o dono daqui para conversar. Qual é a sua dúvida?');
 
 export function initChat() {
@@ -26,7 +29,7 @@ export function initChat() {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ai-btn';
-  btn.setAttribute('aria-label', t('Abrir chat com o Fofo, assistente do portfólio'));
+  btn.setAttribute('aria-label', tn('Abrir chat com o Fofo, assistente do portfólio'));
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'ai-island');
   btn.innerHTML = `${BOT_SVG}<span class="ai-label" aria-hidden="true"></span>`;
@@ -38,11 +41,11 @@ export function initChat() {
   island.className = 'ai-island';
   island.hidden = true;
   island.setAttribute('role', 'dialog');
-  island.setAttribute('aria-label', t('Chat com o Fofo'));
+  island.setAttribute('aria-label', tn('Chat com o Fofo'));
   island.innerHTML = `
     <div class="ai-inner">
       <div class="ai-top">
-        <span class="ai-title">${BOT_SVG}<span>Fofo</span></span>
+        <span class="ai-title">${BOT_SVG}<span>${NAME}</span></span>
         <button type="button" class="ai-close" aria-label="${t('Fechar chat')}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
       </div>
       <ol class="ai-log" aria-live="polite"></ol>
@@ -68,7 +71,7 @@ export function initChat() {
     unread = n;
     badge.textContent = String(n);
     badge.hidden = !n;
-    btn.setAttribute('aria-label', t(n ? `Abrir chat com o Fofo, ${n} resposta nova` : 'Abrir chat com o Fofo, assistente do portfólio'));
+    btn.setAttribute('aria-label', tn(n ? `Abrir chat com o Fofo, ${n} resposta nova` : 'Abrir chat com o Fofo, assistente do portfólio'));
   };
   const history = [];
   let open = false;
@@ -89,7 +92,7 @@ export function initChat() {
   const showTyping = () => {
     const li = document.createElement('li');
     li.className = 'ai-msg ai-msg--model is-typing';
-    li.setAttribute('aria-label', t('Fofo está digitando'));
+    li.setAttribute('aria-label', tn('Fofo está digitando'));
     li.innerHTML = '<span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ai-secs" aria-hidden="true"></span><span class="ai-wait"></span>';
     log.append(li);
     log.scrollTop = log.scrollHeight;
