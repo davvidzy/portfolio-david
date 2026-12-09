@@ -37,6 +37,10 @@ tests/                Vitest
 reference/            original site used as a reference (git-ignored)
 ```
 
+## Página /site (anúncios)
+
+Landing em `/site` e subpáginas (`/site/projetos`, `/servicos`, `/contato`, `/sobre`, `/privacidade`) para vender criação de sites via Google Ads. Tem GA4 com consentimento (`src/js/lib/analytics.js`), origem do lead no formulário e um chat próprio (KAI). Decisões, preços, deploy e pendências: `site-landing.md`.
+
 ## Editing content
 
 - **Projects:** use the local panel (`npm run painel`) or edit `src/data/projects.json` by hand (fields documented below in "Portfolio e páginas de projeto"). Counts in the filter update automatically.

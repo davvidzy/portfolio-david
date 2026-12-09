@@ -2,7 +2,7 @@
 
 Landing para tráfego pago: vender criação de sites para empresas. Referência de layout e animação: marsdesigner.com.br/portifolio, com a marca própria (Geist, tema claro, papel `#F2F0EA`, tinta `#0A0D14`, laranja `#FF7A2F`).
 
-**Estado:** trabalho na branch `site-landing` (não vai para `main` até o David pedir o merge). Segue `noindex,nofollow` e fora do menu até os valores serem reais.
+**Estado:** no ar em `main` (merge em 08-09/12/2026). Segue `noindex,nofollow` de propósito: a página é só para anúncio. Por isso o SEO do Lighthouse fica em ~69 (o único item reprovado é "blocked from indexing"); o anúncio não depende disso.
 
 ## Páginas
 
@@ -29,7 +29,7 @@ Todas usam `src/site.js` e `src/styles/pages/site.css`, o cabeçalho `src/partia
 | `public/site/macbook.glb` | Modelo otimizado (525 KB, ~12 mil triângulos; o original tinha 8,5 MB e 143 mil) |
 | `scripts/optimize-macbook.mjs` | Gera o `.glb` acima a partir do original: `node scripts/optimize-macbook.mjs <macbook.glb>` |
 | `src/data/site.js` | Quais projetos entram, capa, nome, etiqueta e endereço do site (`url`) |
-| `src/data/site-services.js` | Os 5 serviços de `/site/servicos` (id, texto, projeto de exemplo ou placeholder) |
+| `src/data/site-services.js` | Os 3 serviços de `/site/servicos` (landing page, site institucional, loja online): texto, preço, prazo e projeto de exemplo |
 | `src/js/lib/browser-preview.js` + `preview-math.js` | Janela de pré-visualização do site (dialog + iframe) e as contas de escala (testadas) |
 | `src/js/lib/render-site.js` | HTML da grade de `/site/projetos`, da página de serviços e dos depoimentos |
 | `src/js/lib/ink-ridges.js` | Fundo da hero (WebGL2, MIT). Ganhou `fps`, `maxPixels` e `startOnVisible` |
@@ -37,12 +37,12 @@ Todas usam `src/site.js` e `src/styles/pages/site.css`, o cabeçalho `src/partia
 
 ## Ordem das seções (landing)
 
-Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no ar → Depoimentos → Planos → Ecossistema → Responsivo → Perguntas frequentes → Footer.
+Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no ar → Planos e manutenção → Ecossistema → Responsivo → Perguntas frequentes → Contato/Footer.
 
 ## Decisões
 
 - Foco do modelo: campanhas de **Brasília/DF** (o Brasil todo seria outro modelo de site). Palavras-chave: "criação de site profissional em Brasília", "site para empresa", "Google Ads". Entram no título da aba, na descrição, na etiqueta e no h1 da hero, num parágrafo curto, no FAQ (custo, Google Ads, Instagram x site, empresas de fora de Brasília), nos alts das imagens e no ld+json (`areaServed`: Brasília e DF). Sem texto escondido nem janela de palavras-chave: isso é keyword stuffing e derruba a nota de qualidade do anúncio.
-- SEO (auditoria em `.seo-audit/`): `og:description` vazio era a regex de `vite.config.js` não aceitar a tag quebrada em linhas (corrigida); canonical e sitemap agora usam o endereço final com barra (`/site/`), porque o servidor redireciona `/x` para `/x/`; hero com `srcset` (`david-800.webp`, 70 KB, para o celular). Falta fora do código: HSTS no hPanel/.htaccess e rodar o PageSpeed com chave. `noindex` continua até os preços serem reais.
+- SEO (auditoria em `.seo-audit/`): `og:description` vazio era a regex de `vite.config.js` não aceitar a tag quebrada em linhas (corrigida); canonical e sitemap agora usam o endereço final com barra (`/site/`), porque o servidor redireciona `/x` para `/x/`; hero com `srcset` (`david-800.webp`, 70 KB, para o celular). Falta fora do código: HSTS no hPanel/.htaccess e rodar o PageSpeed com chave. `noindex` continua de propósito (só anúncio).
 - Notebook: as setas ficam dentro do palco e o clique nelas também atingia a tela que está atrás (pulava dois projetos): o clique do palco ignora `.s-arrow` e `.s-open`. As telas avulsas formam uma fila reta no plano da tela do notebook (`rowPose` em `laptop-math.js`): sem girar, só andam na horizontal, um pouco à frente dela (`ROW_LIFT`), e fazem zoom (0,74 -> 1) ao encaixar; por isso nada atravessa a tela. A troca é lenta (`damp` 3,2).
 - Botões: só duas variantes (`button--primary` laranja = WhatsApp, `button--ghost` contorno = navegação), mesmo tamanho em toda a página (`.page-site .button`: 52 px, mín. 184 px; o do cabeçalho fica menor). Copy fixa: "Pedir orçamento" (primária) e "Ver projetos" / "Ver serviços" / "Ver planos" (secundária). Sem setas nem `button--soft`.
 - Fundo das seções: só a luz (`.fx .g`); as listras verticais (`.fx .s`) foram removidas.
@@ -51,23 +51,21 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - Seções redondas (`.s-round`: "Do contato ao site no ar" e "Um site sozinho não traz clientes"): bloco com o tema oposto ao da página (escuro no claro, claro no escuro) por redefinição dos tokens em `html[data-theme] .s-round`.
 - Notebook: a tela avulsa do lado se encaixa na tela do notebook (e sai dela) em vez de sumir/entrar por fora. `panelPose` + `dock`/`dockDepth` em `laptop-math.js`; em `laptop3d.js` a pose de cada tela é a mistura da pose real da tela do notebook (matriz do nó `Screen`) com a pose de vizinho; o canvas da tela só mostra o site mais perto do centro. Botão redondo laranja com seta (`.s-open`) no canto inferior direito do palco abre o projeto (indica que é clicável no celular).
 - /site não linka o site principal: o menu usa `/site#projetos`, `/site#servicos`, `/site/sobre`, `/site/contato`; há `/site/sobre`, `/site/privacidade` e `/site/projetos/<slug>` (mesmo gerador do site principal, `src/templates/projeto-site.html` + `SITE_SCOPE`), o cookie usa `site-cookie.html` e o chat não renderiza links fora de `/site` (`safeHref`). O marcador `__SITE__` vira `` na landing e `/site` nas outras páginas.
-- Copy v2 aplicada (`copy-home-site-v2.md`): hero com etiqueta, números novos, vitrine "Sites que criei" com etiqueta por projeto (`SITE_LIST` em `src/data/site.js`: Gisele Anchieta, Cota, Veio = "Empresa real"; Forge = "Autoral"; Marginal fora). Império Joias e NeuralDesk entraram (só em /site, em `SITE_EXTRA` de `src/data/site.js`, capas sem o selo do Framer em `public/site/covers/`); com 6 projetos o salto da fila circular do notebook fica fora da tela. Versátil MF ainda não existe. Menu: Projetos, Serviços, Planos, Contato (a página `/site/sobre` continua, mas sem link no menu). FAQ com 6 perguntas (a 03, sobre celular, saiu porque a seção "Uma página, três telas" ficou). Cookie na versão A (sem tag de anúncio). Itens `[exemplo]`/`[confirmar]` estão como comentário no HTML e no `SITE_LIST`.
+- Vitrine: a ordem e os nomes saem de `SITE_LIST` (`src/data/site.js`); Titular e Mente em Paz foram adicionados em `SITE_EXTRA`, só no /site (capas leves sem o selo do Framer em `public/site/covers/`). Menu: Projetos, Serviços, Planos, Contato (`/site/sobre` existe, sem link no menu). Marginal e Velo ficam fora (não são sites).
 - Botão de abrir o projeto: é o `<a id="s-open">` (DOM), posicionado por `--bx/--by/--bd` no canto inferior direito da tela do notebook. `laptop3d.js` projeta esse canto da tela 3D (`emitView` -> `onView`) e o botão nunca troca: ao passar de projeto só as telas avulsas se movem (encaixam na tela do notebook por trás do botão). Fica escondido até o notebook abrir (`is-placed`).
-- Sem etiqueta (Empresa real/Autoral) embaixo do título nem na janela (o campo `tag` segue em `SITE_LIST`). Pré-visualização: clicar num projeto (ou no botão) abre um `<dialog>` com o site dentro de um iframe, título, Desktop/Tablet/Celular (telas de 1280x1000, 768x1024 e 390x844, reduzidas por `previewSize` se a janela for menor; a altura é a do aparelho para o 100vh dos sites funcionar até no celular), ↗ para abrir em outra aba e X. Leve de propósito: o módulo só baixa no 1º clique (import dinâmico), o iframe só existe com a janela aberta, o mouse sobre o palco abre a conexão (`preconnect`). Os 4 sites foram conferidos: nenhum bloqueia iframe. Se algum passar a bloquear, o aviso após 9 s manda usar o ↗. Projeto sem endereço cai na página do projeto.
-- `/site/servicos`: opções à esquerda (abas), descrição e exemplo à direita, igual ao site principal. `#id` na URL escolhe o serviço (`landing-page`, `site-institucional`, `pagina-de-vendas`, `e-commerce`, `trafego-pago`); sem hash abre o primeiro. Linhas de serviço da home e o menu "Serviços" levam para lá. Placeholders ("Exemplo a adicionar") em landing page, e-commerce e tráfego pago, onde não há projeto no portfólio: trocar `project: null` por o slug em `site-services.js`.
-- Depoimentos: seção `<!--SITE_TESTIMONIALS-->` com o da Gisele Souza (vem de `src/data/testimonials.js`, o mesmo do site principal).
-- FAQ: só o título e as perguntas (sem descrição e sem botão). Celular: os dois botões de cada grupo ficam na mesma linha.
-- Contato: descrição em 2 linhas, blocos de informação mais juntos, sem o bloco de WhatsApp (o botão grande continua), sem "ou enviar mensagens". Campo "Investimento previsto": até R$ 1 mil, R$ 1 mil a 2,5 mil, R$ 2,5 mil a 5 mil, R$ 5 mil a 10 mil, acima de R$ 10 mil, ainda não sei.
+- Sem etiqueta embaixo do título nem na janela. Pré-visualização: clicar num projeto (ou no botão) abre um `<dialog>` com o site dentro de um iframe, título, Desktop/Tablet/Celular (telas de 1280x1000, 768x1024 e 390x844, reduzidas por `previewSize` se a janela for menor; a altura é a do aparelho para o 100vh dos sites funcionar até no celular), ↗ para abrir em outra aba e X. Leve de propósito: o módulo só baixa no 1º clique (import dinâmico), o iframe só existe com a janela aberta, o mouse sobre o palco abre a conexão (`preconnect`). Os 4 sites foram conferidos: nenhum bloqueia iframe. Se algum passar a bloquear, o aviso após 9 s manda usar o ↗. Projeto sem endereço cai na página do projeto.
+- `/site/servicos`: opções à esquerda (abas), descrição, preço, prazo e exemplo à direita. `#id` na URL escolhe o serviço (`landing-page`, `site-institucional`, `e-commerce`); sem hash abre o primeiro. Todos os serviços têm projeto de exemplo (`project` em `site-services.js`).
+- Contato: formulário com tipo (Landing page, Site institucional, Loja online, Outro) e "Investimento previsto" (até R$ 2.000; R$ 2.000 a 4.000; R$ 4.000 a 8.000; acima de R$ 8.000; ainda não sei). Sem tráfego pago nas opções.
 - Cabeçalho: sobre uma seção redonda ele ganha `.is-inverse` (`initHeaderTheme` em `site.js`) e troca para o tema dela.
 - Todo título de seção tem uma linha de descrição (`.s-head` + `.s-sub`). Sem rótulos acima dos títulos, sem rail social, sem grade de fundo.
-- Hero: texto, números (+20 projetos, páginas que vendem, entrega rápida) e botões (Pedir orçamento em destaque, Ver projetos como secundário) vêm primeiro. No celular a foto, o nome e a paisagem ficam abaixo e aparecem ao rolar; a paisagem só começa a pintar quando entra na tela.
+- Hero: texto, números (+20 projetos, 3 dias por landing page, 1 pessoa do início ao fim) e botões vêm primeiro. No celular a foto, o nome e a paisagem ficam abaixo e a paisagem só começa a pintar quando entra na tela.
 - Hero: sem pássaros; o fim da hero tem um gradiente forte para se misturar com a seção de texto. No celular a foto sobe logo abaixo dos botões.
 - Nome no fundo: "DAVID ANCHIETA", cor do texto com `opacity:.06`, `user-select:none`, `pointer-events:none`.
 - Sites reais: o título do projeto fica acima do notebook e troca em blur; sem descrição, tag nem miniaturas. O notebook 3D mostra o site do centro na tela e os outros em telas soltas dos dois lados (`panelPose`); as setas (ou clicar numa tela do lado) fazem as telas entrarem. Imagens com recorte centralizado, sem pan. Troca automática a cada 6,5 s. "Ver todos os projetos" fica embaixo, à direita.
 - Notebook: a tampa é um nó separado (`Lid`) que gira na dobradiça e a tela (`Screen`) recebe um canvas 2D. Abre e gira com o scroll, balança de leve com o scroll e o mouse, tem sombra de contato e luz laranja fraca no chão. Só redesenha quando algo muda. Cursor "Ver" e clique na tela abrem o projeto. Sem WebGL aparece a capa do projeto numa moldura (`.no-3d`).
 - "Entrega de ponta a ponta" foi trocada por "Do primeiro contato ao site no ar": quatro cartões que se empilham ao rolar (`position: sticky`, só CSS), cada um com "Você recebe ...".
-- FAQ com 7 perguntas, uma aberta por vez; altura animada por `grid-template-rows`, ícone que gira, texto que entra.
-- Desempenho: animações em loop só rodam com a seção na tela (classe `is-in`, `animation-play-state`); hero a 30 fps depois da pintura; canvas do hero limitado a 2,4 M de pixels; three.js e o modelo só descem quando a seção chega perto; `.s-sec` usa `overflow:clip`.
+- FAQ com 9 perguntas (prazo, preço, edição, domínio, Google Ads, pagamento, site x Instagram, atendimento fora de Brasília, projetos reais), uma aberta por vez; altura animada por `grid-template-rows`, ícone que gira, texto que entra.
+- Desempenho: sem GPU real (PageSpeed, Chrome sem aceleração, WebGL por software) o hero desenha um quadro único e pequeno em vez de animar (`isSoftwareGL` em `ink-ridges.js`). Animações em loop só rodam com a seção na tela (classe `is-in`, `animation-play-state`); hero a 30 fps depois da pintura; canvas do hero limitado a 2,4 M de pixels; three.js e o modelo só descem quando a seção chega perto; `.s-sec` usa `overflow:clip`.
 
 ## Erros que apareceram e como foram resolvidos
 
@@ -80,6 +78,11 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - O glow cortava seco na borda da seção: máscara vertical em `.fx`.
 - `<ol>` mostrava "1.": `list-style:none`.
 - Python no Windows imprimia erro de encoding: `PYTHONIOENCODING=utf-8`.
+- PageSpeed desktop 60 (TBT 7.290 ms) e API com `PAGE_HUNG`: o servidor do PageSpeed não tem GPU, o WebGL roda na CPU e o shader leva ~1 s por quadro. Reproduzido com `--use-angle=swiftshader` (TBT 8-10 s, 12 quadros em 8 s); corrigido com o quadro único (TBT ~400 ms). Para medir sem GPU use esses flags do Chrome.
+- JS com cache de 7 dias: a Hostinger serve `.js` como `application/x-javascript`, que o `.htaccess` não cobria. Agora `x-javascript` tem 1 ano e compressão.
+- Botões do aviso de cookies estourando no celular: a regra `.page-site .button:not(.header-cta):not(.menu-cta)` (min-width 184 px) tem mais peso; o ajuste repete os `:not`.
+- Testar em `localhost` com o GA4 carregado grava visitas na propriedade real; filtre ou ignore as de teste.
+- Editar arquivos CRLF com script: normalize `\r\n` antes de trocar texto multilinha, senão a troca não acontece em silêncio.
 
 ## Decisões de 08/12 (preços, serviços e medição)
 
@@ -88,16 +91,25 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - Projetos: entram Titular (loja Shopify, e-commerce de exemplo) e Mente em Paz (página de vendas, exemplo da landing page). Cota, Império, NeuralDesk e Forge Academy são fictícios: isso só aparece no FAQ da landing; em `SITE_LIST` há `description` para trocar o texto "fictício" do portfólio principal.
 - Atendimento: o mundo todo, com foco em Brasília pelo tráfego (FAQ, JSON-LD com Brasil).
 - Medição: GA4 `G-C1NJ5J2VQX` só no /site (`lib/analytics.js`, carregado quando o aviso tem `data-analytics`). Consentimento do Google (tudo negado até aceitar), aviso com Aceitar/Recusar, link "Cookies" no rodapé. Conversão: evento `generate_lead` com `method` whatsapp ou formulario. `lead-source.js` guarda gclid/utm na aba e manda no campo "origem" do e-mail do formulário.
-- No Google Ads: vincular a propriedade GA4, marcar `generate_lead` como evento principal e importar como conversão; usar sufixo de URL final `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}`.
+- Planos de manutenção (depois do site no ar): Essencial R$ 150/mês (R$ 200 com painel) e Evolução R$ 400/mês (painel incluso, 5 rodadas, 1 seção nova/mês, relatório). Painel de edição no site institucional: +R$ 1.200 e exige plano ativo. "Pagamento único" quer dizer que não é mensalidade; o 50/50 é só a forma de pagar. Google Ads é acompanhamento mensal à parte, sem valor fixo publicado (a verba vai direto ao Google).
+- Projetos fictícios (Cota, Império, NeuralDesk, Forge, Titular) só são ditos assim no FAQ e pelo KAI se perguntarem. Reais: Gisele, Veio, Mente em Paz.
+- Chave do PageSpeed: `.env/.env` (`PAGESPEED_API_KEY`), fora do git.
+- No Google Ads (já feito): propriedade GA4 "Portfólio - DAVID" vinculada, `generate_lead` importado como conversão principal, URL final `https://davidanchieta.com/site/` (com a barra). O sufixo fica só no nível da conta, então o campo "Sufixo do URL final" do anúncio fica vazio, assim como modelo de rastreamento e parâmetro personalizado. Remover a conversão antiga "Fale conosco" e desmarcar conversões por chamada.
+- No Google Ads (referência): vincular a propriedade GA4, marcar `generate_lead` como evento principal e importar como conversão; usar sufixo de URL final `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={keyword}`.
+
+## Chat do /site: KAI
+
+- Mesmo Worker `chat-proxy` e mesmo código do chat, com prompt separado: o `/site` manda `mode: 'site'` (`toPayload` em `src/js/lib/chat.js`) e o Worker usa `SITE_PROMPT`; sem `mode` usa o `SYSTEM_PROMPT` do Fofo (portfólio principal). Nomes, saudação e sugestões por página em `src/js/chat.js` (`NAME`, `GREETING`, `SUGGESTIONS`).
+- KAI: sério, acolhedor, sem piadas nem emojis. Fala de sites, valores, prazos, planos, Google Ads, as 4 etapas e os 8 projetos do /site, e só linka `/site/...`, WhatsApp e redes. Não inventa preço final, garantia nem resultado; o que não sabe vai para o WhatsApp.
+- Ao mudar preços, prazos, planos ou projetos no /site, atualizar também o `SITE_PROMPT` em `chat-proxy/src/index.js` e rodar `npx wrangler deploy` (commit/push lá também).
 
 ## Pendências
 
-- Confirmar o texto de pagamento (FAQ e nota dos planos: "uma parte no início e o restante na entrega") e o "+20 projetos entregues" da hero.
-- Remover o `noindex` e incluir `/site` e as três subpáginas no sitemap quando for publicar (só se quiser busca orgânica; para anúncio pode ficar).
-- Dar commit/push em `main` (merge) quando liberado.
-- Fofo (chat) fala do portfólio principal; para falar dos serviços do /site é preciso mandar o contexto ao Worker `chat-proxy` e ter outro prompt lá (hoje os links do site principal ficam sem link no /site).
-- Conferir no celular de verdade o desempenho do notebook 3D e do hero.
-- Wireframe do artefato (`Site.dc.html`) continua na versão antiga.
+- Conferir no celular de verdade o desempenho do notebook 3D e do hero, e rodar o PageSpeed desktop de novo (esperado ~90).
+- Google Ads: criar a campanha. Opcional: HSTS na Hostinger.
+- Só se quiser busca orgânica: remover o `noindex`, incluir `/site` e as subpáginas no sitemap (SEO sobe para ~100, mas a página passa a concorrer com o portfólio principal).
+- Confirmar o "+20 projetos entregues" da hero.
+- O `npm run check` (scripts/check.mjs) travava com "Target crashed" e não foi investigado.
 
 ## Chatbot e domínio
 
