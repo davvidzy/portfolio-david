@@ -1,7 +1,9 @@
 /**
  * Google Analytics 4 só nas páginas /site (o aviso de privacidade delas tem `data-analytics`; o site principal não carrega isto).
- * Modo de consentimento do Google: tudo começa negado e só vira "granted" quando a pessoa aceita no aviso.
- * Sem aceite, o Google recebe apenas pings sem cookie e sem identificação. O script é baixado depois do carregamento da página.
+ * Modo de consentimento do Google, em dois níveis (`consentFor`):
+ * - medição (`analytics_storage`): ligada por padrão, com base em legítimo interesse; "Recusar" no aviso desliga;
+ * - anúncios (`ad_storage`, `ad_user_data`, `ad_personalization`): só com "Aceitar".
+ * Com algo negado, o Google recebe apenas pings sem cookie para aquilo. O script é baixado depois do carregamento da página.
  *
  * Evento de conversão: `generate_lead`, com `method` = whatsapp | formulario. É ele que se marca como "evento principal" no GA4
  * e se importa no Google Ads.
@@ -15,8 +17,16 @@ import { captureLeadSource } from './lead-source.js';
 export const GA_ID = 'G-C1NJ5J2VQX';
 export const CHOICE_KEY = 'cookie-choice';
 
-const GRANTED = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' };
-const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
+/** Consentimento para o Google a partir da escolha no aviso: `accept`, `reject` ou nenhuma (null). */
+export function consentFor(choice) {
+  const ads = choice === 'accept' ? 'granted' : 'denied';
+  return {
+    analytics_storage: choice === 'reject' ? 'denied' : 'granted',
+    ad_storage: ads,
+    ad_user_data: ads,
+    ad_personalization: ads,
+  };
+}
 
 const saved = () => {
   try {
@@ -72,12 +82,12 @@ export function initAnalytics() {
   window.gtag = function gtag() {
     window.dataLayer.push(arguments);
   };
-  window.gtag('consent', 'default', saved() === 'accept' ? GRANTED : DENIED);
+  window.gtag('consent', 'default', consentFor(saved()));
   window.gtag('js', new Date());
   window.gtag('config', GA_ID);
 
   // a escolha do aviso (aceitar ou recusar) vale na hora
-  window.addEventListener('cookie:choice', (e) => window.gtag('consent', 'update', e.detail === 'accept' ? GRANTED : DENIED));
+  window.addEventListener('cookie:choice', (e) => window.gtag('consent', 'update', consentFor(e.detail)));
 
   // clique no WhatsApp
   document.addEventListener(
