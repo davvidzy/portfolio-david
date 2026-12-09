@@ -135,6 +135,7 @@ export function initChat() {
     const r = btn.getBoundingClientRect();
     const from = { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: r.height / 2 };
     if (open) {
+      dispatchEvent(new Event('chat:open')); // o analytics do /site conta como etapa do funil
       island.hidden = false;
       const { w, h } = size();
       const left = place(r, w);
@@ -234,6 +235,7 @@ export function initChat() {
     input.value = '';
     add('user', text);
     history.push({ role: 'user', text });
+    dispatchEvent(new Event('chat:ask'));
     const typing = showTyping();
     const slow = setTimeout(() => (notify.textContent = t('Pode fechar o chat, eu te aviso quando responder.')), 5000);
     try {
