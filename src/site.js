@@ -24,17 +24,23 @@ function initHero(entrance) {
   // no celular o texto vem primeiro e a paisagem fica abaixo da dobra: ela só começa a pintar quando aparece
   initInkRidges(vis, canvas, { seed: 7, layers: phone ? 3 : 4, horizon: 0.58, sunColor: '#FF7A2F', sunPosition: [0.82, 0.74], sunSize: 0.075, paintIn: 2600, birds: 0, fps: 30, dprCap: phone ? 1.25 : 1.5, startOnVisible: phone });
 
+  // a abertura tem tempo máximo: se ela já saiu antes de o JS ficar pronto, o visitante já está vendo
+  // o hero, e animar a entrada agora faria o texto e a foto sumirem e voltarem
+  const late = entrance.revealed();
+
   mm.add(MQ.motion, () => {
+    if (late) return;
     entrance.started.then(() => gsap.from('[data-s-in]', { y: 24, opacity: 0, duration: 1, stagger: 0.1, ease: 'power4.out' }));
   });
 
   mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
-    entrance.started.then(() => {
-      gsap
-        .timeline({ defaults: { ease: 'power4.out' } })
-        .from('.s-name', { yPercent: 35, opacity: 0, duration: 1.6 })
-        .from('.s-photo img', { y: 80, opacity: 0, duration: 1.6 }, 0.1);
-    });
+    if (!late)
+      entrance.started.then(() => {
+        gsap
+          .timeline({ defaults: { ease: 'power4.out' } })
+          .from('.s-name', { yPercent: 35, opacity: 0, duration: 1.6 })
+          .from('.s-photo img', { y: 80, opacity: 0, duration: 1.6 }, 0.1);
+      });
     const st = { trigger: '.s-hero', start: 'top top', end: 'bottom top', scrub: true };
     gsap.to('.s-name', { yPercent: 22, ease: 'none', scrollTrigger: st });
     gsap.to('.s-photo img', { yPercent: -5, scale: 1.06, ease: 'none', scrollTrigger: st });
@@ -48,8 +54,9 @@ function initHero(entrance) {
   // celular: ao rolar, a foto e o nome sobem para a tela, logo abaixo das informações
   mm.add(`${MQ.motion} and ${MQ.mobile}`, () => {
     const st = { trigger: '#s-vis', start: 'top 88%', end: 'top 28%', scrub: true };
-    gsap.from('.s-photo img', { y: 90, opacity: 0, ease: 'none', scrollTrigger: st });
-    gsap.from('.s-name', { yPercent: 30, opacity: 0, ease: 'none', scrollTrigger: st });
+    // o estado inicial já vem do CSS (site.css), para nada pular quando o JS chega; a foto não some (é o LCP), só sobe
+    gsap.fromTo('.s-photo img', { y: 90 }, { y: 0, ease: 'none', scrollTrigger: st });
+    gsap.fromTo('.s-name', { y: 0, yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 0.06, ease: 'none', scrollTrigger: st }); // .06 = opacidade do .s-name em site.css
   });
 }
 

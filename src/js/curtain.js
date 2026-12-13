@@ -26,6 +26,11 @@ let rows = 0; // rows of the grid, the bottom ones are below the screen
 let belowRows = 0;
 let visibleRows = 0;
 let enabled = false;
+// /site (anúncio): abertura leve, só a cor da página e o logo, que some num fade curto. Sem os
+// quadrados (centenas de animações) e nunca segurando o visitante mais que LITE_MAX segundos.
+let lite = false;
+const LITE_MAX = 1;
+const LITE_FADE = 0.35; // igual à transição em curtain.css
 
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
 /** Seconds before tile (c, r) flips: counted from the bottom row of the screen. */
@@ -65,6 +70,8 @@ export function initCurtain() {
     return;
   }
   enabled = true;
+  lite = document.body.classList.contains('page-site');
+  if (lite) return;
   grid = document.createElement('div');
   grid.className = 'ct-grid';
   el.prepend(grid);
@@ -91,11 +98,28 @@ export function initCurtain() {
  * reveal. `started` resolves when the first tile flips, `finished` when the page is fully visible.
  */
 export function revealCurtain({ hold = 1.1, wait = Promise.resolve() } = {}) {
-  if (!enabled) return { started: Promise.resolve(), finished: Promise.resolve() };
+  if (!enabled) return { started: Promise.resolve(), finished: Promise.resolve(), revealed: () => false };
+  let shown = false;
+  if (lite) {
+    // sai quando a página está montada; o teto de LITE_MAX segundos é a animação ct-out do CSS, que conta
+    // desde o primeiro quadro e roda mesmo antes de o JS chegar
+    const cssOut = () => el.getAnimations().some((a) => a.animationName === 'ct-out' && a.currentTime >= LITE_MAX * 1000);
+    const revealed = () => shown || cssOut(); // true assim que a abertura começou a sair
+    const started = wait.then(() => {
+      shown = true;
+      el.classList.add('is-gone'); // fade em CSS: roda mesmo com o JS ocupado
+    });
+    const finished = started.then(() => sleep(LITE_FADE)).then(() => {
+      el.style.display = 'none';
+    });
+    return { started, finished, revealed };
+  }
+  const revealed = () => shown; // true assim que a abertura começou a sair
   let begin;
   const started = new Promise((r) => (begin = r));
   const finished = (async () => {
     await Promise.all([sleep(hold), wait]);
+    shown = true;
     pulse?.kill();
     el.classList.add('is-ready'); // the black backdrop goes away, only the tiles cover the page now
     gsap.to(logo, { opacity: 0, scale: 0.8, duration: 0.3, ease: 'power2.in' });
@@ -110,13 +134,21 @@ export function revealCurtain({ hold = 1.1, wait = Promise.resolve() } = {}) {
     await done(tl);
     el.style.display = 'none';
   })();
-  return { started, finished };
+  return { started, finished, revealed };
 }
 
 /** Plays the way in (front rising from the bottom), then resolves; the caller navigates. */
 export async function coverCurtain() {
   if (!enabled) return;
   el.style.display = 'block';
+  if (lite) {
+    el.style.animation = 'none'; // o ct-out (teto da entrada) prenderia a opacidade em 0
+    el.classList.add('is-gone');
+    el.getBoundingClientRect(); // aplica o display antes de tirar o is-gone, para o fade acontecer
+    el.classList.remove('is-gone');
+    await sleep(LITE_FADE);
+    return;
+  }
   el.classList.add('is-ready');
   pulse?.kill();
   build(false);
@@ -169,6 +201,11 @@ export function bindPageLinks() {
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     leaving = false;
+    if (lite) {
+      el.classList.add('is-gone');
+      sleep(LITE_FADE).then(() => (el.style.display = 'none'));
+      return;
+    }
     el.style.display = 'block';
     el.classList.remove('is-ready');
     build(true);

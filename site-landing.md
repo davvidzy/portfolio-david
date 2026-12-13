@@ -66,6 +66,7 @@ Hero → Conceito → Sites reais → O que eu faço → Do contato ao site no a
 - "Entrega de ponta a ponta" foi trocada por "Do primeiro contato ao site no ar": quatro cartões que se empilham ao rolar (`position: sticky`, só CSS), cada um com "Você recebe ...".
 - FAQ com 9 perguntas (prazo, preço, edição, domínio, Google Ads, pagamento, site x Instagram, atendimento fora de Brasília, projetos reais), uma aberta por vez; altura animada por `grid-template-rows`, ícone que gira, texto que entra.
 - Desempenho: sem GPU real (PageSpeed, Chrome sem aceleração, WebGL por software) o hero desenha um quadro único e pequeno em vez de animar (`isSoftwareGL` em `ink-ridges.js`). Animações em loop só rodam com a seção na tela (classe `is-in`, `animation-play-state`); hero a 30 fps depois da pintura; canvas do hero limitado a 2,4 M de pixels; three.js e o modelo só descem quando a seção chega perto; `.s-sec` usa `overflow:clip`.
+- Abertura leve (13/12): nas páginas `/site` (`body.page-site`) a abertura é só a cor da página e o logo, sem os quadrados. Sai num fade de 0,35 s quando o JS termina ou, no máximo, 1 s depois do primeiro quadro (animação `ct-out` em `curtain.css`, que roda na GPU mesmo com o JS ocupado). Se ela sair antes do JS, a entrada animada do hero é pulada (`entrance.revealed()`), para o texto não sumir e voltar. No celular, a foto já começa deslocada pelo CSS e só sobe ao rolar, sem fade, porque ela é o LCP. Medido no celular fraco simulado (CPU 6x, 1,6 Mbps, 400 ms): conteúdo de ~8,8 s para ~4,5 s.
 
 ## Erros que apareceram e como foram resolvidos
 

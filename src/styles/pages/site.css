@@ -289,6 +289,12 @@ html:not([data-theme="light"]) :is(.s-round,.site-header.is-inverse){color-schem
   .s-name{height:74%}
   .s-photo{height:auto;bottom:0;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
   .s-photo img{width:var(--pw);height:auto}
+  /* com animação, a foto e o nome já começam na posição inicial pelo CSS e sobem ao rolar (site.js): nada pula quando o JS chega.
+     A foto fica visível desde o primeiro quadro (ela é o LCP da página; escondida, o LCP só contaria quando o JS a mostrasse) */
+  .js-motion .s-photo img{transform:translateY(90px)}
+  .js-motion .s-name{opacity:0;transform:translateY(30%)}
+  .js-failed .s-photo img{transform:none}
+  .js-failed .s-name{opacity:.06;transform:none}
   .s-hero-fade{height:42%}
   .s-scroll{display:none}
   .s-row{grid-template-columns:48px minmax(0,1fr) 24px}

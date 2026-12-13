@@ -7,3 +7,12 @@
 .ct{display:block;background:var(--bg);will-change:opacity}
 .curtain-logo{position:absolute;left:50%;top:50%;width:92px;height:91px;margin:-46px 0 0 -46px;opacity:0;perspective:600px;filter:drop-shadow(0 0 28px #4d8dff55)}
 .js-motion .curtain-logo{opacity:.3}
+/* /site: abertura leve, só a cor da página e o logo respirando; sai num fade de .35s quando o JS termina (curtain.js, LITE_FADE)
+   ou, no máximo, 1s depois do primeiro quadro (ct-out, sem depender do JS, que chega tarde em celular fraco; curtain.js, LITE_MAX) */
+/* duas animações: a de opacidade só mexe em opacity para rodar na GPU mesmo com o JS ocupado; a outra solta os cliques no fim */
+.page-site .curtain{transition:opacity .35s ease;will-change:opacity;animation:ct-out .35s ease 1s forwards,ct-off 0s linear 1.35s forwards}
+@keyframes ct-out{to{opacity:0}}
+@keyframes ct-off{to{visibility:hidden;pointer-events:none}}
+.page-site .curtain.is-gone{opacity:0;pointer-events:none}
+.js-motion .page-site .curtain-logo{opacity:.22;filter:none;animation:ct-breathe 1.2s ease-in-out infinite alternate}
+@keyframes ct-breathe{to{opacity:.1}}
